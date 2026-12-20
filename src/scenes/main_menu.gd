@@ -1,6 +1,6 @@
 extends Control
 const MENU=["Exhibition","Season","Quick Cup","Create a player","Options","How to play","Quit"]
-const settings=["Difficulty","Period minutes","Season games","Finals clubs","Reduce shake","Reduce flashing","Sound","Keyboard bindings","Back"]
+const settings=["Difficulty","Period minutes","Season games","Finals clubs","Reduce shake","Reduce flashing","Sound","Menu music","Match music","Keyboard bindings","Back"]
 const POS=["C","LW","RW","LD","RD","G"]
 const difficulty=["Rookie","Pro","Legend"]
 var page="main"
@@ -23,6 +23,7 @@ func _ready():
 	Input.joy_connection_changed.connect(pad_changed)
 	league=SeasonManager
 	data=GameData
+	AudioManager.enter_menu()
 	if league.return_to_table:
 		league.return_to_table=false
 		page="table"
@@ -112,7 +113,7 @@ func handle(k):
 		if page=="pick" and pending.size()>0:sel=pending.pop_back();return
 		if page=="edit":go("custom",slot)
 		elif page=="guide":go("main",5)
-		elif page=="keys":go("options",7)
+		elif page=="keys":go("options",9)
 		elif page=="line" and data.mode!="Exhibition":go("table")
 		elif page=="line":pending.clear();go("pick",data.sides[0])
 		elif page=="stand":go("table")
@@ -121,7 +122,7 @@ func handle(k):
 	var dy=int(k==KEY_DOWN)-int(k==KEY_UP)
 	var dx=int(k==KEY_RIGHT)-int(k==KEY_LEFT)
 	var ok=k in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]
-	var count={"main":7,"guide":1,"season":3,"pick":53,"line":6,"table":3,"stand":53,"options":9,"keys":10,"custom":20,"edit":5}[page]
+	var count={"main":7,"guide":1,"season":3,"pick":53,"line":6,"table":3,"stand":53,"options":11,"keys":10,"custom":20,"edit":5}[page]
 	if page=="stand":count=league.ranked(data.areas[area]).size()
 	if dy!=0:
 		sel=posmod(sel+dy,count)
@@ -209,8 +210,10 @@ func handle(k):
 				4:c.reduce_shake=not c.reduce_shake
 				5:c.reduce_flashing=not c.reduce_flashing
 				6:data.muted=not data.muted;AudioServer.set_bus_mute(0,data.muted)
-				7:go("keys")
-				8:go("main")
+				7:c.menu_music_volume=clampi(int(c.menu_music_volume)+v*5,0,100);AudioManager.refresh_music_volume()
+				8:c.match_music_volume=clampi(int(c.match_music_volume)+v*5,0,100);AudioManager.refresh_music_volume()
+				9:go("keys")
+				10:go("main")
 			data.save()
 		"keys":
 			if dx:keyset=1-keyset
@@ -352,10 +355,10 @@ func render():
 				footer("Left/right Area   Up/down scroll   Esc back")
 		"options","keys":
 			var c=data.config
-			var values=[difficulty[data.difficulty],c.period_minutes,c.season_length,c.finals_size,yes(c.reduce_shake),yes(c.reduce_flashing),yes(not data.muted),"Enter",""]
+			var values=[difficulty[data.difficulty],c.period_minutes,c.season_length,c.finals_size,yes(c.reduce_shake),yes(c.reduce_flashing),yes(not data.muted),str(c.menu_music_volume)+"%",str(c.match_music_volume)+"%","Enter",""]
 			if page=="options":
 				title("Options")
-				for i in 9:row(i,"%-24s %s"%[settings[i],values[i]],86,47+i*21,309,21)
+				for i in settings.size():row(i,"%-24s %s"%[settings[i],values[i]],86,43+i*18,309,18)
 				footer("Left/right adjust   Enter select   Esc back")
 			else:
 				title("Keyboard "+str(keyset+1))

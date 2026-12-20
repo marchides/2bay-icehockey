@@ -126,6 +126,10 @@ Use arrow keys, WASD, mouse, or gamepad D-pad. Enter / gamepad A selects; Esc / 
 - Skippable goal replays, period breaks, final results and match statistics for shots, checks and saves.
 - CPU opponents with Rookie, Pro and Legend difficulty settings.
 
+### Background music
+
+The supplied menu track loops continuously across all menus and stops at the beginning of a match. Match music is chosen randomly for each match (avoiding an immediate repeat when multiple tracks exist) and loops until the match ends or the player exits. Match music is currently silent until the remaining tracks are supplied. Music volume is independently adjustable in **Options**. Pausing ducks match music to 15% of its selected level and restores the level on resume. Browsers may require the first tap or keystroke before sound is audible.
+
 ## Options and saved progress
 
 | Setting | Available values |
@@ -135,7 +139,9 @@ Use arrow keys, WASD, mouse, or gamepad D-pad. Enter / gamepad A selects; Esc / 
 | Season games | 8–22, in increments of 2 |
 | Finals clubs | 8 or 16 |
 | Reduce shake / flashing | Toggle each independently |
-| Sound | On / off |
+| Sound | On / off (master mute) |
+| Menu music | 0–100%, default 55% |
+| Match music | 0–100%, default 20% |
 | Keyboard bindings | Remappable |
 
 Settings, season state and custom players are saved locally by Godot using `user://bays_arcade_v2.json`. Browser storage is specific to the browser and site origin; clearing site data can remove progress. The test runner uses a separate test save. There is no account synchronization.
@@ -228,7 +234,7 @@ godot --path .
 
 Use the installed Godot executable name or its absolute path if it is not available as `godot`.
 
-The current Arcade Edition gameplay validation completed **5,041 checks with 0 failures**. The headless runner verifies:
+The current Arcade Edition gameplay validation completed **5,055 checks with 0 failures**. The headless runner verifies:
 
 - Game data, league scheduling, home/away balance and finals qualification
 - Menu flow, player creation, season save/resume and rejection of damaged saves
@@ -261,8 +267,10 @@ Run from the repository root with Node.js and ImageMagick (`magick`) available. 
 2bay-icehockey/
 ├── arcade/                Complete runnable browser export
 ├── art/                   Pixel-art sprites, arenas, crests and bitmap type
+├── audio/                 Supplied music tracks
 ├── data/
-│   ├── config.json         League and game defaults
+│   ├── config.json         League, game and audio defaults
+│   ├── music.json          Menu track and randomized match playlist
 │   ├── league.json         Area and club organization
 │   ├── teams.json          53 club definitions, colors, patterns and names
 │   └── players.json        318 player definitions

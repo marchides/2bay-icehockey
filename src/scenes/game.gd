@@ -11,7 +11,10 @@ var period=1
 var clock=120.0
 var phase="drop"
 var timer=0.0
-var paused=false
+var paused=false:
+	set(value):
+		paused=value
+		if not testing:AudioManager.set_match_paused(value)
 var fever=-1
 var streak=[0,0]
 var tape=[]
@@ -31,6 +34,7 @@ var auto=[false,false]
 var pause_idx=0
 
 func _ready():
+	if not testing:AudioManager.enter_match()
 	for i in 8:players.append(Skater.new())
 	arena=GameData.areas.find(GameData.clubs[GameData.sides[0]].area)
 	begin_period()

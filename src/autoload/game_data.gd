@@ -22,7 +22,7 @@ func read_json(path):
 func _ready():
 	var settings = read_json("res://data/config.json")
 	if settings is Dictionary: config=settings
-	for pair in [["season_length",14],["finals_size",16],["period_minutes",2],["shootout_rounds",3],["reduce_shake",false],["reduce_flashing",false]]:
+	for pair in [["season_length",14],["finals_size",16],["period_minutes",2],["shootout_rounds",3],["reduce_shake",false],["reduce_flashing",false],["menu_music_volume",55],["match_music_volume",20]]:
 		if not config.has(pair[0]): config[pair[0]]=pair[1]
 	var teams = read_json("res://data/teams.json")
 	var players = read_json("res://data/players.json")
@@ -52,9 +52,9 @@ func _ready():
 	if saved is Dictionary:
 		if saved.get("season") is Dictionary: season=saved.season
 		if saved.get("config") is Dictionary:
-			for key in ["season_length","period_minutes","finals_size","shootout_rounds"]:
+			for key in ["season_length","period_minutes","finals_size","shootout_rounds","menu_music_volume","match_music_volume"]:
 				var value=saved.config.get(key)
-				if value is int or value is float:config[key]=int(value)
+				if (value is int or value is float) and is_finite(float(value)):config[key]=int(value)
 			for key in ["reduce_flashing","reduce_shake"]:
 				if saved.config.get(key) is bool:config[key]=saved.config[key]
 		if saved.get("bindings") is Array:bindings=saved.bindings
@@ -72,6 +72,8 @@ func _ready():
 	config.finals_size=8 if config.finals_size==8 else 16
 	config.period_minutes=clampi(int(config.period_minutes),1,5)
 	config.shootout_rounds=clampi(int(config.shootout_rounds),1,10)
+	config.menu_music_volume=clampi(int(config.menu_music_volume),0,100)
+	config.match_music_volume=clampi(int(config.match_music_volume),0,100)
 	AudioServer.set_bus_mute(0,muted)
 
 func save():

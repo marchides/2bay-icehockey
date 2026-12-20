@@ -21,6 +21,40 @@ func run():
 		verify(club.full_name==club.name+" "+club.nickname,"club full name matches location and nickname: "+club.name)
 	var menu=load("res://src/scenes/main_menu.tscn").instantiate()
 	add_child(menu)
+	# Music defaults, continuity, independent controls, empty playlist and ducking.
+	verify(AudioManager.music_context=="menu" and AudioManager.current_music_path=="res://audio/menu.mp3","menu track selected")
+	verify(AudioManager.music_player.stream is AudioStreamMP3 and AudioManager.music_player.stream.loop,"menu music loops")
+	verify(AudioManager.music_player.stream.get_length()>50.0,"attached menu track imported")
+	var song=AudioManager.music_player.stream
+	AudioManager.enter_menu()
+	verify(AudioManager.music_player.stream==song,"menu transition preserves track")
+	verify(d.config.menu_music_volume==55 and d.config.match_music_volume==20,"music defaults")
+	menu.go("options",7)
+	menu.handle(KEY_RIGHT)
+	verify(d.config.menu_music_volume==60,"menu music option increases")
+	verify(is_equal_approx(AudioManager.music_player.volume_db,linear_to_db(0.6)),"menu music option applied")
+	menu.go("options",8)
+	menu.handle(KEY_LEFT)
+	verify(d.config.match_music_volume==15,"match music independently configurable")
+	verify(d.read_json(d.SAVE_PATH).config.match_music_volume==15,"music settings persisted")
+	d.config.menu_music_volume=55
+	d.config.match_music_volume=20
+	AudioManager.enter_match()
+	verify(AudioManager.music_context=="match" and AudioManager.current_music_path=="","no match tracks: menu music stops")
+	var normal_music_db=AudioManager.music_player.volume_db
+	AudioManager.set_match_paused(true)
+	verify(AudioManager.music_player.volume_db<normal_music_db-15.0,"paused match music is ducked considerably")
+	AudioManager.set_match_paused(false)
+	verify(is_equal_approx(AudioManager.music_player.volume_db,normal_music_db),"resume restores music volume")
+	var pending_tracks=AudioManager.match_tracks.duplicate()
+	AudioManager.match_tracks.assign(["test-a","test-b"])
+	AudioManager.last_match_track="test-a"
+	verify(AudioManager.choose_match_track()=="test-b","multiple match tracks avoid immediate repeats")
+	AudioManager.match_tracks.assign(pending_tracks)
+	AudioManager.last_match_track=""
+	AudioManager.enter_menu()
+	verify(AudioManager.music_context=="menu" and AudioManager.current_music_path=="res://audio/menu.mp3","return to menu restarts menu music")
+	menu.go("main")
 	snap("cover")
 	menu.handle(KEY_ENTER)
 	menu.render()

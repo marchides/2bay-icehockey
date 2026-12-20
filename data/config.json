@@ -3,7 +3,13 @@
 	"finals_size": 16,
 	"period_minutes": 2,
 	"shootout_rounds": 3,
-	"difficulty_levels": ["rookie", "pro", "legend"],
+	"difficulty_levels": [
+		"rookie",
+		"pro",
+		"legend"
+	],
 	"reduce_flashing": false,
-	"reduce_shake": false
+	"reduce_shake": false,
+	"menu_music_volume": 55,
+	"match_music_volume": 20
 }
