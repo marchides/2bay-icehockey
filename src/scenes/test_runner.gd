@@ -17,6 +17,8 @@ func run():
 	d.SAVE_PATH="user://bays_test_v2.json"
 	var l=SeasonManager
 	verify(d.error=="" and d.clubs.size()==53,"data")
+	for club in d.clubs:
+		verify(club.full_name==club.name+" "+club.nickname,"club full name matches location and nickname: "+club.name)
 	var menu=load("res://src/scenes/main_menu.tscn").instantiate()
 	add_child(menu)
 	snap("cover")

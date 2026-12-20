@@ -149,62 +149,62 @@ The following club names come directly from `data/teams.json`. Club identities a
 - Carrum Downs Corsairs
 - Frankston Phantoms
 - Karingal Kestrels
-- Langwarrin Lumberjacks
-- Sandhurst Sanddevils
-- Seaford Surfriders
-- Skye Skyhawks
+- Langwarrin Lightning
+- Sandhurst Stormtroopers
+- Seaford Silver Bullets
+- Skye Screamers
 
 ### Mornington Peninsula (35)
 
 - Arthurs Seat Summiteers
-- Balnarring Barrels
-- Baxter Boxwoods
-- Bittern Bitterns
+- Balnarring Battleships
+- Baxter Box Cutters
+- Bittern Megabytes
 - Blairgowrie Barracudas
-- Boneo Boneshakers
+- Boneo Bonecrushers
 - Cape Schanck Captains
-- Capel Sound Sonic Booms
-- Crib Point Cribbers
-- Dromana Dromedaries
-- Fingal Fingal Fingers
-- Flinders Finders
+- Capel Sound Sonic Boomers
+- Crib Point Cribwalkers
+- Dromana Drakes
+- Fingal Floss
+- Flinders Foxtrot
 - Hastings Harbourcats
-- Main Ridge Ridgerunners
-- McCrae Mackers
-- Merricks Merriment
-- Moorooduc Mooroducks
-- Mornington Mornons
-- Mount Eliza Eliza Knights
-- Mount Martha Marthas
-- Pearcedale Pearls
-- Point Leo Leos
-- Portsea Portside
+- Main Ridge Majors
+- McCrae Crackers
+- Merricks Cool Mints
+- Moorooduc Mighty Ducks
+- Mornington Moneybags
+- Mount Eliza Knights Templar
+- Mount Martha Mad Dogs
+- Pearcedale Panthers
+- Point Leo Lionhearts
+- Portsea Prophets
 - Red Hill Hilltoppers
-- Rosebud Rosebuds
-- Rye Ryefield
-- Safety Beach Safeguard
-- Shoreham Shoalers
-- Somers Somersaults
-- Somerville Somervale
-- Sorrento Sorrentos
+- Rosebud Riotiers
+- Rye Roosters
+- Safety Beach Sharks
+- Shoreham Somersaults
+- Somers Skidmarks
+- Somerville Sunshine
+- Sorrento Snipers
 - St Andrews Beach Saints
-- Tootgarook Toots
-- Tuerong Tuerongs
-- Tyabb Tyabb Antiquers
+- Tootgarook Rootie Tooties
+- Tuerong Towboats
+- Tyabb Antiquers
 
 ### Casey (11)
 
-- Botanic Ridge Ridgebacks
-- Cranbourne Cranes
+- Botanic Ridge Roulettes
+- Cranbourne Crocodiles
 - Clyde Clydesdales
-- Devon Meadows Meadowlarks
-- Junction Village Junctions
-- Lynbrook Lynx
-- Lyndhurst Lynbirds
-- Blind Bight Bight Bites
-- Cannons Creek Cannoneers
-- Tooradin Tooradors
-- Warneet Warneets
+- Devon Meadows Mavericks
+- Junction Village Villagers
+- Lynbrook Lyrebirds
+- Lyndhurst Lagwagons
+- Blind Bight Balaclavas
+- Cannons Creek Killers
+- Tooradin Tractors
+- Warneet Warthogs
 
 ## Development and testing
 
@@ -228,7 +228,7 @@ godot --path .
 
 Use the installed Godot executable name or its absolute path if it is not available as `godot`.
 
-The current Arcade Edition gameplay validation completed **4,988 checks with 0 failures**. The headless runner verifies:
+The current Arcade Edition gameplay validation completed **5,041 checks with 0 failures**. The headless runner verifies:
 
 - Game data, league scheduling, home/away balance and finals qualification
 - Menu flow, player creation, season save/resume and rejection of damaged saves
@@ -253,7 +253,7 @@ The checked-in `arcade/index.html` is a customized web shell with an animated op
 node tools/generate-ice-art.cjs
 ```
 
-Run from the repository root with Node.js and ImageMagick (`magick`) available. This regenerates the revised arena backgrounds, fans, scrolling strips and skater kits. Other supplied pixel art is already checked in.
+Run from the repository root with Node.js and ImageMagick (`magick`) available. This regenerates the revised arena backgrounds, fans, scrolling strips and skater kits. Other supplied pixel art is already checked in. After renaming teams, run `node tools/refresh-crest-monograms.cjs` to refresh the crest initials while retaining the original shields and colours.
 
 ## Project structure
 
