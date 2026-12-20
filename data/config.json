@@ -1,0 +1,9 @@
+{
+	"season_length": 14,
+	"finals_size": 16,
+	"period_minutes": 2,
+	"shootout_rounds": 3,
+	"difficulty_levels": ["rookie", "pro", "legend"],
+	"reduce_flashing": false,
+	"reduce_shake": false
+}

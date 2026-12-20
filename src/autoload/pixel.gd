@@ -1,0 +1,58 @@
+extends Node
+const ink = Color("09162f")
+const navy = Color("12294a")
+const blue = Color("234573")
+const cyan = Color("4df2ed")
+const snow = Color("efffff")
+const gold = Color("ffdc72")
+const coral = Color("ff7959")
+const muted = Color("a2c7e1")
+var images = {}
+var fonts = {}
+var frame = Image.create(480,270,false,Image.FORMAT_RGBA8)
+var texture: ImageTexture
+
+func _ready():
+	for id in ["cover","arena0","arena1","arena2","crests","kits","fx","type","fans","strips"]:
+		var path = "res://art/"+id+".png"
+		var image = load(path).get_image()
+		if image.is_compressed(): image.decompress()
+		image.convert(Image.FORMAT_RGBA8)
+		images[id] = image
+	texture = ImageTexture.create_from_image(frame)
+
+func box(x,y,w,h,color):
+	frame.fill_rect(Rect2i(int(x),int(y),int(w),int(h)),color)
+
+func sprite(id,x,y,sx=0,sy=0,w=480,h=270,flip=false,scale=1):
+	var source = images[id]
+	var rect = Rect2i(sx,sy,w,h)
+	if flip or scale!=1:
+		source = source.get_region(rect)
+		if flip: source.flip_x()
+		if scale!=1: source.resize(w*scale,h*scale,Image.INTERPOLATE_NEAREST)
+		rect = Rect2i(0,0,w*scale,h*scale)
+	frame.blend_rect(source,rect,Vector2i(roundi(x),roundi(y)))
+
+func crest(id,x,y,scale=1):
+	sprite("crests",x,y,(id%8)*32,int(id/8)*32,32,32,false,scale)
+
+func txt(s,x,y,color=snow,scale=1,center=false):
+	s = str(s).to_upper()
+	if center: x -= int(s.length()*3*scale)
+	var key = str(color)+str(scale)
+	if not fonts.has(key):
+		var masked = images.type.duplicate()
+		var mask = images.type.duplicate()
+		mask.fill(color)
+		masked.blit_rect_mask(mask,images.type,Rect2i(0,0,576,7),Vector2i.ZERO)
+		if scale!=1: masked.resize(576*scale,7*scale,Image.INTERPOLATE_NEAREST)
+		fonts[key]=masked
+	for i in s.length():
+		var code = s.unicode_at(i)
+		if code<32 or code>126: code = 63
+		frame.blend_rect(fonts[key],Rect2i((code-32)*6*scale,0,6*scale,7*scale),Vector2i(x+i*6*scale,y))
+
+func show_on(node):
+	texture.update(frame)
+	node.queue_redraw()

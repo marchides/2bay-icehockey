@@ -1,0 +1,4931 @@
+[
+	{
+		"id": 0,
+		"team_id": 0,
+		"first_name": "Archer",
+		"last_name": "Kim",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 64,
+			"positioning": 69
+		}
+	},
+	{
+		"id": 1,
+		"team_id": 0,
+		"first_name": "Diya",
+		"last_name": "Tran",
+		"number": 88,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 92,
+			"shot": 88,
+			"passing": 70,
+			"checking": 75,
+			"puck_control": 85
+		}
+	},
+	{
+		"id": 2,
+		"team_id": 0,
+		"first_name": "Archer",
+		"last_name": "Pham",
+		"number": 97,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 89,
+			"shot": 90,
+			"passing": 72,
+			"checking": 50,
+			"puck_control": 72
+		}
+	},
+	{
+		"id": 3,
+		"team_id": 0,
+		"first_name": "Luka",
+		"last_name": "Eriksson",
+		"number": 11,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 85,
+			"shot": 68,
+			"passing": 52,
+			"checking": 41,
+			"puck_control": 72
+		}
+	},
+	{
+		"id": 4,
+		"team_id": 0,
+		"first_name": "Rafael",
+		"last_name": "Watanabe",
+		"number": 21,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 75,
+			"shot": 80,
+			"passing": 79,
+			"checking": 80,
+			"puck_control": 90
+		}
+	},
+	{
+		"id": 5,
+		"team_id": 0,
+		"first_name": "Mohammed",
+		"last_name": "Zhang",
+		"number": 23,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 55,
+			"shot": 84,
+			"passing": 74,
+			"checking": 85,
+			"puck_control": 65
+		}
+	},
+	{
+		"id": 6,
+		"team_id": 1,
+		"first_name": "Arjun",
+		"last_name": "Jones",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 66,
+			"positioning": 67
+		}
+	},
+	{
+		"id": 7,
+		"team_id": 1,
+		"first_name": "Nikola",
+		"last_name": "Zhang",
+		"number": 88,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 75,
+			"shot": 62,
+			"passing": 62,
+			"checking": 47,
+			"puck_control": 90
+		}
+	},
+	{
+		"id": 8,
+		"team_id": 1,
+		"first_name": "Sina",
+		"last_name": "Lindberg",
+		"number": 23,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 80,
+			"shot": 60,
+			"passing": 54,
+			"checking": 68,
+			"puck_control": 54
+		}
+	},
+	{
+		"id": 9,
+		"team_id": 1,
+		"first_name": "DeShawn",
+		"last_name": "Yamamoto",
+		"number": 27,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 59,
+			"shot": 56,
+			"passing": 78,
+			"checking": 89,
+			"puck_control": 83
+		}
+	},
+	{
+		"id": 10,
+		"team_id": 1,
+		"first_name": "Rafael",
+		"last_name": "Georgiou",
+		"number": 11,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 55,
+			"shot": 72,
+			"passing": 76,
+			"checking": 95,
+			"puck_control": 67
+		}
+	},
+	{
+		"id": 11,
+		"team_id": 1,
+		"first_name": "Dimitri",
+		"last_name": "Brown",
+		"number": 9,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 85,
+			"shot": 94,
+			"passing": 82,
+			"checking": 49,
+			"puck_control": 65
+		}
+	},
+	{
+		"id": 12,
+		"team_id": 2,
+		"first_name": "Yanni",
+		"last_name": "Mensah",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 92,
+			"positioning": 62
+		}
+	},
+	{
+		"id": 13,
+		"team_id": 2,
+		"first_name": "Declan",
+		"last_name": "Sharma",
+		"number": 21,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 50,
+			"shot": 78,
+			"passing": 65,
+			"checking": 66,
+			"puck_control": 60
+		}
+	},
+	{
+		"id": 14,
+		"team_id": 2,
+		"first_name": "Tui",
+		"last_name": "Hall",
+		"number": 44,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 59,
+			"shot": 64,
+			"passing": 67,
+			"checking": 92,
+			"puck_control": 59
+		}
+	},
+	{
+		"id": 15,
+		"team_id": 2,
+		"first_name": "Luka",
+		"last_name": "Young",
+		"number": 91,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 51,
+			"shot": 58,
+			"passing": 72,
+			"checking": 68,
+			"puck_control": 89
+		}
+	},
+	{
+		"id": 16,
+		"team_id": 2,
+		"first_name": "Apeni",
+		"last_name": "Eriksson",
+		"number": 19,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 74,
+			"shot": 79,
+			"passing": 52,
+			"checking": 58,
+			"puck_control": 68
+		}
+	},
+	{
+		"id": 17,
+		"team_id": 2,
+		"first_name": "Petar",
+		"last_name": "Brown",
+		"number": 33,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 63,
+			"shot": 77,
+			"passing": 77,
+			"checking": 66,
+			"puck_control": 60
+		}
+	},
+	{
+		"id": 18,
+		"team_id": 3,
+		"first_name": "Sean",
+		"last_name": "Williams",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 89,
+			"positioning": 82
+		}
+	},
+	{
+		"id": 19,
+		"team_id": 3,
+		"first_name": "Riley",
+		"last_name": "Martin",
+		"number": 97,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 92,
+			"shot": 76,
+			"passing": 82,
+			"checking": 43,
+			"puck_control": 72
+		}
+	},
+	{
+		"id": 20,
+		"team_id": 3,
+		"first_name": "Kai",
+		"last_name": "Martinez",
+		"number": 7,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 90,
+			"shot": 67,
+			"passing": 64,
+			"checking": 72,
+			"puck_control": 73
+		}
+	},
+	{
+		"id": 21,
+		"team_id": 3,
+		"first_name": "Priya",
+		"last_name": "Park",
+		"number": 9,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 56,
+			"shot": 50,
+			"passing": 60,
+			"checking": 55,
+			"puck_control": 72
+		}
+	},
+	{
+		"id": 22,
+		"team_id": 3,
+		"first_name": "Petar",
+		"last_name": "Suzuki",
+		"number": 44,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 65,
+			"shot": 80,
+			"passing": 61,
+			"checking": 91,
+			"puck_control": 86
+		}
+	},
+	{
+		"id": 23,
+		"team_id": 3,
+		"first_name": "Sione",
+		"last_name": "Martinez",
+		"number": 17,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 56,
+			"shot": 56,
+			"passing": 54,
+			"checking": 59,
+			"puck_control": 68
+		}
+	},
+	{
+		"id": 24,
+		"team_id": 4,
+		"first_name": "Marcus",
+		"last_name": "Okafor",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 66,
+			"positioning": 81
+		}
+	},
+	{
+		"id": 25,
+		"team_id": 4,
+		"first_name": "Marco",
+		"last_name": "Rodriguez",
+		"number": 27,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 82,
+			"shot": 79,
+			"passing": 61,
+			"checking": 84,
+			"puck_control": 89
+		}
+	},
+	{
+		"id": 26,
+		"team_id": 4,
+		"first_name": "Kenji",
+		"last_name": "Hoang",
+		"number": 44,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 72,
+			"shot": 80,
+			"passing": 50,
+			"checking": 64,
+			"puck_control": 52
+		}
+	},
+	{
+		"id": 27,
+		"team_id": 4,
+		"first_name": "Jun",
+		"last_name": "Papadopoulos",
+		"number": 97,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 78,
+			"shot": 75,
+			"passing": 54,
+			"checking": 67,
+			"puck_control": 73
+		}
+	},
+	{
+		"id": 28,
+		"team_id": 4,
+		"first_name": "Ibrahim",
+		"last_name": "Hoang",
+		"number": 71,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 91,
+			"shot": 84,
+			"passing": 54,
+			"checking": 52,
+			"puck_control": 82
+		}
+	},
+	{
+		"id": 29,
+		"team_id": 4,
+		"first_name": "Kenji",
+		"last_name": "Diallo",
+		"number": 9,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 79,
+			"shot": 92,
+			"passing": 75,
+			"checking": 72,
+			"puck_control": 86
+		}
+	},
+	{
+		"id": 30,
+		"team_id": 5,
+		"first_name": "Angus",
+		"last_name": "Murphy",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 87,
+			"positioning": 64
+		}
+	},
+	{
+		"id": 31,
+		"team_id": 5,
+		"first_name": "Jamal",
+		"last_name": "Singh",
+		"number": 11,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 68,
+			"shot": 52,
+			"passing": 82,
+			"checking": 78,
+			"puck_control": 59
+		}
+	},
+	{
+		"id": 32,
+		"team_id": 5,
+		"first_name": "Archer",
+		"last_name": "Eriksson",
+		"number": 97,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 67,
+			"shot": 67,
+			"passing": 55,
+			"checking": 45,
+			"puck_control": 84
+		}
+	},
+	{
+		"id": 33,
+		"team_id": 5,
+		"first_name": "Stavros",
+		"last_name": "Park",
+		"number": 21,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 80,
+			"shot": 60,
+			"passing": 59,
+			"checking": 93,
+			"puck_control": 81
+		}
+	},
+	{
+		"id": 34,
+		"team_id": 5,
+		"first_name": "Jasmine",
+		"last_name": "Wang",
+		"number": 19,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 64,
+			"shot": 91,
+			"passing": 82,
+			"checking": 65,
+			"puck_control": 52
+		}
+	},
+	{
+		"id": 35,
+		"team_id": 5,
+		"first_name": "Nikos",
+		"last_name": "Fahey",
+		"number": 7,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 79,
+			"shot": 49,
+			"passing": 80,
+			"checking": 55,
+			"puck_control": 60
+		}
+	},
+	{
+		"id": 36,
+		"team_id": 6,
+		"first_name": "Tui",
+		"last_name": "Wilson",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 88,
+			"positioning": 61
+		}
+	},
+	{
+		"id": 37,
+		"team_id": 6,
+		"first_name": "Riley",
+		"last_name": "Wang",
+		"number": 21,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 92,
+			"shot": 83,
+			"passing": 68,
+			"checking": 68,
+			"puck_control": 79
+		}
+	},
+	{
+		"id": 38,
+		"team_id": 6,
+		"first_name": "Henry",
+		"last_name": "Anderson",
+		"number": 55,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 92,
+			"shot": 56,
+			"passing": 65,
+			"checking": 89,
+			"puck_control": 73
+		}
+	},
+	{
+		"id": 39,
+		"team_id": 6,
+		"first_name": "Ren",
+		"last_name": "Kowalczyk",
+		"number": 97,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 64,
+			"shot": 55,
+			"passing": 81,
+			"checking": 70,
+			"puck_control": 53
+		}
+	},
+	{
+		"id": 40,
+		"team_id": 6,
+		"first_name": "Daphne",
+		"last_name": "Kamara",
+		"number": 44,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 83,
+			"shot": 67,
+			"passing": 81,
+			"checking": 47,
+			"puck_control": 55
+		}
+	},
+	{
+		"id": 41,
+		"team_id": 6,
+		"first_name": "Sean",
+		"last_name": "Sharma",
+		"number": 14,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 51,
+			"shot": 46,
+			"passing": 81,
+			"checking": 59,
+			"puck_control": 69
+		}
+	},
+	{
+		"id": 42,
+		"team_id": 7,
+		"first_name": "Diego",
+		"last_name": "Nikolaidis",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 77,
+			"positioning": 88
+		}
+	},
+	{
+		"id": 43,
+		"team_id": 7,
+		"first_name": "Jamal",
+		"last_name": "Hoang",
+		"number": 27,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 58,
+			"shot": 69,
+			"passing": 60,
+			"checking": 95,
+			"puck_control": 67
+		}
+	},
+	{
+		"id": 44,
+		"team_id": 7,
+		"first_name": "Marko",
+		"last_name": "Hall",
+		"number": 88,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 62,
+			"shot": 64,
+			"passing": 86,
+			"checking": 72,
+			"puck_control": 59
+		}
+	},
+	{
+		"id": 45,
+		"team_id": 7,
+		"first_name": "Vikram",
+		"last_name": "Lewandowski",
+		"number": 19,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 55,
+			"shot": 81,
+			"passing": 82,
+			"checking": 95,
+			"puck_control": 72
+		}
+	},
+	{
+		"id": 46,
+		"team_id": 7,
+		"first_name": "Ahmed",
+		"last_name": "Lindberg",
+		"number": 21,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 65,
+			"shot": 90,
+			"passing": 84,
+			"checking": 78,
+			"puck_control": 62
+		}
+	},
+	{
+		"id": 47,
+		"team_id": 7,
+		"first_name": "Yusuf",
+		"last_name": "Pham",
+		"number": 7,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 81,
+			"shot": 55,
+			"passing": 82,
+			"checking": 66,
+			"puck_control": 76
+		}
+	},
+	{
+		"id": 48,
+		"team_id": 8,
+		"first_name": "Hassan",
+		"last_name": "Brown",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 77,
+			"positioning": 82
+		}
+	},
+	{
+		"id": 49,
+		"team_id": 8,
+		"first_name": "Dev",
+		"last_name": "Papadopoulos",
+		"number": 97,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 62,
+			"shot": 85,
+			"passing": 58,
+			"checking": 91,
+			"puck_control": 62
+		}
+	},
+	{
+		"id": 50,
+		"team_id": 8,
+		"first_name": "Priyan",
+		"last_name": "Kamara",
+		"number": 71,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 62,
+			"shot": 78,
+			"passing": 65,
+			"checking": 43,
+			"puck_control": 51
+		}
+	},
+	{
+		"id": 51,
+		"team_id": 8,
+		"first_name": "Connor",
+		"last_name": "Kelly",
+		"number": 91,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 66,
+			"shot": 88,
+			"passing": 55,
+			"checking": 63,
+			"puck_control": 70
+		}
+	},
+	{
+		"id": 52,
+		"team_id": 8,
+		"first_name": "Yuki",
+		"last_name": "Rossi",
+		"number": 19,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 75,
+			"shot": 50,
+			"passing": 52,
+			"checking": 84,
+			"puck_control": 55
+		}
+	},
+	{
+		"id": 53,
+		"team_id": 8,
+		"first_name": "Darcy",
+		"last_name": "Kang",
+		"number": 21,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 60,
+			"shot": 47,
+			"passing": 63,
+			"checking": 83,
+			"puck_control": 67
+		}
+	},
+	{
+		"id": 54,
+		"team_id": 9,
+		"first_name": "Henry",
+		"last_name": "Hall",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 78,
+			"positioning": 67
+		}
+	},
+	{
+		"id": 55,
+		"team_id": 9,
+		"first_name": "Jasmine",
+		"last_name": "Taylor",
+		"number": 97,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 80,
+			"shot": 90,
+			"passing": 81,
+			"checking": 54,
+			"puck_control": 73
+		}
+	},
+	{
+		"id": 56,
+		"team_id": 9,
+		"first_name": "Valentina",
+		"last_name": "Jung",
+		"number": 55,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 69,
+			"shot": 55,
+			"passing": 75,
+			"checking": 72,
+			"puck_control": 87
+		}
+	},
+	{
+		"id": 57,
+		"team_id": 9,
+		"first_name": "Vikram",
+		"last_name": "Johnson",
+		"number": 27,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 86,
+			"shot": 89,
+			"passing": 75,
+			"checking": 73,
+			"puck_control": 63
+		}
+	},
+	{
+		"id": 58,
+		"team_id": 9,
+		"first_name": "Matias",
+		"last_name": "Hansen",
+		"number": 67,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 64,
+			"shot": 68,
+			"passing": 78,
+			"checking": 61,
+			"puck_control": 64
+		}
+	},
+	{
+		"id": 59,
+		"team_id": 9,
+		"first_name": "Bruno",
+		"last_name": "McCarthy",
+		"number": 19,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 67,
+			"shot": 62,
+			"passing": 72,
+			"checking": 93,
+			"puck_control": 64
+		}
+	},
+	{
+		"id": 60,
+		"team_id": 10,
+		"first_name": "Sanjay",
+		"last_name": "Choi",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 71,
+			"positioning": 74
+		}
+	},
+	{
+		"id": 61,
+		"team_id": 10,
+		"first_name": "Layla",
+		"last_name": "Jung",
+		"number": 97,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 57,
+			"shot": 80,
+			"passing": 86,
+			"checking": 74,
+			"puck_control": 66
+		}
+	},
+	{
+		"id": 62,
+		"team_id": 10,
+		"first_name": "Giuseppe",
+		"last_name": "Lopez",
+		"number": 33,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 60,
+			"shot": 74,
+			"passing": 87,
+			"checking": 40,
+			"puck_control": 76
+		}
+	},
+	{
+		"id": 63,
+		"team_id": 10,
+		"first_name": "Iris",
+		"last_name": "Le",
+		"number": 55,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 89,
+			"shot": 57,
+			"passing": 84,
+			"checking": 53,
+			"puck_control": 87
+		}
+	},
+	{
+		"id": 64,
+		"team_id": 10,
+		"first_name": "Ali",
+		"last_name": "Garcia",
+		"number": 23,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 69,
+			"shot": 52,
+			"passing": 89,
+			"checking": 47,
+			"puck_control": 63
+		}
+	},
+	{
+		"id": 65,
+		"team_id": 10,
+		"first_name": "Akira",
+		"last_name": "Kowalski",
+		"number": 19,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 87,
+			"shot": 73,
+			"passing": 75,
+			"checking": 89,
+			"puck_control": 89
+		}
+	},
+	{
+		"id": 66,
+		"team_id": 11,
+		"first_name": "Declan",
+		"last_name": "Nguyen",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 73,
+			"positioning": 64
+		}
+	},
+	{
+		"id": 67,
+		"team_id": 11,
+		"first_name": "Henry",
+		"last_name": "Hansen",
+		"number": 67,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 54,
+			"shot": 77,
+			"passing": 84,
+			"checking": 66,
+			"puck_control": 83
+		}
+	},
+	{
+		"id": 68,
+		"team_id": 11,
+		"first_name": "Connor",
+		"last_name": "Clark",
+		"number": 14,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 89,
+			"shot": 87,
+			"passing": 63,
+			"checking": 88,
+			"puck_control": 80
+		}
+	},
+	{
+		"id": 69,
+		"team_id": 11,
+		"first_name": "Patrick",
+		"last_name": "McCarthy",
+		"number": 21,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 83,
+			"shot": 58,
+			"passing": 56,
+			"checking": 95,
+			"puck_control": 56
+		}
+	},
+	{
+		"id": 70,
+		"team_id": 11,
+		"first_name": "Andre",
+		"last_name": "Martin",
+		"number": 33,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 86,
+			"shot": 51,
+			"passing": 63,
+			"checking": 48,
+			"puck_control": 68
+		}
+	},
+	{
+		"id": 71,
+		"team_id": 11,
+		"first_name": "Patrick",
+		"last_name": "Martinez",
+		"number": 27,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 72,
+			"shot": 67,
+			"passing": 66,
+			"checking": 81,
+			"puck_control": 63
+		}
+	},
+	{
+		"id": 72,
+		"team_id": 12,
+		"first_name": "Nikos",
+		"last_name": "Ricci",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 79,
+			"positioning": 71
+		}
+	},
+	{
+		"id": 73,
+		"team_id": 12,
+		"first_name": "Ren",
+		"last_name": "Jung",
+		"number": 33,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 51,
+			"shot": 53,
+			"passing": 80,
+			"checking": 54,
+			"puck_control": 61
+		}
+	},
+	{
+		"id": 74,
+		"team_id": 12,
+		"first_name": "Vikram",
+		"last_name": "Wilson",
+		"number": 21,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 64,
+			"shot": 54,
+			"passing": 86,
+			"checking": 68,
+			"puck_control": 62
+		}
+	},
+	{
+		"id": 75,
+		"team_id": 12,
+		"first_name": "Ren",
+		"last_name": "Park",
+		"number": 71,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 69,
+			"shot": 87,
+			"passing": 78,
+			"checking": 94,
+			"puck_control": 76
+		}
+	},
+	{
+		"id": 76,
+		"team_id": 12,
+		"first_name": "Brendan",
+		"last_name": "Romano",
+		"number": 27,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 66,
+			"shot": 70,
+			"passing": 56,
+			"checking": 60,
+			"puck_control": 80
+		}
+	},
+	{
+		"id": 77,
+		"team_id": 12,
+		"first_name": "Stavros",
+		"last_name": "Byrne",
+		"number": 17,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 77,
+			"shot": 76,
+			"passing": 63,
+			"checking": 52,
+			"puck_control": 72
+		}
+	},
+	{
+		"id": 78,
+		"team_id": 13,
+		"first_name": "Darcy",
+		"last_name": "Kowalczyk",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 83,
+			"positioning": 65
+		}
+	},
+	{
+		"id": 79,
+		"team_id": 13,
+		"first_name": "Ahmed",
+		"last_name": "Reddy",
+		"number": 71,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 90,
+			"shot": 78,
+			"passing": 70,
+			"checking": 91,
+			"puck_control": 57
+		}
+	},
+	{
+		"id": 80,
+		"team_id": 13,
+		"first_name": "Jack",
+		"last_name": "Mensah",
+		"number": 17,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 74,
+			"shot": 69,
+			"passing": 79,
+			"checking": 61,
+			"puck_control": 52
+		}
+	},
+	{
+		"id": 81,
+		"team_id": 13,
+		"first_name": "Charlie",
+		"last_name": "Papadopoulos",
+		"number": 97,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 72,
+			"shot": 95,
+			"passing": 72,
+			"checking": 49,
+			"puck_control": 82
+		}
+	},
+	{
+		"id": 82,
+		"team_id": 13,
+		"first_name": "Aaliyah",
+		"last_name": "Yamamoto",
+		"number": 11,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 88,
+			"shot": 92,
+			"passing": 74,
+			"checking": 69,
+			"puck_control": 68
+		}
+	},
+	{
+		"id": 83,
+		"team_id": 13,
+		"first_name": "Dev",
+		"last_name": "Kowalczyk",
+		"number": 14,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 88,
+			"shot": 52,
+			"passing": 80,
+			"checking": 40,
+			"puck_control": 84
+		}
+	},
+	{
+		"id": 84,
+		"team_id": 14,
+		"first_name": "DeShawn",
+		"last_name": "Brown",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 84,
+			"positioning": 55
+		}
+	},
+	{
+		"id": 85,
+		"team_id": 14,
+		"first_name": "Finn",
+		"last_name": "Gonzalez",
+		"number": 23,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 82,
+			"shot": 50,
+			"passing": 79,
+			"checking": 53,
+			"puck_control": 68
+		}
+	},
+	{
+		"id": 86,
+		"team_id": 14,
+		"first_name": "Willow",
+		"last_name": "Connolly",
+		"number": 11,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 60,
+			"shot": 84,
+			"passing": 84,
+			"checking": 79,
+			"puck_control": 81
+		}
+	},
+	{
+		"id": 87,
+		"team_id": 14,
+		"first_name": "Kai",
+		"last_name": "Hansen",
+		"number": 14,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 91,
+			"shot": 65,
+			"passing": 54,
+			"checking": 53,
+			"puck_control": 85
+		}
+	},
+	{
+		"id": 88,
+		"team_id": 14,
+		"first_name": "Kiran",
+		"last_name": "Georgiou",
+		"number": 7,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 92,
+			"shot": 93,
+			"passing": 90,
+			"checking": 62,
+			"puck_control": 82
+		}
+	},
+	{
+		"id": 89,
+		"team_id": 14,
+		"first_name": "Priyan",
+		"last_name": "Reddy",
+		"number": 21,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 54,
+			"shot": 78,
+			"passing": 55,
+			"checking": 68,
+			"puck_control": 74
+		}
+	},
+	{
+		"id": 90,
+		"team_id": 15,
+		"first_name": "Rohan",
+		"last_name": "Kim",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 60,
+			"positioning": 77
+		}
+	},
+	{
+		"id": 91,
+		"team_id": 15,
+		"first_name": "Josiah",
+		"last_name": "Pham",
+		"number": 71,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 52,
+			"shot": 81,
+			"passing": 64,
+			"checking": 95,
+			"puck_control": 62
+		}
+	},
+	{
+		"id": 92,
+		"team_id": 15,
+		"first_name": "Talia",
+		"last_name": "Singh",
+		"number": 27,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 55,
+			"shot": 93,
+			"passing": 53,
+			"checking": 40,
+			"puck_control": 59
+		}
+	},
+	{
+		"id": 93,
+		"team_id": 15,
+		"first_name": "Andre",
+		"last_name": "Smith",
+		"number": 97,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 62,
+			"shot": 89,
+			"passing": 73,
+			"checking": 46,
+			"puck_control": 62
+		}
+	},
+	{
+		"id": 94,
+		"team_id": 15,
+		"first_name": "Ava",
+		"last_name": "Byrne",
+		"number": 11,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 89,
+			"shot": 70,
+			"passing": 76,
+			"checking": 45,
+			"puck_control": 85
+		}
+	},
+	{
+		"id": 95,
+		"team_id": 15,
+		"first_name": "Ravi",
+		"last_name": "Taylor",
+		"number": 67,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 76,
+			"shot": 94,
+			"passing": 53,
+			"checking": 41,
+			"puck_control": 80
+		}
+	},
+	{
+		"id": 96,
+		"team_id": 16,
+		"first_name": "Hamish",
+		"last_name": "Kumar",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 60,
+			"positioning": 70
+		}
+	},
+	{
+		"id": 97,
+		"team_id": 16,
+		"first_name": "Thiago",
+		"last_name": "Young",
+		"number": 14,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 71,
+			"shot": 82,
+			"passing": 54,
+			"checking": 67,
+			"puck_control": 82
+		}
+	},
+	{
+		"id": 98,
+		"team_id": 16,
+		"first_name": "Ivan",
+		"last_name": "Gallagher",
+		"number": 91,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 86,
+			"shot": 73,
+			"passing": 72,
+			"checking": 63,
+			"puck_control": 69
+		}
+	},
+	{
+		"id": 99,
+		"team_id": 16,
+		"first_name": "Jamal",
+		"last_name": "Zhang",
+		"number": 21,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 59,
+			"shot": 60,
+			"passing": 80,
+			"checking": 93,
+			"puck_control": 72
+		}
+	},
+	{
+		"id": 100,
+		"team_id": 16,
+		"first_name": "Hassan",
+		"last_name": "Mensah",
+		"number": 67,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 51,
+			"shot": 66,
+			"passing": 80,
+			"checking": 59,
+			"puck_control": 69
+		}
+	},
+	{
+		"id": 101,
+		"team_id": 16,
+		"first_name": "Marcus",
+		"last_name": "Romano",
+		"number": 97,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 58,
+			"shot": 47,
+			"passing": 54,
+			"checking": 62,
+			"puck_control": 61
+		}
+	},
+	{
+		"id": 102,
+		"team_id": 17,
+		"first_name": "Dimitri",
+		"last_name": "Byrne",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 91,
+			"positioning": 89
+		}
+	},
+	{
+		"id": 103,
+		"team_id": 17,
+		"first_name": "Isabella",
+		"last_name": "Nkosi",
+		"number": 21,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 67,
+			"shot": 68,
+			"passing": 71,
+			"checking": 90,
+			"puck_control": 82
+		}
+	},
+	{
+		"id": 104,
+		"team_id": 17,
+		"first_name": "Tyrone",
+		"last_name": "Pham",
+		"number": 7,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 90,
+			"shot": 72,
+			"passing": 74,
+			"checking": 59,
+			"puck_control": 73
+		}
+	},
+	{
+		"id": 105,
+		"team_id": 17,
+		"first_name": "Dimitri",
+		"last_name": "Nakamura",
+		"number": 9,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 83,
+			"shot": 81,
+			"passing": 51,
+			"checking": 93,
+			"puck_control": 85
+		}
+	},
+	{
+		"id": 106,
+		"team_id": 17,
+		"first_name": "Dimitri",
+		"last_name": "Gupta",
+		"number": 44,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 55,
+			"shot": 65,
+			"passing": 72,
+			"checking": 63,
+			"puck_control": 62
+		}
+	},
+	{
+		"id": 107,
+		"team_id": 17,
+		"first_name": "Declan",
+		"last_name": "Kelly",
+		"number": 33,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 88,
+			"shot": 74,
+			"passing": 66,
+			"checking": 87,
+			"puck_control": 50
+		}
+	},
+	{
+		"id": 108,
+		"team_id": 18,
+		"first_name": "Maria",
+		"last_name": "Patel",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 79,
+			"positioning": 75
+		}
+	},
+	{
+		"id": 109,
+		"team_id": 18,
+		"first_name": "Tyrone",
+		"last_name": "Reddy",
+		"number": 44,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 52,
+			"shot": 53,
+			"passing": 62,
+			"checking": 63,
+			"puck_control": 88
+		}
+	},
+	{
+		"id": 110,
+		"team_id": 18,
+		"first_name": "Athena",
+		"last_name": "Georgiou",
+		"number": 17,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 87,
+			"shot": 75,
+			"passing": 88,
+			"checking": 88,
+			"puck_control": 50
+		}
+	},
+	{
+		"id": 111,
+		"team_id": 18,
+		"first_name": "Angelo",
+		"last_name": "Connolly",
+		"number": 7,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 60,
+			"shot": 47,
+			"passing": 84,
+			"checking": 51,
+			"puck_control": 59
+		}
+	},
+	{
+		"id": 112,
+		"team_id": 18,
+		"first_name": "Yanni",
+		"last_name": "Kumar",
+		"number": 23,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 65,
+			"shot": 62,
+			"passing": 78,
+			"checking": 60,
+			"puck_control": 60
+		}
+	},
+	{
+		"id": 113,
+		"team_id": 18,
+		"first_name": "Ciaran",
+		"last_name": "Mensah",
+		"number": 27,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 53,
+			"shot": 84,
+			"passing": 55,
+			"checking": 95,
+			"puck_control": 89
+		}
+	},
+	{
+		"id": 114,
+		"team_id": 19,
+		"first_name": "Yanni",
+		"last_name": "Wang",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 67,
+			"positioning": 63
+		}
+	},
+	{
+		"id": 115,
+		"team_id": 19,
+		"first_name": "Vikram",
+		"last_name": "Fahey",
+		"number": 44,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 77,
+			"shot": 77,
+			"passing": 88,
+			"checking": 83,
+			"puck_control": 65
+		}
+	},
+	{
+		"id": 116,
+		"team_id": 19,
+		"first_name": "Yuki",
+		"last_name": "Kelly",
+		"number": 97,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 59,
+			"shot": 70,
+			"passing": 69,
+			"checking": 82,
+			"puck_control": 89
+		}
+	},
+	{
+		"id": 117,
+		"team_id": 19,
+		"first_name": "Rafael",
+		"last_name": "Taylor",
+		"number": 11,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 57,
+			"shot": 68,
+			"passing": 81,
+			"checking": 90,
+			"puck_control": 62
+		}
+	},
+	{
+		"id": 118,
+		"team_id": 19,
+		"first_name": "Santiago",
+		"last_name": "Okafor",
+		"number": 33,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 88,
+			"shot": 81,
+			"passing": 83,
+			"checking": 95,
+			"puck_control": 65
+		}
+	},
+	{
+		"id": 119,
+		"team_id": 19,
+		"first_name": "Kostas",
+		"last_name": "Hoang",
+		"number": 17,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 54,
+			"shot": 63,
+			"passing": 76,
+			"checking": 46,
+			"puck_control": 78
+		}
+	},
+	{
+		"id": 120,
+		"team_id": 20,
+		"first_name": "Dev",
+		"last_name": "McCarthy",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 66,
+			"positioning": 70
+		}
+	},
+	{
+		"id": 121,
+		"team_id": 20,
+		"first_name": "Charlie",
+		"last_name": "Anderson",
+		"number": 71,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 92,
+			"shot": 67,
+			"passing": 58,
+			"checking": 47,
+			"puck_control": 90
+		}
+	},
+	{
+		"id": 122,
+		"team_id": 20,
+		"first_name": "Jian",
+		"last_name": "Jones",
+		"number": 55,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 77,
+			"shot": 89,
+			"passing": 71,
+			"checking": 71,
+			"puck_control": 75
+		}
+	},
+	{
+		"id": 123,
+		"team_id": 20,
+		"first_name": "Darcy",
+		"last_name": "Lindberg",
+		"number": 23,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 59,
+			"shot": 55,
+			"passing": 55,
+			"checking": 46,
+			"puck_control": 85
+		}
+	},
+	{
+		"id": 124,
+		"team_id": 20,
+		"first_name": "Nikola",
+		"last_name": "Hall",
+		"number": 9,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 75,
+			"shot": 86,
+			"passing": 89,
+			"checking": 45,
+			"puck_control": 68
+		}
+	},
+	{
+		"id": 125,
+		"team_id": 20,
+		"first_name": "Manu",
+		"last_name": "Kowalski",
+		"number": 19,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 84,
+			"shot": 48,
+			"passing": 89,
+			"checking": 75,
+			"puck_control": 52
+		}
+	},
+	{
+		"id": 126,
+		"team_id": 21,
+		"first_name": "Callum",
+		"last_name": "Smith",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 83,
+			"positioning": 61
+		}
+	},
+	{
+		"id": 127,
+		"team_id": 21,
+		"first_name": "Wei",
+		"last_name": "Kelly",
+		"number": 27,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 74,
+			"shot": 69,
+			"passing": 76,
+			"checking": 65,
+			"puck_control": 79
+		}
+	},
+	{
+		"id": 128,
+		"team_id": 21,
+		"first_name": "Marko",
+		"last_name": "Reddy",
+		"number": 55,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 63,
+			"shot": 90,
+			"passing": 67,
+			"checking": 84,
+			"puck_control": 62
+		}
+	},
+	{
+		"id": 129,
+		"team_id": 21,
+		"first_name": "Xiao",
+		"last_name": "Murphy",
+		"number": 14,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 65,
+			"shot": 78,
+			"passing": 83,
+			"checking": 61,
+			"puck_control": 67
+		}
+	},
+	{
+		"id": 130,
+		"team_id": 21,
+		"first_name": "Yanni",
+		"last_name": "Marino",
+		"number": 91,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 88,
+			"shot": 66,
+			"passing": 81,
+			"checking": 79,
+			"puck_control": 60
+		}
+	},
+	{
+		"id": 131,
+		"team_id": 21,
+		"first_name": "Jun",
+		"last_name": "Choi",
+		"number": 7,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 87,
+			"shot": 48,
+			"passing": 72,
+			"checking": 89,
+			"puck_control": 86
+		}
+	},
+	{
+		"id": 132,
+		"team_id": 22,
+		"first_name": "Fraser",
+		"last_name": "Martinez",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 80,
+			"positioning": 84
+		}
+	},
+	{
+		"id": 133,
+		"team_id": 22,
+		"first_name": "Stavros",
+		"last_name": "Kowalczyk",
+		"number": 23,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 78,
+			"shot": 47,
+			"passing": 88,
+			"checking": 90,
+			"puck_control": 78
+		}
+	},
+	{
+		"id": 134,
+		"team_id": 22,
+		"first_name": "Archer",
+		"last_name": "Gonzalez",
+		"number": 19,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 56,
+			"shot": 79,
+			"passing": 83,
+			"checking": 87,
+			"puck_control": 62
+		}
+	},
+	{
+		"id": 135,
+		"team_id": 22,
+		"first_name": "Valentina",
+		"last_name": "Sharma",
+		"number": 27,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 54,
+			"shot": 59,
+			"passing": 57,
+			"checking": 84,
+			"puck_control": 89
+		}
+	},
+	{
+		"id": 136,
+		"team_id": 22,
+		"first_name": "Ava",
+		"last_name": "Lee",
+		"number": 33,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 71,
+			"shot": 89,
+			"passing": 74,
+			"checking": 59,
+			"puck_control": 86
+		}
+	},
+	{
+		"id": 137,
+		"team_id": 22,
+		"first_name": "Angelo",
+		"last_name": "Esposito",
+		"number": 7,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 50,
+			"shot": 82,
+			"passing": 58,
+			"checking": 95,
+			"puck_control": 79
+		}
+	},
+	{
+		"id": 138,
+		"team_id": 23,
+		"first_name": "Darcy",
+		"last_name": "Nguyen",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 69,
+			"positioning": 76
+		}
+	},
+	{
+		"id": 139,
+		"team_id": 23,
+		"first_name": "Liam",
+		"last_name": "Yamamoto",
+		"number": 21,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 74,
+			"shot": 72,
+			"passing": 70,
+			"checking": 49,
+			"puck_control": 86
+		}
+	},
+	{
+		"id": 140,
+		"team_id": 23,
+		"first_name": "Charlotte",
+		"last_name": "Gonzalez",
+		"number": 33,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 71,
+			"shot": 54,
+			"passing": 89,
+			"checking": 64,
+			"puck_control": 59
+		}
+	},
+	{
+		"id": 141,
+		"team_id": 23,
+		"first_name": "Fraser",
+		"last_name": "Suzuki",
+		"number": 44,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 64,
+			"shot": 67,
+			"passing": 56,
+			"checking": 47,
+			"puck_control": 61
+		}
+	},
+	{
+		"id": 142,
+		"team_id": 23,
+		"first_name": "Malik",
+		"last_name": "Chen",
+		"number": 19,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 92,
+			"shot": 46,
+			"passing": 71,
+			"checking": 80,
+			"puck_control": 60
+		}
+	},
+	{
+		"id": 143,
+		"team_id": 23,
+		"first_name": "Yanni",
+		"last_name": "Nowak",
+		"number": 17,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 68,
+			"shot": 83,
+			"passing": 70,
+			"checking": 82,
+			"puck_control": 88
+		}
+	},
+	{
+		"id": 144,
+		"team_id": 24,
+		"first_name": "Jian",
+		"last_name": "Nakamura",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 87,
+			"positioning": 78
+		}
+	},
+	{
+		"id": 145,
+		"team_id": 24,
+		"first_name": "Henry",
+		"last_name": "Garcia",
+		"number": 33,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 90,
+			"shot": 90,
+			"passing": 67,
+			"checking": 54,
+			"puck_control": 66
+		}
+	},
+	{
+		"id": 146,
+		"team_id": 24,
+		"first_name": "Charlie",
+		"last_name": "Wilson",
+		"number": 21,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 55,
+			"shot": 77,
+			"passing": 60,
+			"checking": 54,
+			"puck_control": 79
+		}
+	},
+	{
+		"id": 147,
+		"team_id": 24,
+		"first_name": "Sione",
+		"last_name": "Okafor",
+		"number": 19,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 91,
+			"shot": 62,
+			"passing": 80,
+			"checking": 47,
+			"puck_control": 55
+		}
+	},
+	{
+		"id": 148,
+		"team_id": 24,
+		"first_name": "Giuseppe",
+		"last_name": "Jung",
+		"number": 55,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 64,
+			"shot": 51,
+			"passing": 56,
+			"checking": 47,
+			"puck_control": 82
+		}
+	},
+	{
+		"id": 149,
+		"team_id": 24,
+		"first_name": "Diego",
+		"last_name": "Kamara",
+		"number": 23,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 68,
+			"shot": 50,
+			"passing": 87,
+			"checking": 75,
+			"puck_control": 78
+		}
+	},
+	{
+		"id": 150,
+		"team_id": 25,
+		"first_name": "Luka",
+		"last_name": "Lee",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 73,
+			"positioning": 79
+		}
+	},
+	{
+		"id": 151,
+		"team_id": 25,
+		"first_name": "Aoife",
+		"last_name": "Hansen",
+		"number": 14,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 86,
+			"shot": 79,
+			"passing": 86,
+			"checking": 89,
+			"puck_control": 74
+		}
+	},
+	{
+		"id": 152,
+		"team_id": 25,
+		"first_name": "Luca",
+		"last_name": "Williams",
+		"number": 44,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 60,
+			"shot": 68,
+			"passing": 73,
+			"checking": 94,
+			"puck_control": 50
+		}
+	},
+	{
+		"id": 153,
+		"team_id": 25,
+		"first_name": "Darcy",
+		"last_name": "Connolly",
+		"number": 21,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 56,
+			"shot": 93,
+			"passing": 56,
+			"checking": 66,
+			"puck_control": 59
+		}
+	},
+	{
+		"id": 154,
+		"team_id": 25,
+		"first_name": "Patrick",
+		"last_name": "Chen",
+		"number": 27,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 64,
+			"shot": 48,
+			"passing": 88,
+			"checking": 59,
+			"puck_control": 89
+		}
+	},
+	{
+		"id": 155,
+		"team_id": 25,
+		"first_name": "Jian",
+		"last_name": "Diallo",
+		"number": 55,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 53,
+			"shot": 72,
+			"passing": 86,
+			"checking": 75,
+			"puck_control": 72
+		}
+	},
+	{
+		"id": 156,
+		"team_id": 26,
+		"first_name": "Ivan",
+		"last_name": "Nowak",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 56,
+			"positioning": 60
+		}
+	},
+	{
+		"id": 157,
+		"team_id": 26,
+		"first_name": "Connor",
+		"last_name": "Martin",
+		"number": 27,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 65,
+			"shot": 52,
+			"passing": 82,
+			"checking": 71,
+			"puck_control": 82
+		}
+	},
+	{
+		"id": 158,
+		"team_id": 26,
+		"first_name": "Sean",
+		"last_name": "Esposito",
+		"number": 67,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 57,
+			"shot": 59,
+			"passing": 85,
+			"checking": 72,
+			"puck_control": 88
+		}
+	},
+	{
+		"id": 159,
+		"team_id": 26,
+		"first_name": "Tui",
+		"last_name": "Gonzalez",
+		"number": 17,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 61,
+			"shot": 60,
+			"passing": 85,
+			"checking": 64,
+			"puck_control": 85
+		}
+	},
+	{
+		"id": 160,
+		"team_id": 26,
+		"first_name": "Darian",
+		"last_name": "Thompson",
+		"number": 11,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 80,
+			"shot": 66,
+			"passing": 64,
+			"checking": 68,
+			"puck_control": 52
+		}
+	},
+	{
+		"id": 161,
+		"team_id": 26,
+		"first_name": "Tyrone",
+		"last_name": "Murphy",
+		"number": 19,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 62,
+			"shot": 48,
+			"passing": 64,
+			"checking": 66,
+			"puck_control": 65
+		}
+	},
+	{
+		"id": 162,
+		"team_id": 27,
+		"first_name": "Kostas",
+		"last_name": "Suzuki",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 93,
+			"positioning": 66
+		}
+	},
+	{
+		"id": 163,
+		"team_id": 27,
+		"first_name": "Daphne",
+		"last_name": "Tanaka",
+		"number": 14,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 68,
+			"shot": 88,
+			"passing": 69,
+			"checking": 53,
+			"puck_control": 68
+		}
+	},
+	{
+		"id": 164,
+		"team_id": 27,
+		"first_name": "Leilani",
+		"last_name": "Nguyen",
+		"number": 44,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 82,
+			"shot": 77,
+			"passing": 66,
+			"checking": 72,
+			"puck_control": 76
+		}
+	},
+	{
+		"id": 165,
+		"team_id": 27,
+		"first_name": "Priyan",
+		"last_name": "Nkosi",
+		"number": 11,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 64,
+			"shot": 62,
+			"passing": 62,
+			"checking": 70,
+			"puck_control": 64
+		}
+	},
+	{
+		"id": 166,
+		"team_id": 27,
+		"first_name": "Isla",
+		"last_name": "Diallo",
+		"number": 67,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 68,
+			"shot": 66,
+			"passing": 74,
+			"checking": 77,
+			"puck_control": 69
+		}
+	},
+	{
+		"id": 167,
+		"team_id": 27,
+		"first_name": "Nikos",
+		"last_name": "Doherty",
+		"number": 71,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 80,
+			"shot": 60,
+			"passing": 55,
+			"checking": 91,
+			"puck_control": 54
+		}
+	},
+	{
+		"id": 168,
+		"team_id": 28,
+		"first_name": "Ciaran",
+		"last_name": "Walsh",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 79,
+			"positioning": 81
+		}
+	},
+	{
+		"id": 169,
+		"team_id": 28,
+		"first_name": "DeShawn",
+		"last_name": "Chen",
+		"number": 17,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 88,
+			"shot": 59,
+			"passing": 73,
+			"checking": 76,
+			"puck_control": 61
+		}
+	},
+	{
+		"id": 170,
+		"team_id": 28,
+		"first_name": "Nikos",
+		"last_name": "Okafor",
+		"number": 91,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 84,
+			"shot": 94,
+			"passing": 76,
+			"checking": 90,
+			"puck_control": 84
+		}
+	},
+	{
+		"id": 171,
+		"team_id": 28,
+		"first_name": "Kai",
+		"last_name": "Nguyen",
+		"number": 97,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 69,
+			"shot": 92,
+			"passing": 69,
+			"checking": 61,
+			"puck_control": 61
+		}
+	},
+	{
+		"id": 172,
+		"team_id": 28,
+		"first_name": "Manu",
+		"last_name": "Park",
+		"number": 14,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 53,
+			"shot": 61,
+			"passing": 82,
+			"checking": 41,
+			"puck_control": 85
+		}
+	},
+	{
+		"id": 173,
+		"team_id": 28,
+		"first_name": "Darcy",
+		"last_name": "Lopez",
+		"number": 7,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 81,
+			"shot": 79,
+			"passing": 71,
+			"checking": 58,
+			"puck_control": 80
+		}
+	},
+	{
+		"id": 174,
+		"team_id": 29,
+		"first_name": "Thiago",
+		"last_name": "Lopez",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 88,
+			"positioning": 68
+		}
+	},
+	{
+		"id": 175,
+		"team_id": 29,
+		"first_name": "Jack",
+		"last_name": "Shah",
+		"number": 14,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 80,
+			"shot": 74,
+			"passing": 67,
+			"checking": 87,
+			"puck_control": 59
+		}
+	},
+	{
+		"id": 176,
+		"team_id": 29,
+		"first_name": "Darcy",
+		"last_name": "Smith",
+		"number": 97,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 90,
+			"shot": 80,
+			"passing": 84,
+			"checking": 95,
+			"puck_control": 50
+		}
+	},
+	{
+		"id": 177,
+		"team_id": 29,
+		"first_name": "Jasmine",
+		"last_name": "Shah",
+		"number": 55,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 76,
+			"shot": 87,
+			"passing": 69,
+			"checking": 95,
+			"puck_control": 67
+		}
+	},
+	{
+		"id": 178,
+		"team_id": 29,
+		"first_name": "Sean",
+		"last_name": "Nguyen",
+		"number": 11,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 55,
+			"shot": 80,
+			"passing": 50,
+			"checking": 76,
+			"puck_control": 59
+		}
+	},
+	{
+		"id": 179,
+		"team_id": 29,
+		"first_name": "Luca",
+		"last_name": "Greco",
+		"number": 9,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 54,
+			"shot": 81,
+			"passing": 71,
+			"checking": 62,
+			"puck_control": 77
+		}
+	},
+	{
+		"id": 180,
+		"team_id": 30,
+		"first_name": "Iris",
+		"last_name": "Shah",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 83,
+			"positioning": 58
+		}
+	},
+	{
+		"id": 181,
+		"team_id": 30,
+		"first_name": "Charlie",
+		"last_name": "Jones",
+		"number": 71,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 58,
+			"shot": 80,
+			"passing": 67,
+			"checking": 41,
+			"puck_control": 78
+		}
+	},
+	{
+		"id": 182,
+		"team_id": 30,
+		"first_name": "Malik",
+		"last_name": "White",
+		"number": 7,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 61,
+			"shot": 83,
+			"passing": 50,
+			"checking": 85,
+			"puck_control": 80
+		}
+	},
+	{
+		"id": 183,
+		"team_id": 30,
+		"first_name": "Angelo",
+		"last_name": "Okafor",
+		"number": 21,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 70,
+			"shot": 90,
+			"passing": 51,
+			"checking": 66,
+			"puck_control": 78
+		}
+	},
+	{
+		"id": 184,
+		"team_id": 30,
+		"first_name": "Jun",
+		"last_name": "Smith",
+		"number": 97,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 65,
+			"shot": 71,
+			"passing": 64,
+			"checking": 59,
+			"puck_control": 60
+		}
+	},
+	{
+		"id": 185,
+		"team_id": 30,
+		"first_name": "Marcus",
+		"last_name": "Tanaka",
+		"number": 55,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 67,
+			"shot": 70,
+			"passing": 76,
+			"checking": 85,
+			"puck_control": 51
+		}
+	},
+	{
+		"id": 186,
+		"team_id": 31,
+		"first_name": "Yusuf",
+		"last_name": "Watanabe",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 89,
+			"positioning": 58
+		}
+	},
+	{
+		"id": 187,
+		"team_id": 31,
+		"first_name": "Tyrone",
+		"last_name": "Hoang",
+		"number": 55,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 52,
+			"shot": 58,
+			"passing": 73,
+			"checking": 68,
+			"puck_control": 85
+		}
+	},
+	{
+		"id": 188,
+		"team_id": 31,
+		"first_name": "Diego",
+		"last_name": "Singh",
+		"number": 17,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 52,
+			"shot": 46,
+			"passing": 81,
+			"checking": 94,
+			"puck_control": 81
+		}
+	},
+	{
+		"id": 189,
+		"team_id": 31,
+		"first_name": "Tevita",
+		"last_name": "Lee",
+		"number": 14,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 91,
+			"shot": 60,
+			"passing": 80,
+			"checking": 90,
+			"puck_control": 61
+		}
+	},
+	{
+		"id": 190,
+		"team_id": 31,
+		"first_name": "Malik",
+		"last_name": "Lewandowski",
+		"number": 67,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 51,
+			"shot": 94,
+			"passing": 73,
+			"checking": 78,
+			"puck_control": 58
+		}
+	},
+	{
+		"id": 191,
+		"team_id": 31,
+		"first_name": "Ibrahim",
+		"last_name": "Taylor",
+		"number": 44,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 79,
+			"shot": 95,
+			"passing": 77,
+			"checking": 84,
+			"puck_control": 54
+		}
+	},
+	{
+		"id": 192,
+		"team_id": 32,
+		"first_name": "Hamish",
+		"last_name": "Brown",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 74,
+			"positioning": 77
+		}
+	},
+	{
+		"id": 193,
+		"team_id": 32,
+		"first_name": "Rafael",
+		"last_name": "Doherty",
+		"number": 9,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 92,
+			"shot": 90,
+			"passing": 55,
+			"checking": 94,
+			"puck_control": 74
+		}
+	},
+	{
+		"id": 194,
+		"team_id": 32,
+		"first_name": "Archer",
+		"last_name": "Zhang",
+		"number": 17,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 70,
+			"shot": 57,
+			"passing": 82,
+			"checking": 79,
+			"puck_control": 79
+		}
+	},
+	{
+		"id": 195,
+		"team_id": 32,
+		"first_name": "Antonio",
+		"last_name": "Connolly",
+		"number": 97,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 54,
+			"shot": 60,
+			"passing": 83,
+			"checking": 75,
+			"puck_control": 66
+		}
+	},
+	{
+		"id": 196,
+		"team_id": 32,
+		"first_name": "Hamish",
+		"last_name": "Nakamura",
+		"number": 67,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 78,
+			"shot": 56,
+			"passing": 57,
+			"checking": 67,
+			"puck_control": 59
+		}
+	},
+	{
+		"id": 197,
+		"team_id": 32,
+		"first_name": "Declan",
+		"last_name": "Nowak",
+		"number": 33,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 72,
+			"shot": 93,
+			"passing": 56,
+			"checking": 57,
+			"puck_control": 71
+		}
+	},
+	{
+		"id": 198,
+		"team_id": 33,
+		"first_name": "Bruno",
+		"last_name": "Walsh",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 59,
+			"positioning": 89
+		}
+	},
+	{
+		"id": 199,
+		"team_id": 33,
+		"first_name": "Kai",
+		"last_name": "Greco",
+		"number": 21,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 70,
+			"shot": 72,
+			"passing": 53,
+			"checking": 74,
+			"puck_control": 83
+		}
+	},
+	{
+		"id": 200,
+		"team_id": 33,
+		"first_name": "Xiao",
+		"last_name": "Liu",
+		"number": 11,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 87,
+			"shot": 57,
+			"passing": 77,
+			"checking": 45,
+			"puck_control": 88
+		}
+	},
+	{
+		"id": 201,
+		"team_id": 33,
+		"first_name": "Josiah",
+		"last_name": "Clark",
+		"number": 44,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 72,
+			"shot": 47,
+			"passing": 59,
+			"checking": 71,
+			"puck_control": 77
+		}
+	},
+	{
+		"id": 202,
+		"team_id": 33,
+		"first_name": "Fraser",
+		"last_name": "Murphy",
+		"number": 67,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 72,
+			"shot": 54,
+			"passing": 63,
+			"checking": 42,
+			"puck_control": 86
+		}
+	},
+	{
+		"id": 203,
+		"team_id": 33,
+		"first_name": "Valentina",
+		"last_name": "Tanaka",
+		"number": 19,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 57,
+			"shot": 76,
+			"passing": 54,
+			"checking": 73,
+			"puck_control": 65
+		}
+	},
+	{
+		"id": 204,
+		"team_id": 34,
+		"first_name": "Kai",
+		"last_name": "Yamamoto",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 68,
+			"positioning": 73
+		}
+	},
+	{
+		"id": 205,
+		"team_id": 34,
+		"first_name": "Hiroshi",
+		"last_name": "Lopez",
+		"number": 88,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 71,
+			"shot": 67,
+			"passing": 64,
+			"checking": 84,
+			"puck_control": 76
+		}
+	},
+	{
+		"id": 206,
+		"team_id": 34,
+		"first_name": "Sione",
+		"last_name": "Lewandowski",
+		"number": 17,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 83,
+			"shot": 84,
+			"passing": 54,
+			"checking": 66,
+			"puck_control": 89
+		}
+	},
+	{
+		"id": 207,
+		"team_id": 34,
+		"first_name": "Giuseppe",
+		"last_name": "Hall",
+		"number": 11,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 57,
+			"shot": 46,
+			"passing": 84,
+			"checking": 53,
+			"puck_control": 67
+		}
+	},
+	{
+		"id": 208,
+		"team_id": 34,
+		"first_name": "Xiao",
+		"last_name": "Lindberg",
+		"number": 9,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 57,
+			"shot": 49,
+			"passing": 56,
+			"checking": 44,
+			"puck_control": 55
+		}
+	},
+	{
+		"id": 209,
+		"team_id": 34,
+		"first_name": "Tara",
+		"last_name": "Sharma",
+		"number": 23,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 58,
+			"shot": 58,
+			"passing": 51,
+			"checking": 72,
+			"puck_control": 58
+		}
+	},
+	{
+		"id": 210,
+		"team_id": 35,
+		"first_name": "Oliver",
+		"last_name": "Nakamura",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 82,
+			"positioning": 75
+		}
+	},
+	{
+		"id": 211,
+		"team_id": 35,
+		"first_name": "Tevita",
+		"last_name": "Nguyen",
+		"number": 33,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 91,
+			"shot": 60,
+			"passing": 62,
+			"checking": 64,
+			"puck_control": 74
+		}
+	},
+	{
+		"id": 212,
+		"team_id": 35,
+		"first_name": "Akira",
+		"last_name": "Papadopoulos",
+		"number": 88,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 88,
+			"shot": 90,
+			"passing": 51,
+			"checking": 58,
+			"puck_control": 90
+		}
+	},
+	{
+		"id": 213,
+		"team_id": 35,
+		"first_name": "Manu",
+		"last_name": "Jung",
+		"number": 9,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 87,
+			"shot": 77,
+			"passing": 57,
+			"checking": 41,
+			"puck_control": 70
+		}
+	},
+	{
+		"id": 214,
+		"team_id": 35,
+		"first_name": "Salvatore",
+		"last_name": "Demetriou",
+		"number": 23,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 66,
+			"shot": 79,
+			"passing": 57,
+			"checking": 42,
+			"puck_control": 70
+		}
+	},
+	{
+		"id": 215,
+		"team_id": 35,
+		"first_name": "Noah",
+		"last_name": "Lindberg",
+		"number": 97,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 70,
+			"shot": 52,
+			"passing": 77,
+			"checking": 86,
+			"puck_control": 50
+		}
+	},
+	{
+		"id": 216,
+		"team_id": 36,
+		"first_name": "Dev",
+		"last_name": "Yamamoto",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 69,
+			"positioning": 59
+		}
+	},
+	{
+		"id": 217,
+		"team_id": 36,
+		"first_name": "Ren",
+		"last_name": "Mensah",
+		"number": 55,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 91,
+			"shot": 78,
+			"passing": 59,
+			"checking": 80,
+			"puck_control": 81
+		}
+	},
+	{
+		"id": 218,
+		"team_id": 36,
+		"first_name": "Rafael",
+		"last_name": "Rodriguez",
+		"number": 17,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 53,
+			"shot": 93,
+			"passing": 57,
+			"checking": 46,
+			"puck_control": 88
+		}
+	},
+	{
+		"id": 219,
+		"team_id": 36,
+		"first_name": "Henry",
+		"last_name": "Lewandowski",
+		"number": 19,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 88,
+			"shot": 73,
+			"passing": 85,
+			"checking": 85,
+			"puck_control": 52
+		}
+	},
+	{
+		"id": 220,
+		"team_id": 36,
+		"first_name": "Stavros",
+		"last_name": "Sullivan",
+		"number": 23,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 74,
+			"shot": 90,
+			"passing": 79,
+			"checking": 79,
+			"puck_control": 62
+		}
+	},
+	{
+		"id": 221,
+		"team_id": 36,
+		"first_name": "Harper",
+		"last_name": "Suzuki",
+		"number": 11,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 85,
+			"shot": 81,
+			"passing": 50,
+			"checking": 67,
+			"puck_control": 59
+		}
+	},
+	{
+		"id": 222,
+		"team_id": 37,
+		"first_name": "Ciaran",
+		"last_name": "Nakamura",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 59,
+			"positioning": 75
+		}
+	},
+	{
+		"id": 223,
+		"team_id": 37,
+		"first_name": "Willow",
+		"last_name": "Watanabe",
+		"number": 88,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 88,
+			"shot": 83,
+			"passing": 55,
+			"checking": 45,
+			"puck_control": 79
+		}
+	},
+	{
+		"id": 224,
+		"team_id": 37,
+		"first_name": "Lin",
+		"last_name": "Singh",
+		"number": 55,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 66,
+			"shot": 72,
+			"passing": 89,
+			"checking": 64,
+			"puck_control": 77
+		}
+	},
+	{
+		"id": 225,
+		"team_id": 37,
+		"first_name": "Sanjay",
+		"last_name": "Nkosi",
+		"number": 33,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 80,
+			"shot": 78,
+			"passing": 88,
+			"checking": 82,
+			"puck_control": 62
+		}
+	},
+	{
+		"id": 226,
+		"team_id": 37,
+		"first_name": "Iris",
+		"last_name": "Thompson",
+		"number": 91,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 88,
+			"shot": 75,
+			"passing": 68,
+			"checking": 56,
+			"puck_control": 86
+		}
+	},
+	{
+		"id": 227,
+		"team_id": 37,
+		"first_name": "Fatima",
+		"last_name": "Kelly",
+		"number": 7,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 61,
+			"shot": 93,
+			"passing": 79,
+			"checking": 92,
+			"puck_control": 58
+		}
+	},
+	{
+		"id": 228,
+		"team_id": 38,
+		"first_name": "Wei",
+		"last_name": "Walsh",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 55,
+			"positioning": 87
+		}
+	},
+	{
+		"id": 229,
+		"team_id": 38,
+		"first_name": "Jack",
+		"last_name": "Patel",
+		"number": 33,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 72,
+			"shot": 51,
+			"passing": 75,
+			"checking": 94,
+			"puck_control": 62
+		}
+	},
+	{
+		"id": 230,
+		"team_id": 38,
+		"first_name": "Ali",
+		"last_name": "Patel",
+		"number": 44,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 52,
+			"shot": 95,
+			"passing": 78,
+			"checking": 48,
+			"puck_control": 61
+		}
+	},
+	{
+		"id": 231,
+		"team_id": 38,
+		"first_name": "Sione",
+		"last_name": "Lopez",
+		"number": 7,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 57,
+			"shot": 92,
+			"passing": 64,
+			"checking": 91,
+			"puck_control": 78
+		}
+	},
+	{
+		"id": 232,
+		"team_id": 38,
+		"first_name": "Vikram",
+		"last_name": "Esposito",
+		"number": 23,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 80,
+			"shot": 65,
+			"passing": 67,
+			"checking": 91,
+			"puck_control": 85
+		}
+	},
+	{
+		"id": 233,
+		"team_id": 38,
+		"first_name": "Sanjay",
+		"last_name": "Lewandowski",
+		"number": 11,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 51,
+			"shot": 52,
+			"passing": 59,
+			"checking": 86,
+			"puck_control": 66
+		}
+	},
+	{
+		"id": 234,
+		"team_id": 39,
+		"first_name": "Andreas",
+		"last_name": "Chen",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 83,
+			"positioning": 79
+		}
+	},
+	{
+		"id": 235,
+		"team_id": 39,
+		"first_name": "Nikola",
+		"last_name": "Hansen",
+		"number": 67,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 72,
+			"shot": 87,
+			"passing": 87,
+			"checking": 65,
+			"puck_control": 74
+		}
+	},
+	{
+		"id": 236,
+		"team_id": 39,
+		"first_name": "Jamal",
+		"last_name": "Le",
+		"number": 71,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 80,
+			"shot": 54,
+			"passing": 78,
+			"checking": 84,
+			"puck_control": 74
+		}
+	},
+	{
+		"id": 237,
+		"team_id": 39,
+		"first_name": "Jian",
+		"last_name": "Johnson",
+		"number": 21,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 85,
+			"shot": 78,
+			"passing": 54,
+			"checking": 94,
+			"puck_control": 89
+		}
+	},
+	{
+		"id": 238,
+		"team_id": 39,
+		"first_name": "Ahmed",
+		"last_name": "Wang",
+		"number": 44,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 61,
+			"shot": 60,
+			"passing": 83,
+			"checking": 67,
+			"puck_control": 55
+		}
+	},
+	{
+		"id": 239,
+		"team_id": 39,
+		"first_name": "Jian",
+		"last_name": "Nikolaidis",
+		"number": 17,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 66,
+			"shot": 95,
+			"passing": 75,
+			"checking": 52,
+			"puck_control": 82
+		}
+	},
+	{
+		"id": 240,
+		"team_id": 40,
+		"first_name": "Liam",
+		"last_name": "Kamara",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 87,
+			"positioning": 83
+		}
+	},
+	{
+		"id": 241,
+		"team_id": 40,
+		"first_name": "Amira",
+		"last_name": "Garcia",
+		"number": 91,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 91,
+			"shot": 84,
+			"passing": 77,
+			"checking": 91,
+			"puck_control": 76
+		}
+	},
+	{
+		"id": 242,
+		"team_id": 40,
+		"first_name": "Salvatore",
+		"last_name": "Hansen",
+		"number": 55,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 67,
+			"shot": 63,
+			"passing": 75,
+			"checking": 48,
+			"puck_control": 80
+		}
+	},
+	{
+		"id": 243,
+		"team_id": 40,
+		"first_name": "Marco",
+		"last_name": "Kowalski",
+		"number": 23,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 84,
+			"shot": 54,
+			"passing": 70,
+			"checking": 74,
+			"puck_control": 61
+		}
+	},
+	{
+		"id": 244,
+		"team_id": 40,
+		"first_name": "Fraser",
+		"last_name": "Jung",
+		"number": 27,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 72,
+			"shot": 70,
+			"passing": 52,
+			"checking": 50,
+			"puck_control": 72
+		}
+	},
+	{
+		"id": 245,
+		"team_id": 40,
+		"first_name": "Angelo",
+		"last_name": "Demetriou",
+		"number": 7,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 66,
+			"shot": 74,
+			"passing": 89,
+			"checking": 60,
+			"puck_control": 55
+		}
+	},
+	{
+		"id": 246,
+		"team_id": 41,
+		"first_name": "Olivia",
+		"last_name": "Thompson",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 93,
+			"positioning": 87
+		}
+	},
+	{
+		"id": 247,
+		"team_id": 41,
+		"first_name": "Apeni",
+		"last_name": "Kowalczyk",
+		"number": 21,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 73,
+			"shot": 72,
+			"passing": 65,
+			"checking": 66,
+			"puck_control": 83
+		}
+	},
+	{
+		"id": 248,
+		"team_id": 41,
+		"first_name": "Andreas",
+		"last_name": "Kelly",
+		"number": 9,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 88,
+			"shot": 63,
+			"passing": 54,
+			"checking": 78,
+			"puck_control": 80
+		}
+	},
+	{
+		"id": 249,
+		"team_id": 41,
+		"first_name": "Kostas",
+		"last_name": "Nowak",
+		"number": 55,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 77,
+			"shot": 71,
+			"passing": 52,
+			"checking": 57,
+			"puck_control": 61
+		}
+	},
+	{
+		"id": 250,
+		"team_id": 41,
+		"first_name": "Arjun",
+		"last_name": "Lopez",
+		"number": 11,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 75,
+			"shot": 45,
+			"passing": 50,
+			"checking": 74,
+			"puck_control": 82
+		}
+	},
+	{
+		"id": 251,
+		"team_id": 41,
+		"first_name": "Declan",
+		"last_name": "Martinez",
+		"number": 19,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 92,
+			"shot": 47,
+			"passing": 53,
+			"checking": 60,
+			"puck_control": 50
+		}
+	},
+	{
+		"id": 252,
+		"team_id": 42,
+		"first_name": "Josiah",
+		"last_name": "Suzuki",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 83,
+			"positioning": 56
+		}
+	},
+	{
+		"id": 253,
+		"team_id": 42,
+		"first_name": "Willow",
+		"last_name": "Hoang",
+		"number": 9,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 69,
+			"shot": 58,
+			"passing": 90,
+			"checking": 45,
+			"puck_control": 66
+		}
+	},
+	{
+		"id": 254,
+		"team_id": 42,
+		"first_name": "Marcus",
+		"last_name": "Georgiou",
+		"number": 44,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 53,
+			"shot": 57,
+			"passing": 55,
+			"checking": 47,
+			"puck_control": 84
+		}
+	},
+	{
+		"id": 255,
+		"team_id": 42,
+		"first_name": "Angelo",
+		"last_name": "O'Brien",
+		"number": 23,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 52,
+			"shot": 93,
+			"passing": 70,
+			"checking": 56,
+			"puck_control": 52
+		}
+	},
+	{
+		"id": 256,
+		"team_id": 42,
+		"first_name": "Sanjay",
+		"last_name": "Jung",
+		"number": 7,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 80,
+			"shot": 53,
+			"passing": 76,
+			"checking": 92,
+			"puck_control": 76
+		}
+	},
+	{
+		"id": 257,
+		"team_id": 42,
+		"first_name": "Petar",
+		"last_name": "Liu",
+		"number": 17,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 55,
+			"shot": 77,
+			"passing": 53,
+			"checking": 85,
+			"puck_control": 79
+		}
+	},
+	{
+		"id": 258,
+		"team_id": 43,
+		"first_name": "Stavros",
+		"last_name": "Kelly",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 70,
+			"positioning": 92
+		}
+	},
+	{
+		"id": 259,
+		"team_id": 43,
+		"first_name": "Nikola",
+		"last_name": "Lewandowski",
+		"number": 11,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 77,
+			"shot": 89,
+			"passing": 69,
+			"checking": 51,
+			"puck_control": 84
+		}
+	},
+	{
+		"id": 260,
+		"team_id": 43,
+		"first_name": "Priyan",
+		"last_name": "Gonzalez",
+		"number": 23,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 59,
+			"shot": 86,
+			"passing": 85,
+			"checking": 92,
+			"puck_control": 77
+		}
+	},
+	{
+		"id": 261,
+		"team_id": 43,
+		"first_name": "Dev",
+		"last_name": "Gupta",
+		"number": 97,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 86,
+			"shot": 81,
+			"passing": 86,
+			"checking": 77,
+			"puck_control": 79
+		}
+	},
+	{
+		"id": 262,
+		"team_id": 43,
+		"first_name": "Daphne",
+		"last_name": "Chen",
+		"number": 7,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 56,
+			"shot": 92,
+			"passing": 64,
+			"checking": 54,
+			"puck_control": 62
+		}
+	},
+	{
+		"id": 263,
+		"team_id": 43,
+		"first_name": "Mohammed",
+		"last_name": "Young",
+		"number": 14,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 84,
+			"shot": 55,
+			"passing": 80,
+			"checking": 53,
+			"puck_control": 88
+		}
+	},
+	{
+		"id": 264,
+		"team_id": 44,
+		"first_name": "Liam",
+		"last_name": "Gupta",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 60,
+			"positioning": 85
+		}
+	},
+	{
+		"id": 265,
+		"team_id": 44,
+		"first_name": "Luka",
+		"last_name": "Thompson",
+		"number": 9,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 80,
+			"shot": 65,
+			"passing": 57,
+			"checking": 66,
+			"puck_control": 88
+		}
+	},
+	{
+		"id": 266,
+		"team_id": 44,
+		"first_name": "Ming",
+		"last_name": "Kim",
+		"number": 91,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 86,
+			"shot": 80,
+			"passing": 54,
+			"checking": 73,
+			"puck_control": 78
+		}
+	},
+	{
+		"id": 267,
+		"team_id": 44,
+		"first_name": "Salvatore",
+		"last_name": "Nowak",
+		"number": 33,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 60,
+			"shot": 86,
+			"passing": 75,
+			"checking": 73,
+			"puck_control": 64
+		}
+	},
+	{
+		"id": 268,
+		"team_id": 44,
+		"first_name": "Luka",
+		"last_name": "Williams",
+		"number": 88,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 85,
+			"shot": 49,
+			"passing": 60,
+			"checking": 78,
+			"puck_control": 85
+		}
+	},
+	{
+		"id": 269,
+		"team_id": 44,
+		"first_name": "Callum",
+		"last_name": "Connolly",
+		"number": 23,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 75,
+			"shot": 60,
+			"passing": 57,
+			"checking": 84,
+			"puck_control": 54
+		}
+	},
+	{
+		"id": 270,
+		"team_id": 45,
+		"first_name": "Marco",
+		"last_name": "Byrne",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 87,
+			"positioning": 55
+		}
+	},
+	{
+		"id": 271,
+		"team_id": 45,
+		"first_name": "Jack",
+		"last_name": "Lee",
+		"number": 67,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 61,
+			"shot": 76,
+			"passing": 88,
+			"checking": 86,
+			"puck_control": 83
+		}
+	},
+	{
+		"id": 272,
+		"team_id": 45,
+		"first_name": "Leo",
+		"last_name": "Kamara",
+		"number": 55,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 89,
+			"shot": 45,
+			"passing": 76,
+			"checking": 49,
+			"puck_control": 52
+		}
+	},
+	{
+		"id": 273,
+		"team_id": 45,
+		"first_name": "Henry",
+		"last_name": "Okafor",
+		"number": 33,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 87,
+			"shot": 69,
+			"passing": 90,
+			"checking": 44,
+			"puck_control": 85
+		}
+	},
+	{
+		"id": 274,
+		"team_id": 45,
+		"first_name": "Andreas",
+		"last_name": "Diallo",
+		"number": 9,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 82,
+			"shot": 67,
+			"passing": 84,
+			"checking": 45,
+			"puck_control": 58
+		}
+	},
+	{
+		"id": 275,
+		"team_id": 45,
+		"first_name": "Hamish",
+		"last_name": "Young",
+		"number": 14,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 66,
+			"shot": 75,
+			"passing": 87,
+			"checking": 50,
+			"puck_control": 75
+		}
+	},
+	{
+		"id": 276,
+		"team_id": 46,
+		"first_name": "Wei",
+		"last_name": "Ricci",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 91,
+			"positioning": 55
+		}
+	},
+	{
+		"id": 277,
+		"team_id": 46,
+		"first_name": "Tevita",
+		"last_name": "Clark",
+		"number": 55,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 90,
+			"shot": 58,
+			"passing": 90,
+			"checking": 79,
+			"puck_control": 76
+		}
+	},
+	{
+		"id": 278,
+		"team_id": 46,
+		"first_name": "Takeshi",
+		"last_name": "Tran",
+		"number": 11,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 67,
+			"shot": 89,
+			"passing": 54,
+			"checking": 84,
+			"puck_control": 80
+		}
+	},
+	{
+		"id": 279,
+		"team_id": 46,
+		"first_name": "Omar",
+		"last_name": "Demetriou",
+		"number": 33,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 63,
+			"shot": 56,
+			"passing": 64,
+			"checking": 43,
+			"puck_control": 88
+		}
+	},
+	{
+		"id": 280,
+		"team_id": 46,
+		"first_name": "Mei",
+		"last_name": "Thompson",
+		"number": 21,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 73,
+			"shot": 55,
+			"passing": 53,
+			"checking": 68,
+			"puck_control": 57
+		}
+	},
+	{
+		"id": 281,
+		"team_id": 46,
+		"first_name": "Antonio",
+		"last_name": "Garcia",
+		"number": 91,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 54,
+			"shot": 80,
+			"passing": 83,
+			"checking": 55,
+			"puck_control": 56
+		}
+	},
+	{
+		"id": 282,
+		"team_id": 47,
+		"first_name": "Malik",
+		"last_name": "Yamamoto",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 84,
+			"positioning": 61
+		}
+	},
+	{
+		"id": 283,
+		"team_id": 47,
+		"first_name": "Marco",
+		"last_name": "Gupta",
+		"number": 91,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 85,
+			"shot": 74,
+			"passing": 67,
+			"checking": 48,
+			"puck_control": 59
+		}
+	},
+	{
+		"id": 284,
+		"team_id": 47,
+		"first_name": "Dimitri",
+		"last_name": "Liu",
+		"number": 71,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 92,
+			"shot": 45,
+			"passing": 90,
+			"checking": 93,
+			"puck_control": 69
+		}
+	},
+	{
+		"id": 285,
+		"team_id": 47,
+		"first_name": "Hiroshi",
+		"last_name": "Garcia",
+		"number": 7,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 56,
+			"shot": 91,
+			"passing": 83,
+			"checking": 46,
+			"puck_control": 78
+		}
+	},
+	{
+		"id": 286,
+		"team_id": 47,
+		"first_name": "Ming",
+		"last_name": "Gallagher",
+		"number": 33,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 70,
+			"shot": 66,
+			"passing": 88,
+			"checking": 92,
+			"puck_control": 85
+		}
+	},
+	{
+		"id": 287,
+		"team_id": 47,
+		"first_name": "Jun",
+		"last_name": "Reddy",
+		"number": 27,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 70,
+			"shot": 55,
+			"passing": 60,
+			"checking": 84,
+			"puck_control": 58
+		}
+	},
+	{
+		"id": 288,
+		"team_id": 48,
+		"first_name": "Ahmed",
+		"last_name": "Nowak",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 79,
+			"positioning": 72
+		}
+	},
+	{
+		"id": 289,
+		"team_id": 48,
+		"first_name": "Nikos",
+		"last_name": "Nakamura",
+		"number": 67,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 84,
+			"shot": 77,
+			"passing": 89,
+			"checking": 78,
+			"puck_control": 84
+		}
+	},
+	{
+		"id": 290,
+		"team_id": 48,
+		"first_name": "Liam",
+		"last_name": "Jones",
+		"number": 11,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 60,
+			"shot": 54,
+			"passing": 78,
+			"checking": 64,
+			"puck_control": 88
+		}
+	},
+	{
+		"id": 291,
+		"team_id": 48,
+		"first_name": "Tyrone",
+		"last_name": "Young",
+		"number": 23,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 74,
+			"shot": 69,
+			"passing": 65,
+			"checking": 44,
+			"puck_control": 57
+		}
+	},
+	{
+		"id": 292,
+		"team_id": 48,
+		"first_name": "Mohammed",
+		"last_name": "Georgiou",
+		"number": 19,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 79,
+			"shot": 65,
+			"passing": 90,
+			"checking": 51,
+			"puck_control": 77
+		}
+	},
+	{
+		"id": 293,
+		"team_id": 48,
+		"first_name": "Tyrone",
+		"last_name": "Sharma",
+		"number": 17,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 75,
+			"shot": 71,
+			"passing": 65,
+			"checking": 94,
+			"puck_control": 73
+		}
+	},
+	{
+		"id": 294,
+		"team_id": 49,
+		"first_name": "Jun",
+		"last_name": "Pham",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 84,
+			"positioning": 62
+		}
+	},
+	{
+		"id": 295,
+		"team_id": 49,
+		"first_name": "Ibrahim",
+		"last_name": "Lewandowski",
+		"number": 71,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 61,
+			"shot": 57,
+			"passing": 66,
+			"checking": 67,
+			"puck_control": 54
+		}
+	},
+	{
+		"id": 296,
+		"team_id": 49,
+		"first_name": "Tui",
+		"last_name": "Nikolaidis",
+		"number": 19,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 60,
+			"shot": 84,
+			"passing": 59,
+			"checking": 53,
+			"puck_control": 78
+		}
+	},
+	{
+		"id": 297,
+		"team_id": 49,
+		"first_name": "Thiago",
+		"last_name": "O'Brien",
+		"number": 7,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 65,
+			"shot": 83,
+			"passing": 89,
+			"checking": 54,
+			"puck_control": 69
+		}
+	},
+	{
+		"id": 298,
+		"team_id": 49,
+		"first_name": "Yuki",
+		"last_name": "Nguyen",
+		"number": 88,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 85,
+			"shot": 74,
+			"passing": 81,
+			"checking": 86,
+			"puck_control": 90
+		}
+	},
+	{
+		"id": 299,
+		"team_id": 49,
+		"first_name": "Matias",
+		"last_name": "Jones",
+		"number": 33,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 74,
+			"shot": 71,
+			"passing": 69,
+			"checking": 65,
+			"puck_control": 75
+		}
+	},
+	{
+		"id": 300,
+		"team_id": 50,
+		"first_name": "Tui",
+		"last_name": "Byrne",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 79,
+			"positioning": 92
+		}
+	},
+	{
+		"id": 301,
+		"team_id": 50,
+		"first_name": "Takeshi",
+		"last_name": "Hansen",
+		"number": 7,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 86,
+			"shot": 66,
+			"passing": 52,
+			"checking": 79,
+			"puck_control": 88
+		}
+	},
+	{
+		"id": 302,
+		"team_id": 50,
+		"first_name": "Diego",
+		"last_name": "Brown",
+		"number": 33,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 88,
+			"shot": 63,
+			"passing": 70,
+			"checking": 42,
+			"puck_control": 55
+		}
+	},
+	{
+		"id": 303,
+		"team_id": 50,
+		"first_name": "Ciaran",
+		"last_name": "Greco",
+		"number": 44,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 55,
+			"shot": 84,
+			"passing": 70,
+			"checking": 55,
+			"puck_control": 85
+		}
+	},
+	{
+		"id": 304,
+		"team_id": 50,
+		"first_name": "Petar",
+		"last_name": "Fahey",
+		"number": 11,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 64,
+			"shot": 52,
+			"passing": 50,
+			"checking": 92,
+			"puck_control": 61
+		}
+	},
+	{
+		"id": 305,
+		"team_id": 50,
+		"first_name": "Willow",
+		"last_name": "Brown",
+		"number": 9,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 74,
+			"shot": 73,
+			"passing": 65,
+			"checking": 56,
+			"puck_control": 72
+		}
+	},
+	{
+		"id": 306,
+		"team_id": 51,
+		"first_name": "Leo",
+		"last_name": "Johnson",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 60,
+			"positioning": 84
+		}
+	},
+	{
+		"id": 307,
+		"team_id": 51,
+		"first_name": "Callum",
+		"last_name": "Kang",
+		"number": 7,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 50,
+			"shot": 74,
+			"passing": 84,
+			"checking": 73,
+			"puck_control": 90
+		}
+	},
+	{
+		"id": 308,
+		"team_id": 51,
+		"first_name": "Riley",
+		"last_name": "Zhang",
+		"number": 67,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 73,
+			"shot": 92,
+			"passing": 52,
+			"checking": 77,
+			"puck_control": 55
+		}
+	},
+	{
+		"id": 309,
+		"team_id": 51,
+		"first_name": "Willow",
+		"last_name": "Zhang",
+		"number": 97,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 61,
+			"shot": 72,
+			"passing": 52,
+			"checking": 55,
+			"puck_control": 65
+		}
+	},
+	{
+		"id": 310,
+		"team_id": 51,
+		"first_name": "Cadence",
+		"last_name": "Georgiou",
+		"number": 55,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 69,
+			"shot": 75,
+			"passing": 68,
+			"checking": 66,
+			"puck_control": 63
+		}
+	},
+	{
+		"id": 311,
+		"team_id": 51,
+		"first_name": "Noah",
+		"last_name": "Park",
+		"number": 17,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 66,
+			"shot": 82,
+			"passing": 73,
+			"checking": 89,
+			"puck_control": 78
+		}
+	},
+	{
+		"id": 312,
+		"team_id": 52,
+		"first_name": "Patrick",
+		"last_name": "Jung",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 89,
+			"positioning": 60
+		}
+	},
+	{
+		"id": 313,
+		"team_id": 52,
+		"first_name": "Cadence",
+		"last_name": "Kumar",
+		"number": 91,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 82,
+			"shot": 57,
+			"passing": 76,
+			"checking": 73,
+			"puck_control": 51
+		}
+	},
+	{
+		"id": 314,
+		"team_id": 52,
+		"first_name": "Thiago",
+		"last_name": "Marino",
+		"number": 7,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 72,
+			"shot": 73,
+			"passing": 79,
+			"checking": 54,
+			"puck_control": 60
+		}
+	},
+	{
+		"id": 315,
+		"team_id": 52,
+		"first_name": "Priyan",
+		"last_name": "Nikolaidis",
+		"number": 97,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 69,
+			"shot": 67,
+			"passing": 81,
+			"checking": 67,
+			"puck_control": 77
+		}
+	},
+	{
+		"id": 316,
+		"team_id": 52,
+		"first_name": "Andreas",
+		"last_name": "Martinez",
+		"number": 11,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 70,
+			"shot": 85,
+			"passing": 68,
+			"checking": 51,
+			"puck_control": 68
+		}
+	},
+	{
+		"id": 317,
+		"team_id": 52,
+		"first_name": "Finn",
+		"last_name": "Kang",
+		"number": 88,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 55,
+			"shot": 78,
+			"passing": 66,
+			"checking": 54,
+			"puck_control": 75
+		}
+	}
+]

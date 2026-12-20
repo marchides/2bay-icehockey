@@ -1,0 +1,387 @@
+extends Control
+const MENU=["Exhibition","Season","Quick Cup","Create a player","Options","How to play","Quit"]
+const settings=["Difficulty","Period minutes","Season games","Finals clubs","Reduce shake","Reduce flashing","Sound","Keyboard bindings","Back"]
+const POS=["C","LW","RW","LD","RD","G"]
+const difficulty=["Rookie","Pro","Legend"]
+var page="main"
+var sel=0
+var area=0
+var offset=0
+var pending=[]
+var editing={}
+var slot=0
+var remap=false
+var keyset=0
+var buttons=[]
+var hint=""
+var dirty=true
+var league
+var data
+var confirm=false
+
+func _ready():
+	Input.joy_connection_changed.connect(pad_changed)
+	league=SeasonManager
+	data=GameData
+	if league.return_to_table:
+		league.return_to_table=false
+		page="table"
+	render()
+
+func pad_changed(_id,_connected):
+	for i in [2,3]:
+		if not InputManager.available(i):GameData.humans[i]=-1
+	dirty=true
+
+func _draw():draw_texture(Pixel.texture,Vector2.ZERO)
+
+func go(where,index=0):
+	page=where
+	sel=index
+	offset=0
+	hint=""
+	confirm=false
+	remap=false
+	dirty=true
+
+var web_state=""
+func _process(_dt):
+	if OS.has_feature("web"):
+		var current_state = (page)
+		if current_state!=web_state:
+			web_state=current_state
+			JavaScriptBridge.get_interface("window").hockeyState=web_state
+	if dirty:render()
+
+func _input(e):
+	if not data.error.is_empty():return
+	if remap and not e is InputEventKey:return
+	if e is InputEventMouseMotion:
+		for b in buttons:
+			if b[0].has_point(e.position) and sel!=b[1] and not remap:
+				sel=b[1]
+				confirm=false
+				dirty=true
+		return
+	var k=0
+	if e is InputEventMouseButton and e.pressed:
+		if e.button_index in [4,5]:k=KEY_UP if e.button_index==4 else KEY_DOWN
+		elif e.button_index==1:
+			for b in buttons:
+				if b[0].has_point(e.position):
+					if sel!=b[1]:confirm=false
+					sel=b[1];k=KEY_ENTER;break
+		elif e.button_index==2:k=KEY_ESCAPE
+	elif e is InputEventKey and e.pressed:
+		k=e.keycode
+		if e.echo and k not in [KEY_UP,KEY_DOWN,KEY_LEFT,KEY_RIGHT,KEY_BACKSPACE]:return
+		if remap:
+			if k in [KEY_F1,KEY_F2,KEY_F3,KEY_F4]:hint="F1-F4 are reserved for joining";dirty=true;return
+			if k!=KEY_ESCAPE and k!=0:
+				var old=data.bindings[keyset][sel]
+				for m in data.bindings:
+					for j in m.size():
+						if int(m[j])==k:m[j]=old
+				data.bindings[keyset][sel]=k
+				InputManager.rebuild()
+				data.save()
+			remap=false
+			dirty=true
+			return
+		if page=="edit" and sel==0 and k not in [KEY_ENTER,KEY_DOWN,KEY_UP,KEY_ESCAPE,KEY_TAB]:
+			if k==KEY_BACKSPACE:editing.first_name=editing.first_name.left(-1)
+			elif e.unicode>=32 and e.unicode<=126 and editing.first_name.length()<16:editing.first_name+=char(e.unicode)
+			dirty=true
+			return
+		if page=="pick" and k>=KEY_A and k<=KEY_Z and not (data.mode=="Season" and k==KEY_R and pending.size()>0):
+			for i in 53:
+				var id=(sel+1+i)%53
+				if data.clubs[id].name.to_upper().begins_with(char(k)):sel=id;break
+			dirty=true
+			return
+		if k in [KEY_W,KEY_S,KEY_A,KEY_D]:k={KEY_W:KEY_UP,KEY_S:KEY_DOWN,KEY_A:KEY_LEFT,KEY_D:KEY_RIGHT}[k]
+	elif e is InputEventJoypadButton and e.pressed:
+		k={JOY_BUTTON_A:KEY_ENTER,JOY_BUTTON_B:KEY_ESCAPE,JOY_BUTTON_X:KEY_TAB,JOY_BUTTON_Y:KEY_R,JOY_BUTTON_DPAD_LEFT:KEY_LEFT,JOY_BUTTON_DPAD_RIGHT:KEY_RIGHT,JOY_BUTTON_DPAD_UP:KEY_UP,JOY_BUTTON_DPAD_DOWN:KEY_DOWN}.get(e.button_index,0)
+	if k:handle(k)
+
+func handle(k):
+	dirty=true
+	hint=""
+	if k==KEY_ESCAPE:
+		if page=="main":return
+		if page=="pick" and pending.size()>0:sel=pending.pop_back();return
+		if page=="edit":go("custom",slot)
+		elif page=="guide":go("main",5)
+		elif page=="keys":go("options",7)
+		elif page=="line" and data.mode!="Exhibition":go("table")
+		elif page=="line":pending.clear();go("pick",data.sides[0])
+		elif page=="stand":go("table")
+		else:go("main")
+		return
+	var dy=int(k==KEY_DOWN)-int(k==KEY_UP)
+	var dx=int(k==KEY_RIGHT)-int(k==KEY_LEFT)
+	var ok=k in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]
+	var count={"main":7,"guide":1,"season":3,"pick":53,"line":6,"table":3,"stand":53,"options":9,"keys":10,"custom":20,"edit":5}[page]
+	if page=="stand":count=league.ranked(data.areas[area]).size()
+	if dy!=0:
+		sel=posmod(sel+dy,count)
+		confirm=false
+		return
+	match page:
+		"main":
+			if not ok:return
+			pending.clear()
+			match sel:
+				0,2:
+					data.mode=MENU[sel]
+					go("pick",data.sides[0])
+				1:go("season")
+				3:go("custom")
+				4:go("options")
+				5:go("guide")
+				6:get_tree().quit()
+		"guide":
+			if ok:go("main",5)
+		"season":
+			if not ok:return
+			if sel==2:go("main")
+			elif sel==0:
+				if league.resume_season():go("table")
+				else:hint="No valid saved season"
+			elif not data.season.is_empty() and not confirm:confirm=true;hint="Enter again to replace saved season"
+			else:data.mode="Season";go("pick",data.sides[0])
+		"pick":
+			if dx!=0:
+				var next=posmod(data.areas.find(data.clubs[sel].area)+dx,3)
+				for i in 53:
+					if data.clubs[i].area==data.areas[next]:sel=i;return
+			if k==KEY_TAB:
+				sel=randi_range(0,52)
+				while sel in pending:sel=randi_range(0,52)
+			if data.mode=="Season" and k==KEY_R and pending.size()>0:
+				league.start(pending);go("table");return
+			if not ok:return
+			if sel in pending:hint="Already selected";return
+			pending.append(sel)
+			if data.mode=="Exhibition" and pending.size()==2:
+				data.sides=pending.duplicate()
+				data.humans=[0,-1,-1,-1]
+				go("line",5)
+			elif data.mode=="Quick Cup" or pending.size()==4:
+				league.start(pending,data.mode=="Quick Cup")
+				go("table")
+			else:sel=posmod(sel+1,53)
+		"table":
+			if not ok:return
+			if sel==2:go("main")
+			elif sel==1:area=0;go("stand")
+			elif league.champion>=0:go("main")
+			else:
+				data.sides=league.schedule[league.index].slice(0,2)
+				data.humans=[-1,-1,-1,-1]
+				var i=0
+				for t in 2:
+					if data.sides[t] in league.managed:data.humans[i]=t;i+=1
+				go("line",5)
+		"stand":
+			if dx:area=posmod(area+dx,3);sel=0
+		"line":
+			if not ok and not dx:return
+			if sel==5:
+				if ok:get_tree().change_scene_to_file("res://src/scenes/game.tscn")
+			elif sel==4:data.difficulty=posmod(data.difficulty+(dx if dx else 1),3);data.save()
+			elif InputManager.available(sel):
+				var next=data.humans[sel]
+				for j in 3:
+					next=posmod(next+1+(dx if dx else 1),3)-1
+					if next==-1 or data.humans.count(next)<2:break
+				data.humans[sel]=next
+			else:hint="Connect a gamepad first"
+		"options":
+			if not ok and dx==0:return
+			var v=dx if dx else 1
+			var c=data.config
+			match sel:
+				0:data.difficulty=posmod(data.difficulty+v,3)
+				1:c.period_minutes=1+posmod(c.period_minutes-1+v,5)
+				2:c.season_length=8+posmod(c.season_length-8+2*v,16)
+				3:c.finals_size=24-c.finals_size
+				4:c.reduce_shake=not c.reduce_shake
+				5:c.reduce_flashing=not c.reduce_flashing
+				6:data.muted=not data.muted;AudioServer.set_bus_mute(0,data.muted)
+				7:go("keys")
+				8:go("main")
+			data.save()
+		"keys":
+			if dx:keyset=1-keyset
+			if ok:remap=true
+		"custom":
+			if k==KEY_DELETE:
+				if confirm:data.custom[sel]={};data.save();confirm=false
+				else:confirm=true;hint="Delete again to confirm"
+			elif ok:
+				slot=sel
+				editing=data.custom[slot].duplicate()
+				if editing.is_empty():editing={"first_name":"","number":9,"position":"C","team_id":27,"is_goalie":false}
+				go("edit")
+		"edit":
+			if ok and sel==4:
+				editing.first_name=editing.first_name.strip_edges()
+				if editing.first_name=="":hint="Type a name first";return
+				editing.is_goalie=editing.position=="G"
+				var total=0
+				for i in 20:
+					var q=data.custom[i]
+					if i!=slot and not q.is_empty() and q.team_id==editing.team_id and q.is_goalie==editing.is_goalie:total+=1
+				if total>=(1 if editing.is_goalie else 3):hint="Club custom lineup is full";return
+				data.custom[slot]=editing.duplicate()
+				data.save()
+				go("custom",slot)
+			elif ok or k==KEY_TAB:sel=(sel+1)%5
+			elif dx:
+				if sel==1:editing.number=posmod(int(editing.number)+dx,100)
+				if sel==2:editing.position=POS[posmod(POS.find(editing.position)+dx,6)]
+				if sel==3:editing.team_id=posmod(int(editing.team_id)+dx,53)
+
+func row(i,s,x,y,w,step=18):
+	var on=sel==i
+	buttons.append([Rect2(x,y,w,step),i])
+	Pixel.box(x,y,w,step-2,Pixel.cyan if on else Pixel.navy)
+	Pixel.box(x,y,3,step-2,Pixel.gold if on else Pixel.blue)
+	Pixel.txt(s,x+9,y+int((step-8)/2),Pixel.ink if on else Pixel.snow)
+
+func title(s):
+	Pixel.box(0,0,480,270,Pixel.ink)
+	Pixel.box(0,0,480,34,Pixel.navy)
+	Pixel.txt(s,13,10,Pixel.snow,2)
+	Pixel.txt("2 BAYS   /   IHL",370,14,Pixel.cyan)
+	Pixel.box(0,34,480,1,Pixel.cyan)
+func footer(s):
+	Pixel.box(0,249,480,21,Pixel.navy)
+	Pixel.txt(hint if hint else s,240,256,Pixel.gold if hint else Pixel.muted,1,true)
+
+func versus(ids):
+	for i in 2:
+		var x=120+i*240
+		Pixel.crest(ids[i],x-16,41)
+		Pixel.txt(data.clubs[ids[i]].full_name,x,78,Pixel.snow,1,true)
+	Pixel.txt("VS",240,54,Pixel.gold,1,true)
+
+func render():
+	dirty=false
+	buttons.clear()
+	if data.error:
+		title("Data error")
+		footer(data.error)
+		Pixel.show_on(self)
+		return
+	match page:
+		"main":
+			Pixel.sprite("cover",0,0)
+			var location="Set in Melbourne's south east"
+			Pixel.box(17,220,179,12,Pixel.ink)
+			Pixel.txt(location,20,222,Color("a2c7e1"))
+			for i in MENU.size():row(i,MENU[i],19,94+i*18,153,17)
+		"guide":
+			title("How to play")
+			Pixel.txt("Action             P1          P2          Gamepad",39,48,Pixel.gold)
+			for j in 7:
+				var a=j+3
+				var p1=move_keys(0) if j==0 else OS.get_keycode_string(int(data.bindings[0][a]))
+				var p2=move_keys(1) if j==0 else OS.get_keycode_string(int(data.bindings[1][a]))
+				Pixel.box(29,60+j*15,422,14,Pixel.navy)
+				Pixel.txt("%-18s %-11s %-11s %s"%[["Move / aim","Shoot","Pass","Body check","Deke","Turbo","Switch"][j],p1.left(10),p2.left(10),["Stick / D-pad","A","X","B","Y","RB","LB"][j]],39,63+j*15,Pixel.snow)
+			Pixel.txt("Hold shoot to charge. Aim up or down and release.",39,175,Pixel.cyan)
+			Pixel.txt("Hold shoot as a pass arrives for a one-timer.",39,190)
+			Pixel.txt("Deke through a check. Release turbo to recover.",39,205)
+			Pixel.txt("Three unanswered goals trigger Fever until they score.",39,220,Pixel.gold)
+			footer("Esc / Start pause in play     Enter or Esc back")
+		"season":
+			title("Season")
+			Pixel.txt("53 CLUBS   /   %d GAMES EACH   /   %d FINALISTS"%[data.config.season_length,data.config.finals_size],240,66,Pixel.gold,1,true)
+			for i in 3:row(i,["Continue season","New season","Back"][i],124,102+24*i,232,22)
+			footer("Select up to four clubs for a new season")
+		"pick":
+			title(data.mode+" / "+(["Home","Away"][pending.size()] if data.mode=="Exhibition" else "Clubs"))
+			offset=clampi(sel-5,0,42)
+			for i in range(offset,offset+11):row(i,data.clubs[i].name,12,42+18*(i-offset),162)
+			var club=data.clubs[sel]
+			Pixel.crest(sel,285,46,2)
+			Pixel.txt(club.name,317,119,Pixel.snow,2,true)
+			Pixel.txt(club.nickname,317,141,Pixel.gold,1,true)
+			Pixel.txt(club.area+" Area",317,156,Pixel.muted,1,true)
+			for t in 2:Pixel.sprite("kits",250+74*t,169,32,(sel*2+t)*32,32,32,t==1,2)
+			if pending.size()>0:Pixel.txt("Picked "+str(pending.size())+"   "+data.clubs[pending[-1]].name,317,236,Pixel.cyan,1,true)
+			footer("Enter pick   R start season   Tab random   Esc back" if data.mode=="Season" else "Left/right Area   A-Z jump   Tab random   Enter pick   Esc back")
+		"line":
+			title("Lineup")
+			versus(data.sides)
+			for i in 4:
+				var device="Keys "+str(i+1) if i<2 else ("Gamepad" if InputManager.available(i) else "No pad")
+				row(i,"P%d   %-10s   %s"%[i+1,device,["Off","Home","Away"][data.humans[i]+1]],99,99+21*i,282,20)
+			row(4,"Difficulty      "+difficulty[data.difficulty],99,183,282,20)
+			row(5,"Drop the puck",99,209,282,22)
+			footer("Left/right change   Enter select   F1-F4 join in play   Esc back")
+		"table":
+			title(league.stage)
+			if league.champion>=0:
+				Pixel.sprite("fx",216,43,144,0,16,16,false,3)
+				Pixel.txt(data.clubs[league.champion].full_name,240,97,Pixel.gold,1,true)
+			else:
+				versus(league.schedule[league.index].slice(0,2))
+				Pixel.txt("Fixture %d of %d"%[league.index-league.round_start+1,league.schedule.size()-league.round_start],240,99,Pixel.muted,1,true)
+			for i in 3:row(i,["Play fixture" if league.champion<0 else "Finish","Bracket" if league.cup or league.stage!="Season" else "Area standings","Main menu"][i],125,126+i*27,230,24)
+			footer("Quick Cup is temporary" if league.cup else "Season autosaved after each match")
+		"stand":
+			if league.cup or league.stage!="Season":
+				title("Bracket")
+				for i in range(league.round_start,league.schedule.size()):
+					var f=league.schedule[i]
+					var s="%d - %d"%[f[2],f[3]] if f[2]>=0 else "VS"
+					Pixel.txt("%-22s %-9s %s"%[data.clubs[f[0]].name,s,data.clubs[f[1]].name],54,50+22*(i-league.round_start),Pixel.gold if i==league.index else Pixel.snow)
+				footer("Esc back")
+			else:
+				title(data.areas[area]+" Area")
+				var order=league.ranked(data.areas[area])
+				Pixel.txt("CLUB                      GP   W   GF   GA   PTS",65,47,Pixel.cyan)
+				offset=clampi(sel-5,0,maxi(0,order.size()-11))
+				for i in range(offset,mini(order.size(),offset+11)):
+					var id=order[i]
+					var s=league.table[id]
+					row(i,"%02d  %-21s %2d  %2d  %3d  %3d   %3d"%[i+1,data.clubs[id].name,s[1],s[0],s[2],s[3],s[0]*2],34,62+(i-offset)*16,410,16)
+				footer("Left/right Area   Up/down scroll   Esc back")
+		"options","keys":
+			var c=data.config
+			var values=[difficulty[data.difficulty],c.period_minutes,c.season_length,c.finals_size,yes(c.reduce_shake),yes(c.reduce_flashing),yes(not data.muted),"Enter",""]
+			if page=="options":
+				title("Options")
+				for i in 9:row(i,"%-24s %s"%[settings[i],values[i]],86,47+i*21,309,21)
+				footer("Left/right adjust   Enter select   Esc back")
+			else:
+				title("Keyboard "+str(keyset+1))
+				for i in 10:row(i,"%-20s %s"%[InputManager.ACTIONS[i],OS.get_keycode_string(int(data.bindings[keyset][i]))],90,43+i*20,300,20)
+				footer("Press new key or Esc to cancel" if remap else "Left/right keyboard   Enter rebind   Esc back")
+		"custom":
+			title("Custom players")
+			offset=clampi(sel-5,0,9)
+			for i in range(offset,offset+11):
+				var q=data.custom[i]
+				row(i,"%02d   "%[i+1]+("Empty" if q.is_empty() else "%-17s #%02d %s   %s"%[q.first_name,q.number,q.position,data.clubs[int(q.team_id)].name]),36,43+(i-offset)*18,408)
+			footer("Enter edit   Delete remove   Esc back")
+		"edit":
+			title("Edit player")
+			Pixel.crest(int(editing.team_id),208,41,2)
+			for i in 5:row(i,["Name     "+editing.first_name+("_" if sel==0 else ""),"Number   "+str(int(editing.number)),"Position "+editing.position,"Club     "+data.clubs[int(editing.team_id)].name,"Save player"][i],94,115+i*24,292,22)
+			footer("Type name   Left/right change   Enter next   Esc cancel")
+	Pixel.show_on(self)
+
+func yes(v):return "On" if v else "Off"
+
+func move_keys(i):
+	var keys=""
+	for j in 4:
+		var name=OS.get_keycode_string(int(data.bindings[i][j]))
+		keys+=name.left(1)
+	if keys=="UDLR":return "Arrows"
+	if keys=="WSAD":return "WASD"
+	return keys

@@ -1,0 +1,99 @@
+extends Node
+var SAVE_PATH = "user://bays_test_v2.json" if "res://src/scenes/test_runner.tscn" in OS.get_cmdline_args() else "user://bays_arcade_v2.json"
+var config = {}
+var clubs = []
+var rosters = []
+var areas = []
+var custom = []
+var mode = "Exhibition"
+var sides = [27,1]
+var humans = [0,-1,-1,-1]
+var difficulty = 1
+var error = ""
+var season = {}
+var muted = false
+var bindings = []
+
+func read_json(path):
+	var f = FileAccess.open(path,FileAccess.READ)
+	if f == null: return null
+	return JSON.parse_string(f.get_as_text())
+
+func _ready():
+	var settings = read_json("res://data/config.json")
+	if settings is Dictionary: config=settings
+	for pair in [["season_length",14],["finals_size",16],["period_minutes",2],["shootout_rounds",3],["reduce_shake",false],["reduce_flashing",false]]:
+		if not config.has(pair[0]): config[pair[0]]=pair[1]
+	var teams = read_json("res://data/teams.json")
+	var players = read_json("res://data/players.json")
+	var league = read_json("res://data/league.json")
+	error="Check data files - expected 53 clubs"
+	if not teams is Array or teams.size()!=53 or not players is Array or not league is Dictionary or not league.get("areas") is Dictionary:return
+	areas=league.areas.keys()
+	for i in teams.size():
+		var t=teams[i]
+		if not t is Dictionary or t.get("id")!=i or not t.has_all(["area","name","nickname","full_name"]) or not t.area in areas or not t.name in league.areas[t.area].teams:return
+		# Avoid duplicating the location when it is also part of a nickname.
+		if t.nickname.begins_with(t.name+" "):t.full_name=t.nickname
+		rosters.append([])
+	clubs=teams
+	error="Check players.json - invalid roster"
+	for p in players:
+		if not p is Dictionary or not p.has_all(["team_id","stats","is_goalie","number","last_name","first_name"]):return
+		if int(p.team_id)<0 or int(p.team_id)>=53:return
+		if not p.stats is Dictionary or not p.stats.has_all(["reflexes","positioning"] if p.is_goalie else ["speed","shot","passing","checking","puck_control"]):return
+		if p.is_goalie:rosters[int(p.team_id)].push_front(p)
+		else:rosters[int(p.team_id)].append(p)
+	for roster in rosters:
+		if roster.size()!=6 or not roster[0].is_goalie or roster[1].is_goalie:return
+	error=""
+	for i in 20: custom.append({})
+	var saved=read_json(SAVE_PATH) if not SAVE_PATH.ends_with("test_v2.json") else null
+	if saved is Dictionary:
+		if saved.get("season") is Dictionary: season=saved.season
+		if saved.get("config") is Dictionary:
+			for key in ["season_length","period_minutes","finals_size","shootout_rounds"]:
+				var value=saved.config.get(key)
+				if value is int or value is float:config[key]=int(value)
+			for key in ["reduce_flashing","reduce_shake"]:
+				if saved.config.get(key) is bool:config[key]=saved.config[key]
+		if saved.get("bindings") is Array:bindings=saved.bindings
+		if saved.get("custom") is Array:
+			for i in mini(20,saved.custom.size()):
+				var p=saved.custom[i]
+				if not p is Dictionary or not p.has_all(["first_name","team_id","number","position","is_goalie"]):continue
+				if not p.first_name is String or not p.position in ["C","LW","RW","LD","RD","G"]:continue
+				if not (p.team_id is float or p.team_id is int) or p.team_id<0 or p.team_id>=53:continue
+				if not (p.number is float or p.number is int):continue
+				custom[i]={"first_name":p.first_name.left(16),"position":p.position,"number":clampi(int(p.number),0,99),"team_id":int(p.team_id),"is_goalie":p.position=="G"}
+		if saved.get("difficulty") is float or saved.get("difficulty") is int:difficulty=clampi(int(saved.difficulty),0,2)
+		muted=bool(saved.get("muted",false))
+	config.season_length=clampi(int(config.season_length),8,22)&~1
+	config.finals_size=8 if config.finals_size==8 else 16
+	config.period_minutes=clampi(int(config.period_minutes),1,5)
+	config.shootout_rounds=clampi(int(config.shootout_rounds),1,10)
+	AudioServer.set_bus_mute(0,muted)
+
+func save():
+	var tmp=SAVE_PATH+".tmp"
+	var f=FileAccess.open(tmp,FileAccess.WRITE)
+	if f==null:push_error("Cannot write save");return
+	f.store_string(JSON.stringify({"season":season,"config":config,"custom":custom,"difficulty":difficulty,"muted":muted,"bindings":bindings}))
+	f.close()
+	if DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp),ProjectSettings.globalize_path(SAVE_PATH))!=OK:push_error("Cannot replace save")
+
+func lineup(id,period):
+	var team=rosters[id]
+	var result=[team[0]]
+	for i in 3:result.append(team[1+(i+period-1)%5])
+	var slot=1
+	for p in custom:
+		if p.is_empty() or int(p.team_id)!=id:continue
+		var idx=0 if p.is_goalie else slot
+		if idx>3:continue
+		var v=result[idx].duplicate(true)
+		v.merge(p,true)
+		v.last_name=p.first_name
+		result[idx]=v
+		if idx>0:slot+=1
+	return result

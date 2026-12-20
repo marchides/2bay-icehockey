@@ -1,0 +1,744 @@
+[
+	{
+		"id": 0,
+		"name": "Carrum Downs",
+		"area": "Frankston",
+		"nickname": "Corsairs",
+		"full_name": "Carrum Downs Corsairs",
+		"colors": [
+			"#1a3a6e",
+			"#e8a020",
+			"#ffffff"
+		],
+		"pattern": "hoops",
+		"symbol": "anchor"
+	},
+	{
+		"id": 1,
+		"name": "Frankston",
+		"area": "Frankston",
+		"nickname": "Phantoms",
+		"full_name": "Frankston Phantoms",
+		"colors": [
+			"#2a0845",
+			"#c724b1",
+			"#e0e0e0"
+		],
+		"pattern": "sash",
+		"symbol": "ghost"
+	},
+	{
+		"id": 2,
+		"name": "Karingal",
+		"area": "Frankston",
+		"nickname": "Kestrels",
+		"full_name": "Karingal Kestrels",
+		"colors": [
+			"#8b4513",
+			"#daa520",
+			"#1a1a1a"
+		],
+		"pattern": "chevron",
+		"symbol": "hawk"
+	},
+	{
+		"id": 3,
+		"name": "Langwarrin",
+		"area": "Frankston",
+		"nickname": "Lumberjacks",
+		"full_name": "Langwarrin Lumberjacks",
+		"colors": [
+			"#2d5016",
+			"#8b0000",
+			"#f5deb3"
+		],
+		"pattern": "solid",
+		"symbol": "axe"
+	},
+	{
+		"id": 4,
+		"name": "Sandhurst",
+		"area": "Frankston",
+		"nickname": "Sanddevils",
+		"full_name": "Sandhurst Sanddevils",
+		"colors": [
+			"#c2955a",
+			"#4a2810",
+			"#ffffff"
+		],
+		"pattern": "chevron",
+		"symbol": "spiral"
+	},
+	{
+		"id": 5,
+		"name": "Seaford",
+		"area": "Frankston",
+		"nickname": "Surfriders",
+		"full_name": "Seaford Surfriders",
+		"colors": [
+			"#006994",
+			"#40e0d0",
+			"#ffffff"
+		],
+		"pattern": "hoops",
+		"symbol": "wave"
+	},
+	{
+		"id": 6,
+		"name": "Skye",
+		"area": "Frankston",
+		"nickname": "Skyhawks",
+		"full_name": "Skye Skyhawks",
+		"colors": [
+			"#87ceeb",
+			"#191970",
+			"#ffd700"
+		],
+		"pattern": "sash",
+		"symbol": "star"
+	},
+	{
+		"id": 7,
+		"name": "Arthurs Seat",
+		"area": "Mornington Peninsula",
+		"nickname": "Summiteers",
+		"full_name": "Arthurs Seat Summiteers",
+		"colors": [
+			"#2f4f2f",
+			"#8fbc8f",
+			"#ffffff"
+		],
+		"pattern": "solid",
+		"symbol": "mountain"
+	},
+	{
+		"id": 8,
+		"name": "Balnarring",
+		"area": "Mornington Peninsula",
+		"nickname": "Barrels",
+		"full_name": "Balnarring Barrels",
+		"colors": [
+			"#722f37",
+			"#c4a35a",
+			"#1a1a1a"
+		],
+		"pattern": "hoops",
+		"symbol": "barrel"
+	},
+	{
+		"id": 9,
+		"name": "Baxter",
+		"area": "Mornington Peninsula",
+		"nickname": "Boxwoods",
+		"full_name": "Baxter Boxwoods",
+		"colors": [
+			"#228b22",
+			"#90ee90",
+			"#ffffff"
+		],
+		"pattern": "chevron",
+		"symbol": "tree"
+	},
+	{
+		"id": 10,
+		"name": "Bittern",
+		"area": "Mornington Peninsula",
+		"nickname": "Bitterns",
+		"full_name": "Bittern Bitterns",
+		"colors": [
+			"#556b2f",
+			"#bdb76b",
+			"#1a1a1a"
+		],
+		"pattern": "solid",
+		"symbol": "bird"
+	},
+	{
+		"id": 11,
+		"name": "Blairgowrie",
+		"area": "Mornington Peninsula",
+		"nickname": "Barracudas",
+		"full_name": "Blairgowrie Barracudas",
+		"colors": [
+			"#003366",
+			"#c0c0c0",
+			"#ff4444"
+		],
+		"pattern": "sash",
+		"symbol": "fish"
+	},
+	{
+		"id": 12,
+		"name": "Boneo",
+		"area": "Mornington Peninsula",
+		"nickname": "Boneshakers",
+		"full_name": "Boneo Boneshakers",
+		"colors": [
+			"#f5f5dc",
+			"#333333",
+			"#8b0000"
+		],
+		"pattern": "hoops",
+		"symbol": "bone"
+	},
+	{
+		"id": 13,
+		"name": "Cape Schanck",
+		"area": "Mornington Peninsula",
+		"nickname": "Captains",
+		"full_name": "Cape Schanck Captains",
+		"colors": [
+			"#1a1a2e",
+			"#e94560",
+			"#f5f5dc"
+		],
+		"pattern": "chevron",
+		"symbol": "compass"
+	},
+	{
+		"id": 14,
+		"name": "Capel Sound",
+		"area": "Mornington Peninsula",
+		"nickname": "Sonic Booms",
+		"full_name": "Capel Sound Sonic Booms",
+		"colors": [
+			"#ff6b35",
+			"#004e89",
+			"#ffffff"
+		],
+		"pattern": "solid",
+		"symbol": "bolt"
+	},
+	{
+		"id": 15,
+		"name": "Crib Point",
+		"area": "Mornington Peninsula",
+		"nickname": "Cribbers",
+		"full_name": "Crib Point Cribbers",
+		"colors": [
+			"#4a4a4a",
+			"#ffa500",
+			"#1a1a1a"
+		],
+		"pattern": "sash",
+		"symbol": "house"
+	},
+	{
+		"id": 16,
+		"name": "Dromana",
+		"area": "Mornington Peninsula",
+		"nickname": "Dromedaries",
+		"full_name": "Dromana Dromedaries",
+		"colors": [
+			"#cd853f",
+			"#8b4513",
+			"#f5deb3"
+		],
+		"pattern": "hoops",
+		"symbol": "camel"
+	},
+	{
+		"id": 17,
+		"name": "Fingal",
+		"area": "Mornington Peninsula",
+		"nickname": "Fingal Fingers",
+		"full_name": "Fingal Fingal Fingers",
+		"colors": [
+			"#2c3e50",
+			"#e67e22",
+			"#ecf0f1"
+		],
+		"pattern": "solid",
+		"symbol": "hand"
+	},
+	{
+		"id": 18,
+		"name": "Flinders",
+		"area": "Mornington Peninsula",
+		"nickname": "Finders",
+		"full_name": "Flinders Finders",
+		"colors": [
+			"#1b4332",
+			"#52b788",
+			"#ffd700"
+		],
+		"pattern": "chevron",
+		"symbol": "key"
+	},
+	{
+		"id": 19,
+		"name": "Hastings",
+		"area": "Mornington Peninsula",
+		"nickname": "Harbourcats",
+		"full_name": "Hastings Harbourcats",
+		"colors": [
+			"#003049",
+			"#fcbf49",
+			"#ffffff"
+		],
+		"pattern": "sash",
+		"symbol": "cat"
+	},
+	{
+		"id": 20,
+		"name": "Main Ridge",
+		"area": "Mornington Peninsula",
+		"nickname": "Ridgerunners",
+		"full_name": "Main Ridge Ridgerunners",
+		"colors": [
+			"#606c38",
+			"#283618",
+			"#fefae0"
+		],
+		"pattern": "hoops",
+		"symbol": "ridge"
+	},
+	{
+		"id": 21,
+		"name": "McCrae",
+		"area": "Mornington Peninsula",
+		"nickname": "Mackers",
+		"full_name": "McCrae Mackers",
+		"colors": [
+			"#5f0f40",
+			"#9a031e",
+			"#fb8b24"
+		],
+		"pattern": "solid",
+		"symbol": "shield"
+	},
+	{
+		"id": 22,
+		"name": "Merricks",
+		"area": "Mornington Peninsula",
+		"nickname": "Merriment",
+		"full_name": "Merricks Merriment",
+		"colors": [
+			"#ff006e",
+			"#8338ec",
+			"#ffffff"
+		],
+		"pattern": "chevron",
+		"symbol": "star"
+	},
+	{
+		"id": 23,
+		"name": "Moorooduc",
+		"area": "Mornington Peninsula",
+		"nickname": "Mooroducks",
+		"full_name": "Moorooduc Mooroducks",
+		"colors": [
+			"#3a5a40",
+			"#a3b18a",
+			"#dad7cd"
+		],
+		"pattern": "sash",
+		"symbol": "duck"
+	},
+	{
+		"id": 24,
+		"name": "Mornington",
+		"area": "Mornington Peninsula",
+		"nickname": "Mornons",
+		"full_name": "Mornington Mornons",
+		"colors": [
+			"#023e8a",
+			"#0077b6",
+			"#ffd166"
+		],
+		"pattern": "hoops",
+		"symbol": "sun"
+	},
+	{
+		"id": 25,
+		"name": "Mount Eliza",
+		"area": "Mornington Peninsula",
+		"nickname": "Eliza Knights",
+		"full_name": "Mount Eliza Eliza Knights",
+		"colors": [
+			"#4a0e0e",
+			"#c9ada7",
+			"#9a8c98"
+		],
+		"pattern": "solid",
+		"symbol": "sword"
+	},
+	{
+		"id": 26,
+		"name": "Mount Martha",
+		"area": "Mornington Peninsula",
+		"nickname": "Marthas",
+		"full_name": "Mount Martha Marthas",
+		"colors": [
+			"#606c38",
+			"#dda15e",
+			"#fefae0"
+		],
+		"pattern": "chevron",
+		"symbol": "flower"
+	},
+	{
+		"id": 27,
+		"name": "Pearcedale",
+		"area": "Mornington Peninsula",
+		"nickname": "Pearls",
+		"full_name": "Pearcedale Pearls",
+		"colors": [
+			"#f8f9fa",
+			"#6c757d",
+			"#0d1b2a"
+		],
+		"pattern": "sash",
+		"symbol": "gem"
+	},
+	{
+		"id": 28,
+		"name": "Point Leo",
+		"area": "Mornington Peninsula",
+		"nickname": "Leos",
+		"full_name": "Point Leo Leos",
+		"colors": [
+			"#d4a373",
+			"#faedcd",
+			"#6b2737"
+		],
+		"pattern": "hoops",
+		"symbol": "lion"
+	},
+	{
+		"id": 29,
+		"name": "Portsea",
+		"area": "Mornington Peninsula",
+		"nickname": "Portside",
+		"full_name": "Portsea Portside",
+		"colors": [
+			"#1d3557",
+			"#457b9d",
+			"#f1faee"
+		],
+		"pattern": "solid",
+		"symbol": "lighthouse"
+	},
+	{
+		"id": 30,
+		"name": "Red Hill",
+		"area": "Mornington Peninsula",
+		"nickname": "Hilltoppers",
+		"full_name": "Red Hill Hilltoppers",
+		"colors": [
+			"#9b2226",
+			"#ae2012",
+			"#ca6702"
+		],
+		"pattern": "chevron",
+		"symbol": "hill"
+	},
+	{
+		"id": 31,
+		"name": "Rosebud",
+		"area": "Mornington Peninsula",
+		"nickname": "Rosebuds",
+		"full_name": "Rosebud Rosebuds",
+		"colors": [
+			"#c9184a",
+			"#ff4d6d",
+			"#590d22"
+		],
+		"pattern": "sash",
+		"symbol": "rose"
+	},
+	{
+		"id": 32,
+		"name": "Rye",
+		"area": "Mornington Peninsula",
+		"nickname": "Ryefield",
+		"full_name": "Rye Ryefield",
+		"colors": [
+			"#e9c46a",
+			"#264653",
+			"#2a9d8f"
+		],
+		"pattern": "hoops",
+		"symbol": "wheat"
+	},
+	{
+		"id": 33,
+		"name": "Safety Beach",
+		"area": "Mornington Peninsula",
+		"nickname": "Safeguard",
+		"full_name": "Safety Beach Safeguard",
+		"colors": [
+			"#0077b6",
+			"#00b4d8",
+			"#ffffff"
+		],
+		"pattern": "solid",
+		"symbol": "shield"
+	},
+	{
+		"id": 34,
+		"name": "Shoreham",
+		"area": "Mornington Peninsula",
+		"nickname": "Shoalers",
+		"full_name": "Shoreham Shoalers",
+		"colors": [
+			"#2b2d42",
+			"#8d99ae",
+			"#ef233c"
+		],
+		"pattern": "chevron",
+		"symbol": "anchor"
+	},
+	{
+		"id": 35,
+		"name": "Somers",
+		"area": "Mornington Peninsula",
+		"nickname": "Somersaults",
+		"full_name": "Somers Somersaults",
+		"colors": [
+			"#7400b8",
+			"#6930c3",
+			"#ffffff"
+		],
+		"pattern": "sash",
+		"symbol": "loop"
+	},
+	{
+		"id": 36,
+		"name": "Somerville",
+		"area": "Mornington Peninsula",
+		"nickname": "Somervale",
+		"full_name": "Somerville Somervale",
+		"colors": [
+			"#005f73",
+			"#0a9396",
+			"#e9d8a6"
+		],
+		"pattern": "hoops",
+		"symbol": "vale"
+	},
+	{
+		"id": 37,
+		"name": "Sorrento",
+		"area": "Mornington Peninsula",
+		"nickname": "Sorrentos",
+		"full_name": "Sorrento Sorrentos",
+		"colors": [
+			"#003049",
+			"#d62828",
+			"#f77f00"
+		],
+		"pattern": "solid",
+		"symbol": "lemon"
+	},
+	{
+		"id": 38,
+		"name": "St Andrews Beach",
+		"area": "Mornington Peninsula",
+		"nickname": "Saints",
+		"full_name": "St Andrews Beach Saints",
+		"colors": [
+			"#2d00f7",
+			"#6a00f4",
+			"#ffffff"
+		],
+		"pattern": "chevron",
+		"symbol": "cross"
+	},
+	{
+		"id": 39,
+		"name": "Tootgarook",
+		"area": "Mornington Peninsula",
+		"nickname": "Toots",
+		"full_name": "Tootgarook Toots",
+		"colors": [
+			"#bc6c25",
+			"#283618",
+			"#fefae0"
+		],
+		"pattern": "sash",
+		"symbol": "shell"
+	},
+	{
+		"id": 40,
+		"name": "Tuerong",
+		"area": "Mornington Peninsula",
+		"nickname": "Tuerongs",
+		"full_name": "Tuerong Tuerongs",
+		"colors": [
+			"#386641",
+			"#6a994e",
+			"#a7c957"
+		],
+		"pattern": "hoops",
+		"symbol": "leaf"
+	},
+	{
+		"id": 41,
+		"name": "Tyabb",
+		"area": "Mornington Peninsula",
+		"nickname": "Tyabb Antiquers",
+		"full_name": "Tyabb Tyabb Antiquers",
+		"colors": [
+			"#582f0e",
+			"#7f4f24",
+			"#936639"
+		],
+		"pattern": "solid",
+		"symbol": "clock"
+	},
+	{
+		"id": 42,
+		"name": "Botanic Ridge",
+		"area": "Casey",
+		"nickname": "Ridgebacks",
+		"full_name": "Botanic Ridge Ridgebacks",
+		"colors": [
+			"#1b4332",
+			"#40916c",
+			"#b7e4c7"
+		],
+		"pattern": "chevron",
+		"symbol": "mountain"
+	},
+	{
+		"id": 43,
+		"name": "Cranbourne",
+		"area": "Casey",
+		"nickname": "Cranes",
+		"full_name": "Cranbourne Cranes",
+		"colors": [
+			"#3d405b",
+			"#e07a5f",
+			"#f2cc8f"
+		],
+		"pattern": "hoops",
+		"symbol": "crane"
+	},
+	{
+		"id": 44,
+		"name": "Clyde",
+		"area": "Casey",
+		"nickname": "Clydesdales",
+		"full_name": "Clyde Clydesdales",
+		"colors": [
+			"#4a2c2a",
+			"#8b5e3c",
+			"#f5deb3"
+		],
+		"pattern": "solid",
+		"symbol": "horse"
+	},
+	{
+		"id": 45,
+		"name": "Devon Meadows",
+		"area": "Casey",
+		"nickname": "Meadowlarks",
+		"full_name": "Devon Meadows Meadowlarks",
+		"colors": [
+			"#606c38",
+			"#dda15e",
+			"#bc6c25"
+		],
+		"pattern": "sash",
+		"symbol": "bird"
+	},
+	{
+		"id": 46,
+		"name": "Junction Village",
+		"area": "Casey",
+		"nickname": "Junctions",
+		"full_name": "Junction Village Junctions",
+		"colors": [
+			"#264653",
+			"#2a9d8f",
+			"#e9c46a"
+		],
+		"pattern": "chevron",
+		"symbol": "crossroads"
+	},
+	{
+		"id": 47,
+		"name": "Lynbrook",
+		"area": "Casey",
+		"nickname": "Lynx",
+		"full_name": "Lynbrook Lynx",
+		"colors": [
+			"#212529",
+			"#6c757d",
+			"#ffc107"
+		],
+		"pattern": "hoops",
+		"symbol": "cat"
+	},
+	{
+		"id": 48,
+		"name": "Lyndhurst",
+		"area": "Casey",
+		"nickname": "Lynbirds",
+		"full_name": "Lyndhurst Lynbirds",
+		"colors": [
+			"#005f73",
+			"#94d2bd",
+			"#e9d8a6"
+		],
+		"pattern": "solid",
+		"symbol": "bird"
+	},
+	{
+		"id": 49,
+		"name": "Blind Bight",
+		"area": "Casey",
+		"nickname": "Bight Bites",
+		"full_name": "Blind Bight Bight Bites",
+		"colors": [
+			"#1a1a2e",
+			"#16213e",
+			"#e94560"
+		],
+		"pattern": "sash",
+		"symbol": "tooth"
+	},
+	{
+		"id": 50,
+		"name": "Cannons Creek",
+		"area": "Casey",
+		"nickname": "Cannoneers",
+		"full_name": "Cannons Creek Cannoneers",
+		"colors": [
+			"#333333",
+			"#ff6600",
+			"#ffffff"
+		],
+		"pattern": "chevron",
+		"symbol": "cannon"
+	},
+	{
+		"id": 51,
+		"name": "Tooradin",
+		"area": "Casey",
+		"nickname": "Tooradors",
+		"full_name": "Tooradin Tooradors",
+		"colors": [
+			"#7b2cbf",
+			"#c77dff",
+			"#1a1a1a"
+		],
+		"pattern": "hoops",
+		"symbol": "bull"
+	},
+	{
+		"id": 52,
+		"name": "Warneet",
+		"area": "Casey",
+		"nickname": "Warneets",
+		"full_name": "Warneet Warneets",
+		"colors": [
+			"#540b0e",
+			"#9e2a2b",
+			"#e09f3e"
+		],
+		"pattern": "solid",
+		"symbol": "flame"
+	}
+]

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>2 Bays Ice Hockey League</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body {
+	color: white;
+	background-color: black;
+	overflow: hidden;
+	touch-action: none;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#status, #status-splash, #status-progress {
+	position: absolute;
+	left: 0;
+	right: 0;
+}
+
+#status, #status-splash {
+	top: 0;
+	bottom: 0;
+}
+
+#status {
+	background-color: #242424;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	visibility: hidden;
+}
+
+#status-splash {
+	max-height: 100%;
+	max-width: 100%;
+	margin: auto;
+}
+
+#status-splash.show-image--false {
+	display: none;
+}
+
+#status-splash.fullsize--true {
+	height: 100%;
+	width: 100%;
+	object-fit: contain;
+}
+
+#status-splash.use-filter--false {
+	image-rendering: pixelated;
+}
+
+#status-progress, #status-notice {
+	display: none;
+}
+
+#status-progress {
+	bottom: 10%;
+	width: 50%;
+	margin: 0 auto;
+}
+
+#status-notice {
+	background-color: #5b3943;
+	border-radius: 0.5rem;
+	border: 1px solid #9b3943;
+	color: #e0e0e0;
+	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+	line-height: 1.3;
+	margin: 0 2rem;
+	overflow: hidden;
+	padding: 1rem;
+	text-align: center;
+	z-index: 1;
+}
+		</style>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+	</head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Your browser does not support JavaScript.
+		</noscript>
+
+		<div id="status">
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
+			<progress id="status-progress"></progress>
+			<div id="status-notice"></div>
+		</div>
+
+		<style>
+#opening {
+ position:fixed; inset:0; z-index:100; background:#000; color:#efffff;
+ display:grid; place-items:center; touch-action:none; user-select:none;
+ -webkit-tap-highlight-color:transparent; overflow:hidden;
+}
+#opening .credit {
+ grid-area:1/1; width:min(94vw,155vh); opacity:0; position:relative;
+ background:radial-gradient(ellipse closest-side,#081831 0%,#030c1b 52%,transparent 100%);
+ aspect-ratio: 2 / 1; display:grid; place-items:center;
+}
+#opening canvas {display:block;width:100%;image-rendering:pixelated;}
+#opening .credit span {position:absolute;opacity:0}
+#opening.wait::after {
+ content:""; position:absolute; bottom:12%; width:min(28vw,220px); height:3px;
+ background:linear-gradient(to right,#4df2ed var(--load,0%),#132944 var(--load,0%));
+}
+</style>
+<div id="opening">
+ <div class="credit"><canvas width="400" height="200" aria-hidden="true"></canvas><span>Middle Corral Presents</span></div>
+ <div class="credit"><canvas width="400" height="200" aria-hidden="true"></canvas><span>A Montaigne Kubasek Game</span></div>
+</div>
+<script>
+const hockeyIntro = (() => {
+ const opening = document.getElementById('opening');
+ const [studio,author] = opening.querySelectorAll('.credit');
+ const sheet = new Image();
+ sheet.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAkAAAAAHCAYAAADgWPLLAAAABHNCSVQICAgIfAhkiAAAAAFzUkdCAK7OHOkAAAJzSURBVGiB7VvJbsQwCHWq3vr/n5qzexqJIpb3bLJI5UmjSTDGLHZiw8wxEpxzzp/jODI+yYv0OeecY4zx4ZN9dBuqj25jdL8blr3DsNmySbZbMiw50ZiRrFX+zK4VoPH0+Fh9ED9ksUHj5fFnY0dzPptXiJzIlwh/pg/qzyr/s/ZeQbf00bRGo/ECWAs240X6nHNOyWf1teR4sll6pBfDvwrPV9r+TB/Ubs/fqDxW/8guSx90vFX+7B7tj9JZOZlerPysn25DrnVfaYt1PTbmSZX/PTvu1qfq+dRoNOrwVSVIL/xsYf8cx2Flf6Q8hBbRR3AKfBJIhmIUngzRzMlT8lbG+7xo5Ue267j3KRsDE1svQ/TGNXcVpK3SFx5d4u511Gg0/uK7SpB8GDILW/NG/a98WFin1mi81VR29jBEs2fWmBY9igUjx9Pf22hktqzOD6a/N5fQ+Ymc2nfm5Kr/dVvVZuOpFzLrT2S+XWVHtOFD6Z6cRqPxMjAlkehEjspmM0kIT0WphS3ZoLK9kgF6n42FxgVN3a/qZ/Gxtlj9I7tQGqovQ2flZPqtlloie615txNPS+au37JvxDb23rMFbYvGQXRvNBr3IC2BMelw69uDPAFZLzAmkxRlGypPWowca2MTlekq9PNky3LjbsbiiVOr92Ni/UF0/e+n7uzlW1m+qvD1m8psp5GlPZ2yVybjDn0bjUaMtAR294KVD5GVTZD3DxRmfE270gdR6l6eLNl/uyAbUIufLSUg+ltyVuKCxiHiq4ilZVcUA8Q/uk1j5YVvzR+9vqKxvBLbiv925hVSYmJ1jPSJxrP6sqjwZ6PR2McvW8lc244CIukAAAAASUVORK5CYII=';
+ let ready, skip, done=false, skipped=false, loaded=false;
+ const menu = new Promise(r=>ready=r), bypass = new Promise(r=>skip=r);
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const sleep = ms => new Promise(r=>setTimeout(r,ms));
+ const fade = (el,a,b,ms) => el.animate([{opacity:a},{opacity:b}],{
+   duration:reduced?100:ms,easing:'ease-in-out',fill:'forwards'
+ }).finished;
+ function draw(card,top,name,bottom) {
+   const ctx=card.querySelector('canvas').getContext('2d');
+   ctx.imageSmoothingEnabled=false;
+   function line(str,y,scale,gap,color) {
+     const stride=scale*5+gap,w=str.length*stride-gap;
+     let x=Math.round(200-w/2);
+     const strip=document.createElement('canvas');
+     strip.width=576;strip.height=7;
+     const s=strip.getContext('2d');
+     s.drawImage(sheet,0,0);
+     s.globalCompositeOperation='source-in';s.fillStyle=color;s.fillRect(0,0,576,7);
+     for(const c of str.toUpperCase()){
+       ctx.drawImage(strip,(c.charCodeAt(0)-32)*6,0,5,7,x,y,5*scale,7*scale);
+       x+=stride;
+     }
+     return w;
+   }
+   const y=top?89:81;
+   if(top)line(top,66,2,3,'#4df2ed');
+   line(name,y+2,3,4,'#225078');
+   line(name,y,3,4,'#efffff');
+   const w=line(bottom,y+34,2,5,'#4df2ed');
+   const end=Math.ceil(200+w/2)+12;
+   for(const side of [1,-1]){
+     ctx.save();ctx.translate(200,0);ctx.scale(side,1);
+     ctx.fillStyle='#236385';ctx.fillRect(end-200,y+40,28,1);
+     ctx.fillStyle='#4df2ed';ctx.fillRect(end-200,y+40,8,1);ctx.restore();
+   }
+ }
+ function finish(){
+   done=true;opening.remove();
+   window.removeEventListener('keydown',block,true);
+   window.removeEventListener('keyup',block,true);
+ }
+ function requestSkip(){
+   if(skipped||done)return;
+   skipped=true;skip();
+ }
+ function block(ev){
+   if(ev.ctrlKey||ev.metaKey||ev.altKey||ev.key==='F5')return;
+   ev.stopImmediatePropagation();ev.preventDefault();
+   if(ev.type==='keydown'&&!ev.repeat&&['Enter','Space','Escape'].includes(ev.code))requestSkip();
+ }
+ window.addEventListener('keydown',block,true);
+ window.addEventListener('keyup',block,true);
+ opening.addEventListener('click',requestSkip);
+ async function sequence(){
+   await sheet.decode();
+   if(skipped||done)return;
+   draw(studio,'','Middle Corral','Presents');
+   draw(author,'A','Montaigne Kubasek','Game');
+   await fade(studio,0,1,670);
+   await sleep(1200);
+   if(skipped||done)return;
+   await fade(studio,1,0,600);
+   await sleep(130);
+   if(skipped||done)return;
+   await fade(author,0,1,680);
+   await sleep(1420);
+   if(skipped||done)return;
+   if(!loaded)opening.classList.add('wait');
+   await menu;
+   if(!skipped&&!done)await fade(author,1,0,650);
+ }
+ async function run(){
+   await Promise.race([sequence(),bypass]);
+   if(done)return;
+   if(!loaded)opening.classList.add('wait');
+   await menu;
+   if(done)return;
+   opening.classList.remove('wait');
+   await fade(opening,1,0,skipped?250:720);
+   finish();
+ }
+ run().catch(finish);
+ return {
+   startMenu(){requestAnimationFrame(()=>requestAnimationFrame(()=>{loaded=true;ready()}))},
+   fail(){finish();skip();ready()},
+   progress(fraction){opening.style.setProperty('--load',Math.round(100*fraction)+'%')}
+ };
+})();
+</script>
+
+<script src="index.js"></script>
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":713424,"index.wasm":43699190},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_THREADS_ENABLED = false;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const statusNotice = document.getElementById('status-notice');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			statusOverlay.remove();
+			initializing = false;
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+        hockeyIntro.fail();
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occurred.');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
+			let serviceWorkerRegistrationPromise;
+			try {
+				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
+			} catch (err) {
+				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
+			}
+			// There's a chance that installing the service worker would fix the issue
+			Promise.race([
+				serviceWorkerRegistrationPromise.then((registration) => {
+					if (registration != null) {
+						return Promise.reject(new Error('Service worker already exists.'));
+					}
+					return registration;
+				}).then(() => engine.installServiceWorker()),
+				// For some reason, `getRegistration()` can stall
+				new Promise((resolve) => {
+					setTimeout(() => resolve(), 2000);
+				}),
+			]).then(() => {
+				// Reload if there was no error.
+				window.location.reload();
+			}).catch((err) => {
+				console.error('Error while registering service worker:', err);
+			});
+		} else {
+			// Display the message as usual
+			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
+			displayFailureNotice(missingMsg + missing.join('\n'));
+		}
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					statusProgress.value = current;
+                    hockeyIntro.progress(current/total);
+					statusProgress.max = total;
+				} else {
+					statusProgress.removeAttribute('value');
+					statusProgress.removeAttribute('max');
+				}
+			},
+		}).then(() => {
+			setStatusMode('hidden');
+            hockeyIntro.startMenu();
+		}, displayFailureNotice);
+	}
+}());
+		</script>
+	</body>
+</html>
+

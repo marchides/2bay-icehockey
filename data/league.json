@@ -1,0 +1,19 @@
+{
+	"areas": {
+		"Frankston": {
+			"teams": ["Carrum Downs", "Frankston", "Karingal", "Langwarrin", "Sandhurst", "Seaford", "Skye"]
+		},
+		"Mornington Peninsula": {
+			"teams": ["Arthurs Seat", "Balnarring", "Baxter", "Bittern", "Blairgowrie", "Boneo",
+				"Cape Schanck", "Capel Sound", "Crib Point", "Dromana", "Fingal", "Flinders",
+				"Hastings", "Main Ridge", "McCrae", "Merricks", "Moorooduc", "Mornington",
+				"Mount Eliza", "Mount Martha", "Pearcedale", "Point Leo", "Portsea", "Red Hill",
+				"Rosebud", "Rye", "Safety Beach", "Shoreham", "Somers", "Somerville", "Sorrento",
+				"St Andrews Beach", "Tootgarook", "Tuerong", "Tyabb"]
+		},
+		"Casey": {
+			"teams": ["Botanic Ridge", "Cranbourne", "Clyde", "Devon Meadows", "Junction Village",
+				"Lynbrook", "Lyndhurst", "Blind Bight", "Cannons Creek", "Tooradin", "Warneet"]
+		}
+	}
+}

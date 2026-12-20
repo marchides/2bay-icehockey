@@ -1,0 +1,461 @@
+extends Node2D
+const Skater=preload("res://src/scenes/player.gd")
+const Disc=preload("res://src/scenes/puck.gd")
+const View=preload("res://src/scenes/rink.gd")
+var view=View.new()
+var players=[]
+var puck=Disc.new()
+var score=[0,0]
+var stats=[[0,0,0],[0,0,0]]
+var period=1
+var clock=120.0
+var phase="drop"
+var timer=0.0
+var paused=false
+var fever=-1
+var streak=[0,0]
+var tape=[]
+var replay=0
+var flash=0.0
+var callout=""
+var particles=[]
+var attempts=[[],[]]
+var turn=0
+var last_goal=-1
+var elapsed=0.0
+var slow=0.0
+var finished=false
+var testing=false
+var arena=0
+var auto=[false,false]
+var pause_idx=0
+
+func _ready():
+	for i in 8:players.append(Skater.new())
+	arena=GameData.areas.find(GameData.clubs[GameData.sides[0]].area)
+	begin_period()
+	if not testing:view.render(self)
+
+func begin_period():
+	clock=60.0*GameData.config.period_minutes if period<4 else 60.0
+	for p in players:p.stamina=1
+	faceoff()
+
+func faceoff():
+	replay=0
+	tape.clear()
+	particles.clear()
+	puck=Disc.new()
+	# Small neutral toss breaks deterministic first-player ties.
+	puck.vel=Vector2(randf_range(-16,16),randf_range(-26,26))
+	for t in 2:
+		var line=GameData.lineup(GameData.sides[t],period)
+		for j in 4:players[4*t+j].reset(t,j,line[j])
+	assign()
+	phase="drop"
+	timer=1.15
+	flash=0
+	slow=0
+
+func assign():
+	for p in players:p.human=-1
+	for i in 4:
+		var t=GameData.humans[i]
+		if t<0 or not InputManager.available(i):continue
+		for p in players:
+			if p.team==t and p.slot>0 and p.human<0:
+				p.human=i
+				break
+
+func change(p,q):
+	if p==q or q.human>=0 or q.slot==0 or p.team!=q.team:return
+	q.human=p.human
+	p.human=-1
+	p.charge=0
+
+func nearest(t,point,exclude=null,free_only=false):
+	var best=null
+	var d=INF
+	for p in players:
+		if p.team!=t or p.slot==0 or p==exclude or (free_only and p.human>=0):continue
+		var dist=p.pos.distance_to(point)+p.stun*90
+		if dist<d:best=p;d=dist
+	return best
+
+func spray(pos,kind,n):
+	for i in n:particles.append([pos,Vector2(randf_range(-65,65),randf_range(-80,26)),randf_range(.12,.44),kind])
+func note(msg):
+	flash=1.1
+	callout=msg
+
+func aim_y(p):
+	if absf(p.aim)<0.1:return 146+(9 if p.pos.y>=146 else -9)
+	return 146.0+clampf(p.aim*19,-13,13)
+
+func shoot(p,power,one=false):
+	if puck.owner!=p:return
+	var y=aim_y(p)
+	if p.human<0:
+		var keeper=players[1] if period==5 else players[(1-p.team)*4]
+		y=146+(10 if keeper.pos.y<=146 else -10)+randf_range(-1,1)*(10-GameData.difficulty*2)
+	var direction=(Vector2(240+198*p.dir,y)-p.pos).normalized()
+	puck.pos=p.pos+direction*minf(6,absf(240+198*p.dir-p.pos.x)-1)
+	puck.release(p,direction*(222+p.data.stats.shot*0.8+power*150)*(1.17 if fever==p.team else 1.0))
+	puck.shot_team=p.team
+	stats[p.team][0]+=1
+	p.swing=.21
+	p.charge=0
+	AudioManager.play_cached("shot")
+	if one:note("ONE TIMER!")
+	spray(p.pos,1,5)
+
+func pass_to(p,q):
+	if q==null or puck.owner!=p:return
+	var speed=172+p.data.stats.passing
+	var dest=q.pos+q.vel*minf(.23,p.pos.distance_to(q.pos)/speed)
+	puck.pos=p.pos
+	puck.release(p,(dest-p.pos).normalized()*speed,q)
+	p.swing=.13
+	AudioManager.play_cached("board")
+	if p.human>=0:change(p,q)
+
+func check(p):
+	if p.check>0 or puck.owner==p or period==5:return
+	p.check=.69
+	p.vel=p.face*187
+	for q in players:
+		if p.team==q.team or q.slot==0 or q.burst>0 or q.stun>0:continue
+		var diff=q.pos-p.pos
+		if diff.length()>22 or diff.normalized().dot(p.face)<-.15:continue
+		q.stun=.22+p.data.stats.checking*.003
+		q.vel=diff.normalized()*145
+		q.charge=0
+		stats[p.team][1]+=1
+		if puck.owner==q:puck.release(q,q.vel*1.3)
+		slow=.115
+		spray(q.pos,0,10)
+		AudioManager.play_hit()
+		return
+
+func human(p,dt):
+	var i=p.human
+	var v=InputManager.move(i)
+	p.skate(v,dt,InputManager.pressed(i,8),fever==p.team)
+	if InputManager.tap(i,7) and p.cooldown<=0 and p.stamina>.18:
+		p.vel=Vector2(p.dir*104,150*(signf(v.y) if absf(v.y)>.2 else (1 if p.pos.y<=146 else -1)))
+		p.burst=.16
+		p.cooldown=.78
+		p.stamina-=.16
+		spray(p.pos,0,5)
+	if puck.owner==p:
+		if InputManager.pressed(i,4) or InputManager.tap(i,4):p.charge=minf(1,p.charge+dt*1.8)
+		elif p.charge>0:shoot(p,p.charge)
+		if InputManager.tap(i,5) and period!=5:
+			var target=null
+			var best=-INF
+			for q in players:
+				if q==p or q.team!=p.team or q.slot==0:continue
+				var value=(q.pos-p.pos).normalized().dot(v)*130-q.pos.distance_to(p.pos)-q.stun*60
+				if value>best:best=value;target=q
+			pass_to(p,target)
+	elif period!=5:
+		if InputManager.tap(i,6):check(p)
+		if InputManager.tap(i,9) or InputManager.tap(i,5):
+			var q=nearest(p.team,puck.pos,p,true)
+			if q!=null:change(p,q)
+
+func bot(p,dt):
+	var goal=Vector2(240+198*p.dir,146)
+	var target=puck.pos+puck.vel*.08
+	var dist=p.pos.distance_to(goal)
+	var d=GameData.difficulty
+	var carrier=puck.owner
+	if carrier==p:
+		target=goal+Vector2(0,17*sin(elapsed*4))
+		if p.decision<=0:
+			p.decision=.09+(.05*(2-d))
+			if dist<79+d*9 or (period==5 and clock<1.2):
+				shoot(p,randf_range(.3,1))
+			elif period<5:
+				var q=nearest(p.team,goal,p)
+				if q!=null and (q.pos.x-p.pos.x)*p.dir>30 and randf()<.25:pass_to(p,q)
+	elif puck.receiver==p:
+		target=puck.pos+puck.vel*minf(.25,p.pos.distance_to(puck.pos)/240)
+	elif carrier!=null and carrier.team==p.team:
+		var lane=-1 if (p.slot%3)==(carrier.slot+1)%3 else 1
+		target=Vector2(clampf(carrier.pos.x+45*p.dir,75,405),146+lane*53)
+	elif nearest(p.team,puck.pos)!=p:
+		target=Vector2(lerpf(240-198*p.dir,puck.pos.x,.50),146+(42 if p.slot==3 or (p.slot==1 and puck.pos.y<146) else -42))
+	elif carrier!=null and p.pos.distance_to(carrier.pos)<18 and randf()<dt*(.34+.24*d):check(p)
+	var move=(target-p.pos).limit_length(9)/9
+	p.skate(move*(.81+.09*d),dt,false,fever==p.team)
+
+func keeper(p,dt):
+	var gap=absf(puck.pos.x-p.pos.x)
+	var y=clampf((puck.pos.y-146)*.63,-12,12)
+	var dest=Vector2(240-p.dir*(185+minf(5,gap*.04)),146+y)
+	p.pos=p.pos.move_toward(dest,dt*(43+p.data.stats.positioning*.48))
+	if p.cooldown>0 or gap>12 or p.pos.distance_to(puck.pos)>11.85:return
+	if puck.owner!=null and (puck.owner.team==p.team or puck.owner.burst>0):return
+	if puck.vel.x*p.dir>0 and puck.owner==null:return
+	p.cooldown=.18
+	var chance=.795+p.data.stats.reflexes*.002
+	if puck.shot_team>=0 and puck.passer!=null and puck.passer.human>=0:
+		chance-=clampf((puck.vel.length()-310)/800,0,.16)
+	if puck.vel.length()>230 and randf()>chance:return
+	var saved=puck.shot_team==1-p.team
+	if saved:stats[p.team][2]+=1
+	p.swing=.25
+	p.check=.45
+	if puck.owner!=null:puck.owner.charge=0
+	# A clean save sets up a breakout. Hard angled shots can still rebound.
+	if period!=5 and randf()<.78:
+		var outlet=null
+		var space=-INF
+		for mate in players:
+			if mate.team!=p.team or mate.slot==0:continue
+			var rating=nearest(1-p.team,mate.pos).pos.distance_to(mate.pos)-mate.stun*80-absf(mate.pos.x-p.pos.x)*.12
+			if rating>space:space=rating;outlet=mate
+		var point=outlet.pos+outlet.vel*.14
+		puck.pos=p.pos+Vector2(6*p.dir,0)
+		puck.release(p,(point-p.pos).normalized()*280,outlet)
+		puck.pass_time=1.35
+	else:
+		puck.release(p,Vector2(p.dir*randf_range(155,216),randf_range(-142,142)))
+	spray(p.pos,1,5)
+	if saved:note("SAVE!")
+	AudioManager.play_cached("hit")
+	if period==5:attempt(false)
+
+func collect():
+	if puck.owner!=null:return
+	var best=null
+	var radius=10.0
+	for p in players:
+		if p.slot==0 or p.stun>0 or (puck.passer==p and puck.lock>0):continue
+		var dist=p.pos.distance_to(puck.pos)
+		if dist>radius or (puck.vel.length()>215 and p!=puck.receiver):continue
+		if dist<5.5+p.data.stats.puck_control*.033+(2 if p==puck.receiver else 0):best=p;radius=dist
+	if best==null:return
+	var q=best
+	var one=puck.receiver==q and puck.passer.slot!=0 and (InputManager.pressed(q.human,4) if q.human>=0 else absf(q.pos.x-(240+198*q.dir))<150)
+	puck.carry(q)
+	if q.human<0 and period!=5:
+		var candidate=null
+		for p in players:
+			if p.team==q.team and p.human>=0 and (candidate==null or p.pos.distance_to(q.pos)<candidate.pos.distance_to(q.pos)):candidate=p
+		if candidate!=null:change(candidate,q)
+	if one:shoot(q,1,true)
+	else:AudioManager.play_cached("board")
+
+func action_step(dt):
+	var used=[]
+	for p in players:
+		p.tick(dt)
+		if p.slot==0:continue
+		if p.stun>0:p.skate(Vector2.ZERO,dt,false,false)
+		elif p.human>=0:
+			if p.human not in used:
+				used.append(p.human)
+				human(p,dt)
+		else:bot(p,dt)
+		if p.vel.length()>135 and randf()<.24:spray(p.pos,0,1)
+	for i in players.size():
+		var p=players[i]
+		if p.slot==0:continue
+		for j in range(i):
+			var q=players[j]
+			if q.slot==0:continue
+			var diff=p.pos-q.pos
+			if diff.length()>=12:continue
+			var push=(diff.normalized() if diff.length()>0 else Vector2.RIGHT)*(12-diff.length())*.5
+			p.pos+=push
+			q.pos-=push
+			p.constrain()
+			q.constrain()
+			if p.team!=q.team and randf()<dt*.77:
+				var owner=puck.owner
+				if owner in [p,q] and owner.burst<=0:
+					owner.charge=0
+					puck.release(owner,Vector2(randf_range(-86,86),randf_range(-68,68)))
+					note("LOOSE PUCK")
+	for p in players:
+		if p.slot==0:keeper(p,dt)
+		if phase!="live":return
+	var result=puck.step(dt)
+	if result>=0:
+		remember()
+		if period==5:attempt(result==turn%2)
+		else:goal(result)
+		return
+	collect()
+	if period!=5:remember()
+
+func remember():
+	var pose=[]
+	for p in players:pose.append([p.pos,p.frame(),p.face.x<0,p.team,int(p.data.number)])
+	tape.append([pose,puck.pos])
+	if tape.size()>300:tape.pop_front()
+
+func goal(t):
+	if phase!="live":return
+	score[t]+=1
+	streak[t]+=1
+	streak[1-t]=0
+	fever=t if streak[t]>=3 else -1
+	last_goal=t
+	phase="goal"
+	timer=.9
+	AudioManager.play_goal()
+	spray(puck.pos,3,25)
+
+func start_attempt():
+	phase="drop"
+	timer=1.0
+	clock=7.0
+	period=5
+	fever=-1
+	particles.clear()
+	tape.clear()
+	flash=0
+	var t=turn%2
+	players=[Skater.new(),Skater.new()]
+	players[0].reset(t,1,GameData.lineup(GameData.sides[t],1+int(turn/2))[1])
+	players[0].pos=Vector2(240,146)
+	var users=[]
+	for i in 4:
+		if GameData.humans[i]==t and InputManager.available(i):users.append(i)
+	if users.size()>0:players[0].human=users[int(turn/2)%users.size()]
+	players[1].reset(1-t,0,GameData.lineup(GameData.sides[1-t],1)[0])
+	puck=Disc.new()
+	puck.carry(players[0])
+
+func attempt(made):
+	if phase!="live":return
+	attempts[turn%2].append(int(made))
+	turn+=1
+	phase="attempt"
+	timer=1.0
+	if made:AudioManager.play_goal()
+	else:AudioManager.play_whistle()
+
+func next_attempt():
+	var a=attempts[0].count(1)
+	var b=attempts[1].count(1)
+	var n=GameData.config.shootout_rounds
+	if (turn<=2*n and (a>b+n-attempts[1].size() or b>a+n-attempts[0].size())) or (turn>=2*n and turn%2==0 and a!=b):
+		score[0 if a>b else 1]+=1
+		finish()
+	else:start_attempt()
+
+func finish():
+	if finished:return
+	finished=true
+	phase="final"
+	timer=.35
+	if GameData.mode!="Exhibition":
+		SeasonManager.record(score[0],score[1])
+		SeasonManager.advance()
+	AudioManager.play_whistle()
+
+func tick(dt,skip=false):
+	if paused:return
+	elapsed+=dt
+	flash=maxf(0,flash-dt)
+	slow=maxf(0,slow-dt)
+	timer-=dt
+	for j in range(particles.size()-1,-1,-1):
+		var part=particles[j]
+		part[0]+=part[1]*dt
+		part[1].y+=180*dt
+		part[2]-=dt
+		if part[2]<=0:particles.remove_at(j)
+	match phase:
+		"drop":
+			if timer<=0:
+				phase="live"
+				AudioManager.play_whistle()
+		"live":
+			if slow>0:dt*=.36
+			action_step(dt)
+			if phase!="live":return
+			clock=maxf(0,clock-dt)
+			if clock<=0:
+				if period==5:attempt(false)
+				elif period==4:start_attempt()
+				elif period==3 and score[0]!=score[1]:finish()
+				else:
+					phase="break"
+					timer=2.4
+					AudioManager.play_whistle()
+		"goal","replay":
+			if skip or (phase=="replay" and timer<=0):
+				if period==4:finish()
+				else:faceoff()
+			elif phase=="goal" and timer<=0:
+				phase="replay"
+				replay=0
+				timer=tape.size()/60.0
+			elif phase=="replay":replay=clampi(tape.size()-ceili(timer*60),0,tape.size()-1)
+		"break":
+			if skip or timer<=0:period+=1;begin_period()
+		"attempt":
+			if timer<=0 or skip:next_attempt()
+
+func _notification(what):
+	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and not testing and not finished:paused=true
+
+func _input(e):
+	if testing:return
+	if e is InputEventKey and e.echo:return
+	var key=e.keycode if e is InputEventKey and e.pressed else 0
+	if e is InputEventJoypadButton and e.pressed:
+		if e.button_index==JOY_BUTTON_A and not paused and phase in ["goal","replay","break","attempt"]:
+			tick(0,true)
+			return
+		key={JOY_BUTTON_START:KEY_ESCAPE,JOY_BUTTON_A:KEY_ENTER,JOY_BUTTON_DPAD_UP:KEY_UP,JOY_BUTTON_DPAD_DOWN:KEY_DOWN}.get(e.button_index,0)
+	if key==KEY_ESCAPE and not finished:paused=!paused;pause_idx=0;return
+	if finished and timer>=0:return
+	if paused:
+		if key in [KEY_UP,KEY_DOWN,KEY_W,KEY_S]:pause_idx=1-pause_idx
+		if key in [KEY_ENTER,KEY_SPACE]:
+			if pause_idx==1:leave()
+			else:paused=false
+	elif finished and timer<0 and key in [KEY_ENTER,KEY_SPACE,KEY_ESCAPE]:leave()
+	elif key in [KEY_F1,KEY_F2,KEY_F3,KEY_F4] and period!=5:
+		var idx=key-KEY_F1
+		if InputManager.available(idx):
+			var old=GameData.humans[idx]
+			var new_side=(old+2)%3-1
+			if GameData.humans.count(new_side)>=2 and new_side>=0:new_side=1 if new_side==0 and GameData.humans.count(1)<2 else -1
+			GameData.humans[idx]=new_side
+			assign()
+
+func leave():
+	SeasonManager.return_to_table=GameData.mode!="Exhibition"
+	get_tree().change_scene_to_file("res://src/scenes/main_menu.tscn")
+
+func _physics_process(dt):
+	if testing:return
+	for p in players:
+		if p.human>=0 and not InputManager.available(p.human):
+			GameData.humans[p.human]=-1
+			p.human=-1
+			p.charge=0
+	var skip=Input.is_action_just_pressed("ui_accept")
+	for i in 4:skip=skip or InputManager.tap(i,4)
+	tick(dt,skip)
+
+var web_state=""
+func _process(_dt):
+	if OS.has_feature("web"):
+		var current_state = ("menu" if paused or finished else "play")
+		if current_state!=web_state:
+			web_state=current_state
+			JavaScriptBridge.get_interface("window").hockeyState=web_state
+	if not testing:view.render(self)
+
+func _draw():
+	var offset=Vector2.ZERO
+	if slow>0 and not paused and not GameData.config.reduce_shake:offset=Vector2(round(sin(elapsed*120)*2),0)
+	draw_texture(Pixel.texture,offset)
