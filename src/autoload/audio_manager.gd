@@ -49,6 +49,9 @@ func enter_menu() -> void:
 	music_context="menu"
 	match_paused=false
 	_play_music(menu_track)
+	# The web opening credits may start only after the menu stream is loaded.
+	if OS.has_feature("web"):
+		JavaScriptBridge.get_interface("window").hockeyMenuMusicReady = "ready" if not current_music_path.is_empty() else "unavailable"
 
 func choose_match_track() -> String:
 	if match_tracks.is_empty():return ""

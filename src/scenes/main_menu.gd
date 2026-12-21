@@ -282,8 +282,8 @@ func render():
 		"main":
 			Pixel.sprite("cover",0,0)
 			var location="Set in Melbourne's south east"
-			Pixel.box(17,220,179,12,Pixel.ink)
-			Pixel.txt(location,20,222,Color("a2c7e1"))
+			Pixel.box(249,249,184,12,Pixel.ink)
+			Pixel.txt(location,341,251,Color("a2c7e1"),1,true)
 			for i in MENU.size():row(i,MENU[i],19,94+i*18,153,17)
 		"guide":
 			title("How to play")

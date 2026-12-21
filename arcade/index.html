@@ -127,7 +127,7 @@ body {
  background:linear-gradient(to right,#4df2ed var(--load,0%),#132944 var(--load,0%));
 }
 </style>
-<div id="opening">
+<div id="opening" class="wait">
  <div class="credit"><canvas width="400" height="200" aria-hidden="true"></canvas><span>Middle Corral Presents</span></div>
  <div class="credit"><canvas width="400" height="200" aria-hidden="true"></canvas><span>A Montaigne Kubasek Game</span></div>
 </div>
@@ -137,7 +137,7 @@ const hockeyIntro = (() => {
  const [studio,author] = opening.querySelectorAll('.credit');
  const sheet = new Image();
  sheet.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAkAAAAAHCAYAAADgWPLLAAAABHNCSVQICAgIfAhkiAAAAAFzUkdCAK7OHOkAAAJzSURBVGiB7VvJbsQwCHWq3vr/n5qzexqJIpb3bLJI5UmjSTDGLHZiw8wxEpxzzp/jODI+yYv0OeecY4zx4ZN9dBuqj25jdL8blr3DsNmySbZbMiw50ZiRrFX+zK4VoPH0+Fh9ED9ksUHj5fFnY0dzPptXiJzIlwh/pg/qzyr/s/ZeQbf00bRGo/ECWAs240X6nHNOyWf1teR4sll6pBfDvwrPV9r+TB/Ubs/fqDxW/8guSx90vFX+7B7tj9JZOZlerPysn25DrnVfaYt1PTbmSZX/PTvu1qfq+dRoNOrwVSVIL/xsYf8cx2Flf6Q8hBbRR3AKfBJIhmIUngzRzMlT8lbG+7xo5Ue267j3KRsDE1svQ/TGNXcVpK3SFx5d4u511Gg0/uK7SpB8GDILW/NG/a98WFin1mi81VR29jBEs2fWmBY9igUjx9Pf22hktqzOD6a/N5fQ+Ymc2nfm5Kr/dVvVZuOpFzLrT2S+XWVHtOFD6Z6cRqPxMjAlkehEjspmM0kIT0WphS3ZoLK9kgF6n42FxgVN3a/qZ/Gxtlj9I7tQGqovQ2flZPqtlloie615txNPS+au37JvxDb23rMFbYvGQXRvNBr3IC2BMelw69uDPAFZLzAmkxRlGypPWowca2MTlekq9PNky3LjbsbiiVOr92Ni/UF0/e+n7uzlW1m+qvD1m8psp5GlPZ2yVybjDn0bjUaMtAR294KVD5GVTZD3DxRmfE270gdR6l6eLNl/uyAbUIufLSUg+ltyVuKCxiHiq4ilZVcUA8Q/uk1j5YVvzR+9vqKxvBLbiv925hVSYmJ1jPSJxrP6sqjwZ6PR2McvW8lc244CIukAAAAASUVORK5CYII=';
- let ready, skip, done=false, skipped=false, loaded=false;
+ let ready, skip, done=false, skipped=false, started=false;
  const menu = new Promise(r=>ready=r), bypass = new Promise(r=>skip=r);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const sleep = ms => new Promise(r=>setTimeout(r,ms));
@@ -179,7 +179,7 @@ const hockeyIntro = (() => {
    window.removeEventListener('keyup',block,true);
  }
  function requestSkip(){
-   if(skipped||done)return;
+   if(!started||skipped||done)return;
    skipped=true;skip();
  }
  function block(ev){
@@ -204,23 +204,27 @@ const hockeyIntro = (() => {
    await fade(author,0,1,680);
    await sleep(1420);
    if(skipped||done)return;
-   if(!loaded)opening.classList.add('wait');
-   await menu;
    if(!skipped&&!done)await fade(author,1,0,650);
  }
  async function run(){
-   await Promise.race([sequence(),bypass]);
-   if(done)return;
-   if(!loaded)opening.classList.add('wait');
    await menu;
    if(done)return;
+   // Godot reports readiness only after assigning the imported looping MP3.
+   // A missing track must not leave the game permanently on a black screen.
+   const deadline=performance.now()+5000;
+   while(!done&&!window.hockeyMenuMusicReady&&performance.now()<deadline)await sleep(50);
+   if(done)return;
+   if(window.hockeyMenuMusicReady!=='ready')console.warn('Menu music unavailable; continuing without the soundtrack.');
    opening.classList.remove('wait');
+   started=true;
+   await Promise.race([sequence(),bypass]);
+   if(done)return;
    await fade(opening,1,0,skipped?250:720);
    finish();
  }
  run().catch(finish);
  return {
-   startMenu(){requestAnimationFrame(()=>requestAnimationFrame(()=>{loaded=true;ready()}))},
+   startMenu(){requestAnimationFrame(()=>requestAnimationFrame(()=>{ready()}))},
    fail(){finish();skip();ready()},
    progress(fraction){opening.style.setProperty('--load',Math.round(100*fraction)+'%')}
  };
@@ -229,7 +233,7 @@ const hockeyIntro = (() => {
 
 <script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":1894576,"index.wasm":43699190},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":1895200,"index.wasm":43699190},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
