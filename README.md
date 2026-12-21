@@ -165,22 +165,22 @@ The following club names come directly from `data/teams.json`. Club identities a
 - Arthurs Seat Summiteers
 - Balnarring Battleships
 - Baxter Box Cutters
-- Bittern Megabytes
+- Bittern Bandits
 - Blairgowrie Barracudas
 - Boneo Bonecrushers
 - Cape Schanck Captains
 - Capel Sound Sonic Boomers
-- Crib Point Cribwalkers
+- Crib Point Commandos
 - Dromana Drakes
-- Fingal Floss
+- Fingal Flame
 - Flinders Foxtrot
 - Hastings Harbourcats
-- Main Ridge Majors
-- McCrae Crackers
-- Merricks Cool Mints
-- Moorooduc Mighty Ducks
+- Main Ridge Mustangs
+- McCrae Firecrackers
+- Merricks Meteors
+- Moorooduc Magma
 - Mornington Moneybags
-- Mount Eliza Knights Templar
+- Mount Eliza Magnum
 - Mount Martha Mad Dogs
 - Pearcedale Panthers
 - Point Leo Lionhearts
@@ -189,14 +189,14 @@ The following club names come directly from `data/teams.json`. Club identities a
 - Rosebud Riotiers
 - Rye Roosters
 - Safety Beach Sharks
-- Shoreham Somersaults
-- Somers Skidmarks
+- Shoreham Stallions
+- Somers Serpents
 - Somerville Sunshine
 - Sorrento Snipers
 - St Andrews Beach Saints
-- Tootgarook Rootie Tooties
-- Tuerong Towboats
-- Tyabb Antiquers
+- Tootgarook Twisters
+- Tuerong Tankers
+- Tyabb Trojans
 
 ### Casey (11)
 
@@ -204,12 +204,12 @@ The following club names come directly from `data/teams.json`. Club identities a
 - Cranbourne Crocodiles
 - Clyde Clydesdales
 - Devon Meadows Mavericks
-- Junction Village Villagers
+- Junction Village Jaguars
 - Lynbrook Lyrebirds
-- Lyndhurst Lagwagons
-- Blind Bight Balaclavas
-- Cannons Creek Killers
-- Tooradin Tractors
+- Lyndhurst Legion
+- Blind Bight Blackout
+- Cannons Creek Clawhammers
+- Tooradin Terror
 - Warneet Warthogs
 
 ## Development and testing
