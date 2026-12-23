@@ -1,4 +1,5 @@
 extends RefCounted
+const Ice=preload("res://src/scenes/ice.gd")
 var pos=Vector2.ZERO
 var vel=Vector2.ZERO
 var face=Vector2.RIGHT
@@ -24,7 +25,7 @@ func reset(t,i,entry):
 	slot=i
 	data=entry
 	face=Vector2(dir,0)
-	pos=Vector2(240-dir*[185,14,52,52,118,118,82][i],[146,146,91,201,110,182,146][i])
+	pos=Vector2(Ice.MID-dir*[Ice.KEEPER,14,68,68,162,162,106][i],[146,146,91,201,110,182,146][i])
 	vel=Vector2.ZERO
 	stun=0.0
 	check=0.0
@@ -52,9 +53,9 @@ func skate(v,dt,turbo,fever):
 	stride+=vel.length()*dt/10.0
 	constrain()
 func constrain():
-	var center=pos.clamp(Vector2(44,84),Vector2(436,208))
+	var center=pos.clamp(Vector2(44,84),Vector2(Ice.WIDTH-44,208))
 	pos=center+(pos-center).limit_length(22)
-	if absf(pos.y-146)<23:pos.x=clampf(pos.x,48,432)
+	if absf(pos.y-146)<23:pos.x=clampf(pos.x,48,Ice.WIDTH-48)
 func frame():
 	if slot==0:return 8 if swing>0 else (9 if check>0 else 7)
 	if stun>0:return 6
@@ -63,4 +64,4 @@ func frame():
 	if burst>0 or check>0.55:return 5
 	var step=[0,1,0,2][int(stride)%4] if vel.length()>12 else 0
 	if absf(face.y)>0.86:return (10 if face.y>0 else 13)+step
-	return step
+	return [0,16,1,17,0,18,2,19][int(stride*2)%8] if vel.length()>12 else 0

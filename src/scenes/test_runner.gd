@@ -1,4 +1,5 @@
 extends Node
+const Ice=preload("res://src/scenes/ice.gd")
 var errors=0
 var checks=0
 func verify(ok,msg):
@@ -142,6 +143,7 @@ func run():
 	snap("help-rules")
 	menu.queue_free()
 	await check_rules()
+	check_camera()
 	d.sides=[27,1]
 	d.mode="Exhibition"
 	d.humans=[0,0,-1,-1]
@@ -163,12 +165,13 @@ func run():
 	verify(g.aim_y(p)==133,"aim top shelf")
 	g.view.render(g)
 	snap("charge")
+	verify(Pixel.frame.get_pixel(Ice.VIEW-15,133)==Pixel.gold,"offscreen net keeps shot reticle")
 	p.charge=0
 	g.pass_to(p,q)
 	verify(g.puck.receiver==q and q.human==1 and p.human==0,"pass")
 	for side in 2:
 		var dir=1-2*side
-		var line=42+396*side
+		var line=Ice.LINE+2*Ice.GOAL*side
 		var disc=g.Disc.new()
 		disc.pos=Vector2(line+dir*3,146)
 		disc.vel=Vector2(-dir*510,0)
@@ -236,7 +239,9 @@ func run():
 			if frames==185 or frames%2000==0:g.view.render(g)
 			if frames==185:snap("match"+str(j))
 			if frames%60==0:
-				verify(g.puck.pos.is_finite() and g.puck.pos.x>=0 and g.puck.pos.x<=480,"puck bounds")
+				verify(g.puck.pos.is_finite() and g.puck.pos.x>=0 and g.puck.pos.x<=Ice.WIDTH,"puck bounds")
+				var on_screen=g.puck.pos.x-g.camera.offset()
+				verify(on_screen>=0 and on_screen<Ice.VIEW,"puck stays visible in play")
 		g.view.render(g)
 		snap("result"+str(j))
 		print("BOT ",j," frames ",frames," scores ",g.score," stats ",g.stats," period ",g.period," penalties ",g.rules.penalty_count," bouts ",g.rules.bout_count," broken ",g.rules.breaks)
@@ -256,6 +261,64 @@ func new_match(size):
 	add_child(g)
 	g.phase="live"
 	return g
+
+func check_camera():
+	var g=new_match(5)
+	var c=g.camera
+	verify(Ice.WIDTH>Ice.VIEW and c.offset()==Ice.NEUTRAL,"face-off starts centred")
+	verify(Pixel.frame.get_width()==Ice.VIEW,"screen remains fixed")
+	for arena in 3:
+		verify(Pixel.images["arena"+str(arena)].get_width()==Ice.WIDTH,"arena covers both ends")
+	verify(Pixel.images.kits.get_size()==Vector2i(20*32,GameData.clubs.size()*64),"all skater and keeper poses")
+	var palettes=[]
+	for team in GameData.clubs:
+		verify(team.colors.size()==3 and not team.colors in palettes,"distinct three-colour palette")
+		palettes.append(team.colors)
+	c.follow(Ice.MID-12,.5)
+	verify(c.offset()==Ice.NEUTRAL,"stickhandling in centre does not shake camera")
+	g.view.render(g)
+	verify(g.view.markers.is_empty(),"no markers for CPU goalies outside frame")
+	var users=[g.players[1],g.players[2],g.players[7],g.players[8]]
+	for i in users.size():
+		users[i].human=i
+		users[i].pos=Vector2(55+i*20,121+i*3)
+	g.puck.pos=Vector2(Ice.WIDTH-78,152)
+	c.follow(g.puck.pos.x,1.0/60)
+	verify(c.offset()>Ice.NEUTRAL and c.offset()<Ice.END,"camera eases to the right")
+	for i in 90:c.follow(g.puck.pos.x,1.0/60)
+	g.view.render(g)
+	verify(g.view.crop_x==Ice.END and g.view.markers.size()==4,"four human markers")
+	for m in g.view.markers:verify(m.side==-1,"left pointers")
+	snap("left-markers")
+	g.remember()
+	g.paused=true
+	g.tick(.5)
+	verify(c.offset()==Ice.END,"pause locks camera")
+	g.paused=false
+	for p in users:p.pos.x=Ice.WIDTH-p.pos.x
+	g.puck.pos=Vector2(80,150)
+	c.follow(g.puck.pos.x,1.0/60)
+	verify(g.puck.pos.x-c.offset()>=32,"fast change of end keeps puck in frame")
+	for i in 90:c.follow(g.puck.pos.x,1.0/60)
+	g.view.render(g)
+	verify(g.view.crop_x==0 and g.view.markers.size()==4,"camera stops at left boards")
+	for m in g.view.markers:verify(m.side==1,"right pointers")
+	snap("right-markers")
+	g.remember()
+	g.phase="replay"
+	g.view.render(g)
+	verify(g.view.crop_x==Ice.END and g.view.markers.size()==4 and g.view.markers[0].side==-1,"replay uses recorded camera and humans")
+	g.replay=1
+	g.view.render(g)
+	verify(g.view.crop_x==0 and g.view.markers.size()==4 and g.view.markers[0].side==1,"replay switches ends")
+	g.faceoff()
+	g.view.render(g)
+	verify(g.view.markers.is_empty() and g.view.crop_x==Ice.NEUTRAL,"face-off clears old markers")
+	for t in 2:
+		g.turn=t
+		g.start_attempt()
+		verify(c.offset()==Ice.END*(1-t),"shootout frames target goal")
+	g.queue_free()
 
 func touch(g,index,point,down):
 	var event=InputEventScreenTouch.new()
@@ -361,8 +424,8 @@ func check_rules():
 		r=g.rules
 		p=g.players[1]
 		q=g.players[7]
-		p.pos=Vector2(220,146)
-		q.pos=Vector2(236,146)
+		p.pos=Vector2(Ice.MID-20,146)
+		q.pos=Vector2(Ice.MID-4,146)
 		g.puck.carry(q)
 		q.face=Vector2.LEFT
 		g.check(p,true)

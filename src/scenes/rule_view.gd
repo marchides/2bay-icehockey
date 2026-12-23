@@ -1,4 +1,5 @@
 extends RefCounted
+const Ice=preload("res://src/scenes/ice.gd")
 # The official and close-up fighters use the same low-resolution palette as the rink.
 const REF=[
 	"   kkkkk   ","  kdddddK  ","  kkkkkkk  ","  ksksksk  ","   ksssk   ",
@@ -12,8 +13,8 @@ const HELMET=[
 const BODY=[
 	"     XXXSSXXX    ","   XXBBBXXBBBXX  ","  XAAAAAAAAAAAAX ",
 	" XHHHAAAABBAAAAX "," XAAAAAAABBAAAAX "," XBBBAAAAAAAAAAX ",
-	" XWWWAAXXXAAAAAX "," XAAAAXAAAXAAAAX ","  XAAAAAAAAAAAX  ",
-	"  XHHHHHHHHHHHX  ","  XBBBBBBBBBBBX  ","  XWWWWWWWWWWWX  ",
+	" XTTTAAXXXAAAAAX "," XAAAAXAAAXAAAAX ","  XAAAAAAAAAAAX  ",
+	"  XHHHHHHHHHHHX  ","  XBBBBBBBBBBBX  ","  XTTTTTTTTTTTX  ",
 	"  XXXXXXXXXXXXX  ","  XDDDXXXXDDDDX  ","  XDDDDXXDDDDDX  ",
 	" XDDDDXX XXDDDDX "," XAAAAX   XAAAAX "," XBBBBX   XBBBBX ",
 	"XAAAAAX    XAAAAX","XDDDDDX    XDDDDX","XXXXXXX    XXXXXX",
@@ -29,7 +30,7 @@ func stamp(rows,x,y,scale,flip,palette):
 				Pixel.box(x+col*scale,y+j*scale,scale,scale,palette[ch])
 
 func official(g):
-	var x=clampi(roundi(240+(g.puck.pos.x-240)*.58),105,375)
+	var x=clampi(roundi(Ice.MID+(g.puck.pos.x-Ice.MID)*.73),105,Ice.WIDTH-105)
 	var y=71+roundi(2*sin(g.elapsed*3))
 	var palette={"k":Pixel.ink,"K":Pixel.ink,"d":Pixel.blue,"s":Color("f3b080"),"o":Pixel.coral,"w":Pixel.snow}
 	Pixel.box(x-7,y,14,2,Color("a3c8df"))
@@ -77,7 +78,7 @@ func fighter(p,i,r,elapsed):
 	var colours=GameData.clubs[GameData.sides[p.team]].colors
 	var a=Color(colours[0]) if p.team==0 else Color("e2edf4")
 	var b=Color(colours[1]) if p.team==0 else Color(colours[0])
-	var palette={"X":Pixel.ink,"D":Color("253860"),"A":a,"B":b,"W":Pixel.snow,
+	var palette={"X":Pixel.ink,"D":Color("253860"),"A":a,"B":b,"W":Pixel.snow,"T":Color(colours[2-p.team]),
 		"H":a.lightened(.35),"S":Color("bf725a"),"F":Color("ffbd8e")}
 	var dir=1-2*i
 	var attack=r.swing[i]>0

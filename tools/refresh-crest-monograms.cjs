@@ -1,39 +1,85 @@
-// Refresh crest letters from the current club roster, preserving the existing
-// shield artwork/palettes and original two-initial convention.
-const fs = require("node:fs");
-const {execFileSync} = require("node:child_process");
-const path = require("node:path");
-const root = path.resolve(__dirname, "..");
-const art = path.join(root, "art");
-const crestPath = path.join(art, "crests.png");
-const teams = JSON.parse(fs.readFileSync(path.join(root, "data", "teams.json"), "utf8"));
-const rgba = (file) => execFileSync("magick", [file, "-depth", "8", "rgba:-"]);
-const sheet = rgba(crestPath);
-const font = rgba(path.join(art, "type.png"));
-const W = 256, H = 224, FW = 576;
-if (sheet.length !== W*H*4 || font.length !== FW*7*4 || teams.length !== 53)
-  throw Error("Unexpected graphics or roster dimensions");
-const paper = [245,255,255,255], ink = [19,41,74,255];
-let count = 0;
-for (const club of teams) {
-  if (club.id < 0 || club.id >= 53) throw Error("Invalid team ID");
-  const letters = club.full_name.toUpperCase().split(/\s+/).slice(0,2).map(word => word[0]);
-  if (letters.length !== 2 || letters.some(c => !/^[A-Z]$/.test(c))) throw Error("Invalid crest initials");
-  const x0 = club.id%8*32, y0 = Math.floor(club.id/8)*32;
-  let dirty = false;
-  for (let n=0;n<2;n++) for (let y=0;y<7;y++) for (let x=0;x<5;x++) {
-    const i = ((y0+12+y)*W+x0+10+n*6+x)*4;
-    const p = (y*FW+(letters[n].charCodeAt(0)-32)*6+x)*4;
-    const current = Array.from(sheet.subarray(i,i+4));
-    if (!current.every((v,k)=>v===ink[k]) && !current.every((v,k)=>v===paper[k]))
-      throw Error("Crest interior changed for club "+club.id);
-    const target = font[p+3] ? paper : ink;
-    if (!current.every((v,k)=>v===target[k])) { sheet.set(target,i); dirty = true; }
+// Build all 32px club badges from the same roster and swatches as the sweaters.
+const fs = require('node:fs'), path = require('node:path');
+const {execFileSync} = require('node:child_process');
+const root = path.resolve(__dirname, '..');
+const clubs = JSON.parse(fs.readFileSync(path.join(root, 'data/teams.json')));
+const font = execFileSync('magick', [path.join(root, 'art/type.png'), '-depth', '8', 'rgba:-']);
+const W = 256, H = 32*Math.ceil(clubs.length/8);
+const sheet = Buffer.alloc(W*H*4);
+const white = 0xf8ffff, ink = 0x071329;
+const blend = (c,d) => ((c & 0xfefefe) + (d & 0xfefefe)) >> 1;
+// Each row is the width of a 9-pixel emblem. + adds a contrasting accent.
+const marks = {
+ cutlass:['.......##','......##.','.....##..','....##...','.+.##....','..+......','.#.+.....','+...+....'],
+ ghost:['..#####..','.#######.','##..#..##','##..#..##','####+####','###+++###','#########','#..###..#'],
+ wing:['.....####','..######.','#####....','.#######.','..####...','...####..','....##...','....+....'],
+ bolt:['....####.','...####..','..###....','.#######.','....###..','...###...','..##.....','.#.......'],
+ storm:['.#######.','###...###','.........','..#####..','.....##..','..####...','...##....','..#......'],
+ bullet:['.........','..####...','+.#++###.','+.#++++##','+.#++++##','+.#++###.','..####...','.........'],
+ sound:['....#....','..#.#....','..#.#.+..','#+#.#.+.#','#+#.#.+.#','..#.#.+..','..#.#....','....#....'],
+ peak:['....#....','...###...','..#####..','..#.#.#..','.#..+..#.','.#.+++.#.','#.+++++.#','#########'],
+ ship:['....#....','....###..','....#....','..#####..','.#..#..#.','#########','.#######.','++..+..++'],
+ blade:['......###','.....##+#','....##+#.','...##+#..','..##+#...','..###....','.##......','#........'],
+ mask:['.........','##.....##','#########','#..###..#','##..#..##','.###.###.','..#...#..','.........'],
+ fish:['.........','......##.','#...###..','#######.#','.#####+##','##..####.','#....#...','.........'],
+ bone:['......##.','.....####','.....###.','....##...','...##....','.###.....','####.....','.##......'],
+ anchor:['...###...','...#.#...','...###...','..#####..','....#....','#...#...#','##..#..##','..#####..'],
+ star:['....#....','...###...','...###...','#########','.#######.','..#####..','..##.##..','.#.....#.'],
+ drake:['.#....#..','.######..','###.####.','.###+.###','..#######','.###....#','###..###.','##.......'],
+ flame:['....#....','...##....','..####.#.','.#######.','.###++##.','###+++###','.##++++#.','..##++#..'],
+ fox:['#.......#','##.....##','###...###','.#######.','.#+###+#.','..#####..','...#+#...','....+....'],
+ cat:['##.....##','###...###','#########','#+#####+#','.#+###+#.','.###+###.','..##.##..','...###...'],
+ horse:['..#..#...','..#####..','.#######.','##.###.##','#####..##','##.####..','...####..','..######.'],
+ spark:['....#....','.+..#..+.','..+...+..','##..#..##','...###...','..+.#.+..','.+..#..+.','....#....'],
+ meteor:['.....#..#','....#..##','..##..##.','.###.##.#','##+###.#.','#++###...','#####....','.###.....'],
+ volcano:['.+..+..+.','..+...+..','...+++...','..#####..','..#+#++..','.#++##+#.','.#+####+.','#########'],
+ dollar:['....#....','..######.','.##.#....','..#####..','....#.##.','....#.##.','.######..','....#....'],
+ dog:['..#####..','.#######.','##.###.##','##+###+##','####+####','#.##+##.#','..#+++#..','...###...'],
+ crown:['....+....','#...#...#','##.###.##','#########','.#++#++#.','.#######.','.........','.#######.'],
+ eye:['.........','..#####..','.##+++##.','##+.#.+##','##+.##+##','.##+++##.','..#####..','.........'],
+ rose:['..##.##..','.#######.','###++####','###+##+##','.##++###.','..#####..','++..#..++','..+++++..'],
+ rooster:['..#.#.#..','..#####..','...###...','..##.##..','.######++','.#####...','####.+...','###......'],
+ fin:['..##.....','...##....','...###...','...####..','..#####..','.#######.','.........','++..+..++'],
+ snake:['..######.','.###.##++','.###.....','..#####..','....####.','..#...##.','..######.','...####..'],
+ sun:['....#....','.#..#..#.','...+++...','#.+++++.#','#.+++++.#','...+++...','.#..#..#.','....#....'],
+ sight:['...###...','.##.#.##.','.#.....#.','##..+..##','##..+..##','.#.....#.','.##.#.##.','...###...'],
+ halo:['..#####..','##.....##','..#####..','.........','...+++...','..+++++..','...+++...','....+....'],
+ helm:['..#####..','.#######.','#########','#########','#...#...#','###.#.###','##..#..##','.#.....#.'],
+ wheel:['..#####..','.#+.#.+#.','##.+.+.##','#..###..#','####+####','#..###..#','.#+.#.+#.','..#####..'],
+ croc:['.........','.#.#.....','#####.###','##+######','######...','.#+.+..+.','..######.','.........'],
+ lyre:['#.......#','##.....##','.#.#.#.#.','##.#.#.##','##.#.#.##','.#######.','...###...','..#####..'],
+ eclipse:['...###...','..##...+.','.##...+++','.##....+.','.##......','..##...#.','...#####.','....###..'],
+ hammer:['..####...','.#######.','##..####.','#..###.##','..###...#','.###.....','###......','##.......'],
+ fang:['#########','#########','###...###','###...###','##.....##','##.....##','.#.....#.','.#.....#.'],
+ tusks:['#.......#','#..+++..#','##+++++##','##+.+.+##','##+++++##','.##...##.','..#####..','...###...']
+};
+for (const club of clubs) {
+ const mark = marks[club.symbol];
+ if (!mark || mark.some(row=>row.length!==9)) throw Error('Check badge '+club.full_name);
+ const [primary,trim,accent] = club.colors.map(c=>parseInt(c.slice(1),16));
+ const x0 = club.id%8*32, y0 = Math.floor(club.id/8)*32;
+ const put = (x,y,c) => sheet.writeUInt32BE(c*256+255,4*(x0+x+(y0+y)*W));
+ for(let y=1;y<=30;y++){
+  const radius = y<4 ? 6+y*2 : y<16 ? 13 : 13-Math.ceil((y-15)**2/18);
+  for(let x=15-radius;x<=16+radius;x++){
+   const edge = Math.min(x-15+radius,16+radius-x,y-1,30-y);
+   const rim = x<15 ? blend(trim,white) : trim;
+   put(x,y,edge<=0?ink:edge===1?rim:edge===2?blend(primary,trim):y>22?blend(primary,ink):primary);
   }
-  if (dirty) count++;
+ }
+ for(let y=0;y<8;y++)for(let x=0;x<9;x++){
+  const stroke=mark[y][x];
+  if(stroke==='.')continue;
+  put(11+x,6+y,ink);
+  put(11+x,5+y,stroke==='+'?blend(accent,white):trim);
+ }
+ const letters=(club.name[0]+club.nickname[0]).toUpperCase();
+ for(let n=0;n<2;n++)for(let y=0;y<7;y++)for(let x=0;x<5;x++){
+  if(font[(y*576+(letters.charCodeAt(n)-32)*6+x)*4+3]){
+   put(10+n*6+x,16+y,ink);
+   put(10+n*6+x,15+y,white);
+  }
+ }
+ for(let x=-5;x<=5;x++)put(15+x,26-Math.floor(Math.abs(x)*.55),accent);
 }
-if (count) {
-  const rendered = execFileSync("magick", ["-size",W+"x"+H,"-depth","8","rgba:-","-strip","PNG32:-"], {input:sheet});
-  fs.writeFileSync(crestPath, rendered);
-}
-console.log("Updated crest monograms: "+count);
+execFileSync('magick',['-size',W+'x'+H,'-depth','8','rgba:-','-strip','PNG32:'+path.join(root,'art/crests.png')],{input:sheet});

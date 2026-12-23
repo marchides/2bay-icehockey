@@ -11,7 +11,7 @@ An original retro-style ice hockey game set in a fictional league between Port P
 | 53 fictional clubs across three areas | 5-on-5 plus goalies, optional classic 3-on-3 |
 | 318 rostered players plus match reserves | 1–4 local human players; CPU-controlled opponents |
 | 20 custom player slots | Exhibition, Season and Quick Cup |
-| 480 × 270 pixel-art presentation | Godot 4.4.1 / GDScript / WebGL 2 |
+| 672 × 270 arenas, 480 × 270 view | Godot 4.4.1 / GDScript / WebGL 2 |
 
 ## Contents
 
@@ -28,6 +28,10 @@ An original retro-style ice hockey game set in a fictional league between Port P
 ## Play
 
 ### Web edition
+
+The rink is 40% wider to give five-on-five play more passing lanes. The camera follows the puck horizontally, keeping the skaters at their original scale. When a human-controlled skater leaves the picture, a coloured **P1–P4** arrow at the edge shows which way to skate to find them. The arrows follow each player's position up and down the ice and stack when teammates overlap. Replays follow the recorded camera, face-offs recenter it and shootouts frame the attacking net.
+
+All 53 clubs have their own colours and crests. The home badge appears under the ice at centre. Home sweaters carry the team colours and visiting teams wear light sweaters with club trim.
 
 The complete browser export is committed in `arcade/`. It includes the opening credits and the latest pixel-art rinks, animated crowds, scrolling rink-side **middleroad.au** and **paddock.au** branding, uniforms and crests.
 
@@ -283,7 +287,7 @@ The checked-in `arcade/index.html` is a customized web shell with an animated op
 node tools/generate-ice-art.cjs
 ```
 
-Run from the repository root with Node.js and ImageMagick (`magick`) available. This regenerates the revised arena backgrounds, fans, scrolling strips and skater kits. Other supplied pixel art is already checked in. After renaming teams, run `node tools/refresh-crest-monograms.cjs` to refresh the crest initials while retaining the original shields and colours.
+Run from the repository root with Node.js and ImageMagick (`magick`) available. This reads the rink width from `src/scenes/ice.gd` and rebuilds the arena backgrounds, fans, scrolling strips, crests and 20 skater and goalie frames per uniform. Update `colors`, `pattern` and `symbol` in `data/teams.json` to change a club's look. To rebuild just the badges, run `node tools/refresh-crest-monograms.cjs`. Each badge pairs the club and nickname initials with a pixel emblem.
 
 ## Project structure
 

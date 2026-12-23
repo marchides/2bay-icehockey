@@ -1,4 +1,5 @@
 extends RefCounted
+const Ice=preload("res://src/scenes/ice.gd")
 
 # Durations use live hockey seconds. Whistles, replays and fights stop the clock.
 const MINOR=20.0
@@ -114,7 +115,7 @@ func add_skater(g,t):
 		if entry.id in used:continue
 		var p=g.Skater.new()
 		p.reset(t,slot,entry)
-		p.pos=Vector2(240-60*p.dir,65)
+		p.pos=Vector2(Ice.MID-85*p.dir,65)
 		g.players.append(p)
 		return
 
@@ -200,7 +201,7 @@ func on_hit(g,p,q,had_puck,challenge):
 	var foul=""
 	if not had_puck and g.puck.pos.distance_to(q.pos)>28:
 		foul="INTERFERENCE"
-	elif (q.pos.y<76 and p.face.y<-.35) or (q.pos.y>217 and p.face.y>.35) or (q.pos.x<48 and p.face.x<-.35) or (q.pos.x>432 and p.face.x>.35):
+	elif (q.pos.y<76 and p.face.y<-.35) or (q.pos.y>217 and p.face.y>.35) or (q.pos.x<48 and p.face.x<-.35) or (q.pos.x>Ice.WIDTH-48 and p.face.x>.35):
 		foul="BOARDING"
 	elif had_puck and p.face.dot(q.face)>.75 and randf()<.10:
 		foul="FROM BEHIND"

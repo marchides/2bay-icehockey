@@ -1,4 +1,5 @@
 extends RefCounted
+const Ice=preload("res://src/scenes/ice.gd")
 var rules_view=preload("res://src/scenes/rule_view.gd").new()
 const colors=[Pixel.cyan,Pixel.gold,Color("ff7285"),Color("b996ff")]
 const digits=[
@@ -19,7 +20,12 @@ func draw_player(pos,f,left,t,number,broken=false):
 	var x=roundi(pos.x)
 	var y=roundi(pos.y)
 	var row=GameData.sides[t]*2+t
-	Pixel.box(x-7,y-2,15,5,Color("b6d4e6"))
+	Pixel.box(x-8,y-2,17,5,Color("c4dfee"))
+	if f in [1,2,5,16,18]:
+		var behind=1 if left else -1
+		Pixel.box(x+behind*12-3,y+2,7,1,Pixel.snow)
+		Pixel.box(x+behind*15,y-2,2,2,Pixel.snow)
+		Pixel.box(x+behind*18,y-4,1,1,Color("91bbd6"))
 	Pixel.box(x-10,y-1,21,3,Color("a3c8df"))
 	Pixel.box(x-6,y,13,1,Color("89b2cf"))
 	if broken and f!=6:
@@ -33,19 +39,39 @@ func draw_player(pos,f,left,t,number,broken=false):
 			if left:img.flip_x()
 			spares[key]=img
 		Pixel.frame.blend_rect(spares[key],Rect2i(0,0,32,32),Vector2i(x-16,y-27))
-	else:Pixel.sprite("kits",x-16,y-27,f*32,row*32,32,32,left and f<10)
-	if f>=13:sweater_number(x,y-17+int(f==13),number,t)
+	else:Pixel.sprite("kits",x-16,y-27,f*32,row*32,32,32,left and (f<10 or f>=16))
+	if f>=13 and f<16 and not broken:sweater_number(x,y-17+int(f==13),number,t)
 
-func render(game):
-	Pixel.sprite("arena"+str(game.arena),0,0)
+var world=Image.create(Ice.WIDTH,270,false,Image.FORMAT_RGBA8)
+var badge=null
+var home=-1
+var markers=[]
+var crop_x=Ice.NEUTRAL
+
+func ice_badge():
+	var id=GameData.sides[0]
+	if home!=id:
+		home=id
+		badge=Pixel.images.crests.get_region(Rect2i((id%8)*32,int(id/8)*32,32,32))
+		badge.resize(48,48,Image.INTERPOLATE_NEAREST)
+		for y in 48:
+			for x in 48:
+				var c=badge.get_pixel(x,y)
+				c.a*=.36
+				badge.set_pixel(x,y,c)
+	Pixel.frame.blend_rect(badge,Rect2i(0,0,48,48),Vector2i(Ice.MID-24,122))
+
+func render_world(game):
+	Pixel.sprite("arena"+str(game.arena),0,0,0,0,Ice.WIDTH,270)
+	ice_badge()
 	var frame=int(game.elapsed*3.5)%4
 	var stand=game.arena*96+frame*24
-	Pixel.sprite("fans",0,19,0,stand,480,24)
-	Pixel.sprite("fans",0,250,0,stand+13,480,4)
+	Pixel.sprite("fans",0,19,0,stand,Ice.WIDTH,24)
+	Pixel.sprite("fans",0,250,0,stand+13,Ice.WIDTH,4)
 	# One strip repeats every 100 pixels. Use the match clock so pause freezes the boards.
 	var offset=int(game.elapsed*10.0)%100
-	Pixel.sprite("strips",40,43,offset,0,400,11)
-	Pixel.sprite("strips",40,238,(150-offset)%100,11,400,11)
+	Pixel.sprite("strips",40,43,offset,0,Ice.WIDTH-80,11)
+	Pixel.sprite("strips",40,238,(150-offset)%100,11,Ice.WIDTH-80,11)
 	var puck=game.puck
 	var pos=puck.pos
 	if game.period!=5 and game.phase!="replay":
@@ -53,7 +79,10 @@ func render(game):
 		rules_view.debris(game)
 	if game.phase=="replay" and not game.tape.is_empty():
 		var snap=game.tape[clampi(game.replay,0,game.tape.size()-1)]
-		for p in snap[0]:draw_player(p[0],p[1],p[2],p[3],p[4],p[5])
+		crop_x=snap[2]
+		for p in snap[0]:
+			draw_player(p[0],p[1],p[2],p[3],p[4],p[5])
+			if p[6]>=0:locate(p[0],p[6])
 		pos=snap[1]
 	else:
 		for i in puck.trail.size():
@@ -71,14 +100,19 @@ func render(game):
 			if p.human>=0:
 				var x=roundi(p.pos.x)
 				var y=roundi(p.pos.y)
+				locate(p.pos,p.human)
 				Pixel.sprite("fx",x-8,y-40,(1+p.human)*16,0,16,16)
 				Pixel.box(x-9,y+3,19,3,Pixel.ink)
 				Pixel.box(x-8,y+4,roundi(p.stamina*17),1,colors[p.human])
 				if p.charge>0 and p==puck.owner:
 					Pixel.box(x-9,y+6,19,4,Pixel.ink)
 					Pixel.box(x-8,y+7,roundi(p.charge*17),2,Pixel.coral if p.charge<1 else Pixel.gold)
-					var gx=240+198*p.dir
+					# Keep the aim height readable on long shots before the net enters view.
+					var net=Ice.MID+Ice.GOAL*p.dir
+					var gx=clampi(net,crop_x+14,crop_x+Ice.VIEW-15)
 					var gy=roundi(game.aim_y(p))
+					if gx!=net:
+						for j in 4:Pixel.box(gx+p.dir*(10-j),gy-j,1,2*j+1,Pixel.ink)
 					Pixel.box(gx-4,gy-1,9,3,Pixel.ink)
 					Pixel.box(gx-1,gy-4,3,9,Pixel.ink)
 					Pixel.box(gx-3,gy,7,1,Pixel.gold)
@@ -86,13 +120,59 @@ func render(game):
 		for part in game.particles:
 			Pixel.box(part[0].x,part[0].y,2,2,[Pixel.snow,Pixel.cyan,Pixel.gold,Pixel.coral][part[3]])
 	Pixel.sprite("fx",pos.x-8,pos.y-8,0,0,16,16)
+
+func locate(pos,user):
+	var x=pos.x-crop_x
+	if x>=7 and x<Ice.VIEW-7:return
+	markers.append({"side":-1 if x<7 else 1,"y":roundi(pos.y),"user":user})
+
+func draw_markers(game):
+	# Keep each tag close to its skater's lane. Reserve space for a second
+	# controller on the same side and for the phone controls over the corners.
+	markers.sort_custom(func(a,b):return a.y<b.y)
+	for side in [-1,1]:
+		var group=markers.filter(func(m):return m.side==side)
+		var bottom=225
+		var top=68
+		if InputManager.touch_mode:
+			var pad=game.pad
+			if pad.screen.y>0 and pad.screen.y<415:
+				if side<0 and pad.stick.x+pad.radius>pad.origin.x:
+					bottom=mini(bottom,int(pad.stick.y-pad.radius-pad.origin.y-9))
+				if side>0 and pad.keys[8][0].x-pad.keys[8][1]<pad.origin.x+Ice.VIEW:
+					bottom=mini(bottom,int(pad.keys[8][0].y-pad.keys[8][1]-pad.origin.y-9))
+		for i in group.size():
+			var m=group[i]
+			var y=clampi(m.y,top,bottom-16*(group.size()-i-1))
+			top=y+16
+			var x=2 if side<0 else Ice.VIEW-29
+			var c=colors[m.user]
+			var tip=x if side<0 else x+26
+			var label=x+(17 if side<0 else 10)
+			Pixel.box(x,y-7,27,15,Pixel.ink)
+			Pixel.box(x,y-7,27,1,c)
+			Pixel.box(x,y+7,27,1,c)
+			for j in 5:Pixel.box(tip-side*(j+1),y-j,1,2*j+1,c)
+			Pixel.txt("P"+str(m.user+1),label,y-3,c,1,true)
+
+func render(game):
+	var screen=Pixel.frame
+	markers.clear()
+	crop_x=game.camera.offset()
+	Pixel.frame=world
+	render_world(game)
+	Pixel.frame=screen
+	screen.blit_rect(world,Rect2i(crop_x,0,Ice.VIEW,270),Vector2i.ZERO)
+	if game.phase in ["live","drop","replay"]:draw_markers(game)
 	Pixel.box(0,0,480,19,Pixel.ink)
 	Pixel.box(0,18,480,1,Pixel.cyan)
 	for t in 2:
 		var club=GameData.clubs[GameData.sides[t]]
 		Pixel.txt(club.name,79+322*t,6,Pixel.snow,1,true)
 		Pixel.txt(game.score[t],159+144*t,2,Pixel.gold,2,true)
-		Pixel.box(2+472*t,2,4,14,Color(club.colors[1]))
+		Pixel.box(2+469*t,2,7,14,Color(club.colors[0]))
+		Pixel.box(2+473*t,2,3,14,Color(club.colors[1]))
+		Pixel.box(2+469*t,11,7,2,Color(club.colors[2]))
 		if game.fever==t:banner("FEVER",80+t*320,44 if game.rules.box!=[[],[]] or game.rules.pulled[t] else 19,Pixel.gold)
 	var time=ceili(game.clock)
 	Pixel.txt(["","P1","P2","P3","OT","SO"][game.period],196,6,Pixel.cyan)

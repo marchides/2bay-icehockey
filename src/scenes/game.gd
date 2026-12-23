@@ -1,8 +1,10 @@
 extends Node2D
+const Ice=preload("res://src/scenes/ice.gd")
 const Skater=preload("res://src/scenes/player.gd")
 const Disc=preload("res://src/scenes/puck.gd")
 const View=preload("res://src/scenes/rink.gd")
 var view=View.new()
+var camera=Ice.new()
 var rules=preload("res://src/scenes/match_rules.gd").new()
 var pad=preload("res://src/scenes/touch_pad.gd").new()
 var players=[]
@@ -51,6 +53,7 @@ func begin_period():
 	faceoff()
 
 func faceoff():
+	camera.reset()
 	replay=0
 	tape.clear()
 	particles.clear()
@@ -117,8 +120,8 @@ func shoot(p,power,one=false):
 	if p.human<0:
 		var goalie=keeper_for(1-p.team)
 		y=146.0 if goalie==null else 146+(10 if goalie.pos.y<=146 else -10)+randf_range(-1,1)*(10-GameData.difficulty*2)
-	var direction=(Vector2(240+198*p.dir,y)-p.pos).normalized()
-	puck.pos=p.pos+direction*minf(6,absf(240+198*p.dir-p.pos.x)-1)
+	var direction=(Vector2(Ice.MID+Ice.GOAL*p.dir,y)-p.pos).normalized()
+	puck.pos=p.pos+direction*minf(6,absf(Ice.MID+Ice.GOAL*p.dir-p.pos.x)-1)
 	puck.release(p,direction*(222+p.data.stats.shot*0.8+power*150)*(1.17 if fever==p.team else 1.0))
 	puck.shot_team=p.team
 	stats[p.team][0]+=1
@@ -130,10 +133,11 @@ func shoot(p,power,one=false):
 
 func pass_to(p,q):
 	if q==null or puck.owner!=p or p.broken>0 or q.broken>0:return
-	var speed=172+p.data.stats.passing
-	var dest=q.pos+q.vel*minf(.23,p.pos.distance_to(q.pos)/speed)
+	var speed=197+p.data.stats.passing
+	var dest=q.pos+q.vel*minf(.32,p.pos.distance_to(q.pos)/speed)
 	puck.pos=p.pos
 	puck.release(p,(dest-p.pos).normalized()*speed,q)
+	puck.pass_time=clampf(p.pos.distance_to(q.pos)/speed+.32,.85,1.8)
 	p.swing=.13
 	AudioManager.play_cached("board")
 	if p.human>=0:change(p,q)
@@ -188,13 +192,13 @@ func human(p,dt):
 			if q!=null:change(p,q)
 
 func bot(p,dt):
-	var goal=Vector2(240+198*p.dir,146)
+	var goal=Vector2(Ice.MID+Ice.GOAL*p.dir,146)
 	var target=puck.pos+puck.vel*.08
 	var dist=p.pos.distance_to(goal)
 	var d=GameData.difficulty
 	var carrier=puck.owner
 	if p.broken>0:
-		target=Vector2(240-95*p.dir,146+45*(1 if p.slot%2 else -1))
+		target=Vector2(Ice.MID-138*p.dir,146+45*(1 if p.slot%2 else -1))
 	elif carrier==p:
 		target=goal+Vector2(0,17*sin(elapsed*4))
 		if p.decision<=0:
@@ -208,13 +212,13 @@ func bot(p,dt):
 		target=puck.pos+puck.vel*minf(.25,p.pos.distance_to(puck.pos)/240)
 	elif carrier!=null and carrier.team==p.team:
 		# Wings stretch wide, defenders trail at the points, extra attacker crashes the net.
-		var dx=[0,39,50,50,-65,-65,86][p.slot]
+		var dx=[0,58,72,72,-99,-99,118][p.slot]
 		var lane=[0,0,-57,57,-38,38,15][p.slot]
-		target=Vector2(clampf(carrier.pos.x+dx*p.dir,68,412),146+lane)
+		target=Vector2(clampf(carrier.pos.x+dx*p.dir,68,Ice.WIDTH-68),146+lane)
 	elif nearest(p.team,puck.pos)!=p:
 		var depth=[0,.66,.59,.59,.32,.32,.81][p.slot]
 		var lane=[0,0,-56,56,-29,29,18][p.slot]
-		target=Vector2(lerpf(240-185*p.dir,puck.pos.x,depth),clampf(146+lane+(puck.pos.y-146)*.24,73,219))
+		target=Vector2(lerpf(Ice.MID-Ice.KEEPER*p.dir,puck.pos.x,depth),clampf(146+lane+(puck.pos.y-146)*.24,73,219))
 	elif carrier!=null and p.pos.distance_to(carrier.pos)<18 and randf()<dt*(.34+.24*d):check(p)
 	var move=(target-p.pos).limit_length(9)/9
 	p.skate(move*(.81+.09*d),dt,false,fever==p.team)
@@ -222,7 +226,7 @@ func bot(p,dt):
 func keeper(p,dt):
 	var gap=absf(puck.pos.x-p.pos.x)
 	var y=clampf((puck.pos.y-146)*.63,-12,12)
-	var dest=Vector2(240-p.dir*(185+minf(5,gap*.04)),146+y)
+	var dest=Vector2(Ice.MID-p.dir*(Ice.KEEPER+minf(5,gap*.04)),146+y)
 	p.pos=p.pos.move_toward(dest,dt*(43+p.data.stats.positioning*.48))
 	if p.cooldown>0 or gap>12 or p.pos.distance_to(puck.pos)>11.85:return
 	if puck.owner!=null and (puck.owner.team==p.team or puck.owner.burst>0):return
@@ -269,7 +273,7 @@ func collect():
 		if dist<5.5+p.data.stats.puck_control*.033+(2 if p==puck.receiver else 0):best=p;radius=dist
 	if best==null:return
 	var q=best
-	var one=puck.receiver==q and puck.passer.slot!=0 and (InputManager.pressed(q.human,4) if q.human>=0 else absf(q.pos.x-(240+198*q.dir))<150)
+	var one=puck.receiver==q and puck.passer.slot!=0 and (InputManager.pressed(q.human,4) if q.human>=0 else absf(q.pos.x-(Ice.MID+Ice.GOAL*q.dir))<150)
 	puck.carry(q)
 	if q.human<0 and period!=5:
 		var candidate=null
@@ -315,6 +319,7 @@ func action_step(dt):
 		if p.slot==0:keeper(p,dt)
 		if phase!="live":return
 	var result=puck.step(dt)
+	camera.follow(puck.pos.x,dt)
 	if result>=0:
 		remember()
 		if period==5:attempt(result==turn%2)
@@ -325,8 +330,8 @@ func action_step(dt):
 
 func remember():
 	var pose=[]
-	for p in players:pose.append([p.pos,p.frame(),p.face.x<0,p.team,int(p.data.number),p.broken>0])
-	tape.append([pose,puck.pos])
+	for p in players:pose.append([p.pos,p.frame(),p.face.x<0,p.team,int(p.data.number),p.broken>0,p.human])
+	tape.append([pose,puck.pos,camera.offset()])
 	if tape.size()>300:tape.pop_front()
 
 func goal(t):
@@ -354,10 +359,11 @@ func start_attempt():
 	tape.clear()
 	flash=0
 	var t=turn%2
+	camera.reset(1-2*t)
 	players=[Skater.new(),Skater.new()]
 	var shooters=rules.eligible(t,1)
 	players[0].reset(t,1,shooters[int(turn/2)%shooters.size()])
-	players[0].pos=Vector2(240,146)
+	players[0].pos=Vector2(Ice.MID,146)
 	var users=[]
 	for i in 4:
 		if GameData.humans[i]==t and InputManager.available(i):users.append(i)
