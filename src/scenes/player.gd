@@ -17,13 +17,14 @@ var swing=0.0
 var stride=0.0
 var aim=0.0
 var decision=0.0
+var broken=0.0
 func reset(t,i,entry):
 	team=t
 	dir=1-2*t
 	slot=i
 	data=entry
 	face=Vector2(dir,0)
-	pos=Vector2(240-dir*[185,14,65,72][i],[146,146,93,199][i])
+	pos=Vector2(240-dir*[185,14,52,52,118,118,82][i],[146,146,91,201,110,182,146][i])
 	vel=Vector2.ZERO
 	stun=0.0
 	check=0.0
@@ -35,7 +36,7 @@ func reset(t,i,entry):
 	aim=0.0
 	human=-1
 func tick(dt):
-	for k in ["stun","check","burst","cooldown","swing","decision"]:set(k,maxf(0,get(k)-dt))
+	for k in ["stun","check","burst","cooldown","swing","decision","broken"]:set(k,maxf(0,get(k)-dt))
 func skate(v,dt,turbo,fever):
 	if stun>0:
 		vel=vel.move_toward(Vector2.ZERO,275*dt)

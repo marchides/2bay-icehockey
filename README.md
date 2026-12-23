@@ -8,8 +8,8 @@ An original retro-style ice hockey game set in a fictional league between Port P
 
 | League | Game |
 | --- | --- |
-| 53 fictional clubs across three areas | 3-on-3 skaters plus a goalie per side |
-| 318 fictional players | 1–4 local human players; CPU-controlled opponents |
+| 53 fictional clubs across three areas | 5-on-5 plus goalies, optional classic 3-on-3 |
+| 318 rostered players plus match reserves | 1–4 local human players; CPU-controlled opponents |
 | 20 custom player slots | Exhibition, Season and Quick Cup |
 | 480 × 270 pixel-art presentation | Godot 4.4.1 / GDScript / WebGL 2 |
 
@@ -58,7 +58,7 @@ python3 -m http.server 3939 --bind YOUR_LAN_IP
 
 Substitute your computer's actual local network IP and visit `http://YOUR_LAN_IP:3939/arcade/` from another device. Permit the port only on your trusted local network; do not expose this development server to the internet.
 
-The web build supports browser and gamepad input. Touch devices can access the game and interact with menus where the browser maps touch to pointer input; use a compatible keyboard or gamepad for the full match controls. Dedicated on-screen match controls are not documented in this build.
+On phones, open [the HTTPS game](https://middleroad.au/2bays/) in a WebGL 2 browser. Landscape gives the largest view of the ice. Touch controls also work in portrait. A LAN address served over plain HTTP may be rejected by browsers that require a secure context.
 
 ### Native development edition
 
@@ -102,6 +102,11 @@ There are four player slots: two keyboard control layouts and additional gamepad
 | Deke | F | I | Y |
 | Turbo | Shift | O | Right bumper |
 | Switch skater | Tab | U | Left bumper |
+| Pull / return goalie | G | P | Back / Select |
+| Challenge on a hit | Shift + Q | O + L | Right bumper + B |
+| Decline a fight / punch during a bout | Space | K | A |
+| Guard during a bout | E | J | X |
+| Dodge during a bout | F | I | Y |
 | Pause | Esc | Esc | Start |
 
 - Hold the shoot button to charge, aim up or down, and release to shoot.
@@ -112,19 +117,33 @@ There are four player slots: two keyboard control layouts and additional gamepad
 
 Both keyboard layouts can be rebound under **Options → Keyboard bindings**.
 
+### Touch controls
+
+Tap a club to select it and use the bottom navigation strip to change area or scroll the list. Put P1 on the side you want to play, then tap **Drop the puck**. The left stick controls movement and aim. On the right, hold **Shoot** and release, or tap **Pass**, **Hit**, **Deke** or **Swap**. Hold **Turbo** while skating. Use **Pull** or **Back** to change goalies, **II** to pause and **Next** to advance. Touch input controls P1 and supports simultaneous fingers. The buttons change to **Opt Out** during a challenge and **Punch**, **Guard** and **Dodge** during a fight.
+
 ### Menu navigation
 
 Use arrow keys, WASD, mouse, or gamepad D-pad. Enter / gamepad A selects; Esc / gamepad B goes back. In the club browser, use left/right for the area, A–Z to jump to club names and Tab / gamepad X to randomize the selection. When starting a season, press R / gamepad Y to start after selecting at least one club.
 
 ## Gameplay
 
-- Three skaters and a goalie per team; arcade rules without offside, icing or penalty simulation.
+- Five skaters and a goalie per team. Classic three-on-three is available under Options. Both formats use arcade rules with no icing or offside.
 - Three regulation periods, two minutes each by default.
 - Tied matches move to one minute of sudden-death overtime and then a shootout if required.
 - Wrist shots, charged shots, passing, one-timers, body checks, dekes, saves and puck steals.
 - Three unanswered goals activate Fever mode, boosting the streaking team's play.
 - Skippable goal replays, period breaks, final results and match statistics for shots, checks and saves.
 - CPU opponents with Rookie, Pro and Legend difficulty settings.
+
+### Checks, penalties and fights
+
+- The referee calls interference on hits away from the puck, boarding and some checks from behind. A minor costs 20 seconds of live play. The box shows the shirt number and time left. Pause for the offence. Two skaters per team can be in the box in 5v5, one in 3v3.
+- A team advantage triggers a power play and a penalty kill. A power-play goal ends one opposing minor. A short-handed goal does not. Penalty clocks stop during whistles, fights, breaks and pauses, and carry into the next period.
+- Hold Turbo while landing a check to challenge an opponent. Repeated heavy contact also triggers a challenge. There is a cooldown between offers, and both sides need room in the box.
+- Either fighter can press their own **Shoot** control during the **two-second** countdown to cancel the bout. A separate foul on the hit can still be called. If neither declines, tap Shoot to punch, hold Pass to guard or tap Deke to dodge. An uncontrolled teammate's fight goes to a local player on that side if available.
+- A knockout or the lower health bar after eight seconds decides the loser. Checking and remaining skating stamina break a tie. Both skaters serve **30 seconds** regardless of goals. The loser misses the rest of this match, including any shootout. A reserve fills the vacancy after the penalty. Injuries do not carry into the next fixture.
+- Pulling the goalie adds one skater and leaves the net exposed. Use the same control to bring the goalie back. Goalies return after goals, at period starts and for shootouts. A CPU team trailing by one may pull its goalie late in the third.
+- A heavy hit or powerful shot can snap a stick. The skater drops the puck and cannot take possession until a replacement arrives after four seconds of play or at the next faceoff. Switch to another skater to stay involved.
 
 ### Background music
 
@@ -142,7 +161,8 @@ The web opening credits wait for the imported menu track to load before fading i
 | Sound | On / off (master mute) |
 | Menu music | 0–100%, default 55% |
 | Match music | 0–100%, default 20% |
-| Keyboard bindings | Remappable |
+| Keyboard bindings | Remappable, including both goalie keys |
+| Skaters per side | 5 (default) or 3 |
 
 Settings, season state and custom players are saved locally by Godot using `user://bays_arcade_v2.json`. Browser storage is specific to the browser and site origin; clearing site data can remove progress. The test runner uses a separate test save. There is no account synchronization.
 
@@ -234,12 +254,16 @@ godot --path .
 
 Use the installed Godot executable name or its absolute path if it is not available as `godot`.
 
-The current Arcade Edition gameplay validation completed **5,055 checks with 0 failures**. The headless runner verifies:
+The number of checks varies with simulated match length. The headless runner covers
 
 - Game data, league scheduling, home/away balance and finals qualification
 - Menu flow, player creation, season save/resume and rejection of damaged saves
 - Separation of local player inputs, passing, aiming and puck collision boundaries
 - Pause, replays, Fever mode, sudden death and shootout logic
+- Five-on-five and classic rosters, empty-net goals, goalie return and playable reserves
+- Fight opt-outs for either side, punches, guards, dodges, match injuries and shootout exclusions
+- Minor and fighting penalties, scoring during a power play, penalty clocks and replacement sticks
+- Independent touch contacts, mobile opt-out and goalie toggles
 - Three completed CPU-versus-CPU matches with bounded puck and save statistics
 
 ### Rebuild a standard Web export

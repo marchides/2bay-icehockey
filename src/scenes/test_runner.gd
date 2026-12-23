@@ -131,7 +131,17 @@ func run():
 	menu.go("stand")
 	menu.render()
 	snap("cup")
+	menu.go("options",10)
+	menu.handle(KEY_RIGHT)
+	verify(d.config.skaters==3 and d.read_json(d.SAVE_PATH).config.skaters==3,"classic setting saved")
+	menu.handle(KEY_LEFT)
+	verify(d.config.skaters==5,"five skaters restored")
+	menu.go("guide")
+	menu.handle(KEY_ENTER)
+	menu.render()
+	snap("help-rules")
 	menu.queue_free()
+	await check_rules()
 	d.sides=[27,1]
 	d.mode="Exhibition"
 	d.humans=[0,0,-1,-1]
@@ -229,9 +239,228 @@ func run():
 				verify(g.puck.pos.is_finite() and g.puck.pos.x>=0 and g.puck.pos.x<=480,"puck bounds")
 		g.view.render(g)
 		snap("result"+str(j))
-		print("BOT ",j," frames ",frames," scores ",g.score," stats ",g.stats," period ",g.period)
+		print("BOT ",j," frames ",frames," scores ",g.score," stats ",g.stats," period ",g.period," penalties ",g.rules.penalty_count," bouts ",g.rules.bout_count," broken ",g.rules.breaks)
 		verify(g.finished and g.score[0]!=g.score[1],"bot match")
 		for t in 2:verify(g.stats[t][2]<=g.stats[1-t][0],"saves bounded by shots")
 		g.queue_free()
 	print("CHECKS ",checks," failures ",errors)
 	get_tree().quit(1 if errors else 0)
+
+func new_match(size):
+	GameData.config.skaters=size
+	GameData.mode="Exhibition"
+	GameData.sides=[27,1]
+	GameData.humans=[0,1,-1,-1]
+	var g=load("res://src/scenes/game.tscn").instantiate()
+	g.testing=true
+	add_child(g)
+	g.phase="live"
+	return g
+
+func touch(g,index,point,down):
+	var event=InputEventScreenTouch.new()
+	event.index=index
+	event.position=point
+	event.pressed=down
+	g.pad.handle(g,event)
+
+func roster_check(g):
+	for t in 2:
+		var seen=[]
+		for p in g.players:
+			if p.team!=t:continue
+			verify(not p.data.id in seen,"distinct skaters on each side")
+			seen.append(p.data.id)
+			verify(not g.rules.banned(t,p.data),"nobody injured or in box on rink")
+		verify(seen.size()==g.rules.count(t)+int(not g.rules.pulled[t]),"strength agrees with roster")
+
+func check_rules():
+	var g=new_match(5)
+	var r=g.rules
+	verify(g.players.size()==12 and r.count(0)==5 and r.count(1)==5,"five skaters plus two keepers")
+	roster_check(g)
+	g.view.render(g)
+	snap("five")
+	var p=g.players[1]
+	g.puck.carry(p)
+	r.toggle_goalie(g,0)
+	verify(g.keeper_for(0)==null and r.count(0)==6 and g.players.size()==12,"sixth attacker replaces keeper")
+	roster_check(g)
+	g.view.render(g)
+	snap("empty")
+	var sixth=g.players.back()
+	g.puck.carry(sixth)
+	r.toggle_goalie(g,0)
+	verify(g.keeper_for(0)!=null and sixth in g.players and g.puck.owner==sixth,"goalie return preserves carrier")
+	roster_check(g)
+	r.toggle_goalie(g,0)
+	g.puck.owner=null
+	g.puck.pos=Vector2(44,146)
+	g.puck.vel=Vector2(-300,0)
+	g.tick(1.0/60)
+	verify(g.score==[0,1] and g.phase=="goal","empty net goal scores for opponent")
+	g.tick(.01,true)
+	verify(g.keeper_for(0)!=null and not r.pulled[0],"goalie reset after goal")
+	g.phase="live"
+	p=g.players[1]
+	g.puck.carry(p)
+	r.break_stick(g,p)
+	verify(p.broken>0 and g.puck.owner==null,"broken stick dislodges puck")
+	g.puck.pos=p.pos
+	g.puck.lock=0
+	g.collect()
+	verify(g.puck.owner!=p,"broken stick prevents pickup")
+	g.view.render(g)
+	snap("stick")
+	p.tick(4.1)
+	g.collect()
+	verify(g.puck.owner==p,"stick restored")
+	g.puck= g.Disc.new()
+	var q=g.players[7]
+	p.pos=Vector2(130,100)
+	q.pos=Vector2(145,100)
+	p.face=Vector2.RIGHT
+	g.check(p)
+	verify(g.phase=="penalty" and r.box[0][0].reason=="INTERFERENCE","referee calls off-puck contact")
+	g.view.render(g)
+	snap("minor")
+	g.tick(2.2)
+	verify(r.advantage(1)==1 and g.players.size()==11,"minor starts power play")
+	roster_check(g)
+	g.view.render(g)
+	snap("power")
+	g.paused=true
+	g.tick(4)
+	g.paused=false
+	verify(r.box[0][0].time==r.MINOR,"box clock stops on pause")
+	g.phase="live"
+	g.goal(0)
+	g.tick(0,true)
+	verify(r.box[0].size()==1,"shorthanded goal leaves minor in effect")
+	g.phase="live"
+	g.goal(1)
+	g.tick(0,true)
+	verify(r.box[0].is_empty() and g.players.size()==12 and r.power_goals==[0,1],"power play goal releases minor")
+	g.phase="live"
+	r.penalty(g,g.players[1],"BOARDING")
+	g.tick(3)
+	g.phase="live"
+	r.penalty(g,g.players[1],"INTERFERENCE")
+	g.tick(3)
+	verify(r.count(0)==3 and not r.capacity(0),"double minor strength floor")
+	roster_check(g)
+	g.period=2
+	g.begin_period()
+	verify(r.count(0)==3 and g.players.size()==10,"penalties carry across periods")
+	r.tick_live(g,r.MINOR)
+	roster_check(g)
+	verify(g.players.size()==12,"both penalties expire")
+	g.queue_free()
+	for opt in [0,1]:
+		g=new_match(5)
+		r=g.rules
+		p=g.players[1]
+		q=g.players[7]
+		p.pos=Vector2(220,146)
+		q.pos=Vector2(236,146)
+		g.puck.carry(q)
+		q.face=Vector2.LEFT
+		g.check(p,true)
+		verify(g.phase=="offer" and r.controls==[0,1],"turbo check offers a fight")
+		g.view.render(g)
+		snap("offer")
+		var clock_before=g.clock
+		g.tick(1.8)
+		Input.action_press(InputManager.action(opt,4))
+		g.tick(.02)
+		Input.action_release(InputManager.action(opt,4))
+		verify(g.phase=="declined" and g.clock==clock_before,"either skater can decline")
+		g.tick(1)
+		verify(g.phase=="drop" and r.penalty_count==[0,0] and r.injured==[[],[]],"declining clean challenge has no penalty")
+		g.queue_free()
+	# Run beyond the input edge in a second physics frame in the test scene.
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	g=new_match(5)
+	r=g.rules
+	p=g.players[1]
+	q=g.players[7]
+	r.offer(g,p,q)
+	g.tick(2.1)
+	verify(g.phase=="fight" and r.bout_count==1,"no opt out starts bout")
+	g.tick(.4)
+	InputManager.touch_taps[4]=true
+	g.tick(.01)
+	InputManager.clear_touch()
+	verify(r.health[1]<100 and r.health[0]==100,"punch deals damage")
+	g.view.render(g)
+	snap("fight")
+	g.tick(.4)
+	InputManager.touch_down[5]=true
+	g.tick(.016)
+	verify(r.guarding[0],"guard works")
+	InputManager.clear_touch()
+	InputManager.touch_taps[7]=true
+	g.tick(.016)
+	verify(r.dodge[0]>0,"dodge works")
+	InputManager.clear_touch()
+	g.tick(8.1)
+	verify(g.phase=="verdict" and r.loser==1 and r.penalty_count==[1,1],"fight completion penalises both")
+	verify(r.injured[1]==[q.data.id] and r.injured[0].is_empty(),"loser alone injured")
+	g.view.render(g)
+	snap("verdict")
+	g.tick(3)
+	verify(r.count(0)==4 and r.count(1)==4 and r.advantage(0)==0,"coincidental fighting penalties")
+	roster_check(g)
+	g.phase="live"
+	r.penalty(g,g.players[1],"BOARDING")
+	g.tick(3)
+	g.phase="live"
+	g.goal(1)
+	g.tick(0,true)
+	verify(r.box[0].size()==1 and not r.box[0][0].minor and r.box[1].size()==1,"power play only releases minor")
+	r.tick_live(g,r.MAJOR+.1)
+	verify(g.players.size()==12 and r.box==[[],[]],"full strength after fight")
+	roster_check(g)
+	g.period=3
+	g.begin_period()
+	roster_check(g)
+	g.phase="live"
+	r.toggle_goalie(g,1)
+	roster_check(g)
+	g.start_attempt()
+	verify(g.keeper_for(1)!=null and not r.toggle_goalie(g,1),"shootout forces goalie")
+	for j in 6:
+		g.turn=j*2+1
+		g.start_attempt()
+		verify(g.players[0].data.id!=q.data.id,"injury also excludes shootout")
+	g.queue_free()
+	g=new_match(3)
+	r=g.rules
+	verify(g.players.size()==8 and r.size==3,"classic 3v3 available")
+	r.penalty(g,g.players[1],"BOARDING")
+	g.tick(3)
+	verify(g.players.size()==7 and not r.capacity(0),"classic penalty kill")
+	roster_check(g)
+	g.queue_free()
+	g=new_match(5)
+	var pad=g.pad
+	pad.layout(g.get_viewport_rect().size)
+	touch(g,1,pad.stick+Vector2(30,0),true)
+	touch(g,2,pad.keys[4][0],true)
+	verify(InputManager.move(0).x>0 and InputManager.pressed(0,4) and InputManager.tap(0,4),"simultaneous touch move and shoot")
+	touch(g,2,pad.keys[4][0],false)
+	verify(InputManager.move(0).x>0 and not InputManager.pressed(0,4),"independent finger release")
+	touch(g,1,pad.stick,false)
+	verify(InputManager.move(0)==Vector2.ZERO,"stick release recentres")
+	touch(g,0,pad.keys[11][0],true)
+	verify(g.rules.pulled[0],"touch goalie pull")
+	touch(g,0,pad.keys[11][0],true)
+	verify(not g.rules.pulled[0],"touch goalie return")
+	pad.clear()
+	g.rules.offer(g,g.players[1],g.players[6])
+	touch(g,0,pad.keys[4][0],true)
+	g.tick(.02)
+	verify(g.phase=="declined","touch opt out")
+	pad.clear()
+	g.queue_free()

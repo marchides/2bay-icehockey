@@ -3,6 +3,8 @@ const Skater=preload("res://src/scenes/player.gd")
 const Disc=preload("res://src/scenes/puck.gd")
 const View=preload("res://src/scenes/rink.gd")
 var view=View.new()
+var rules=preload("res://src/scenes/match_rules.gd").new()
+var pad=preload("res://src/scenes/touch_pad.gd").new()
 var players=[]
 var puck=Disc.new()
 var score=[0,0]
@@ -14,7 +16,9 @@ var timer=0.0
 var paused=false:
 	set(value):
 		paused=value
-		if not testing:AudioManager.set_match_paused(value)
+		if not testing:
+			AudioManager.set_match_paused(value)
+			pad.clear()
 var fever=-1
 var streak=[0,0]
 var tape=[]
@@ -30,19 +34,20 @@ var slow=0.0
 var finished=false
 var testing=false
 var arena=0
-var auto=[false,false]
 var pause_idx=0
 
 func _ready():
 	if not testing:AudioManager.enter_match()
-	for i in 8:players.append(Skater.new())
+	rules.setup()
+	if not testing and InputManager.touch_mode:
+		get_window().content_scale_aspect=Window.CONTENT_SCALE_ASPECT_EXPAND
 	arena=GameData.areas.find(GameData.clubs[GameData.sides[0]].area)
 	begin_period()
 	if not testing:view.render(self)
 
 func begin_period():
 	clock=60.0*GameData.config.period_minutes if period<4 else 60.0
-	for p in players:p.stamina=1
+	rules.pulled=[false,false]
 	faceoff()
 
 func faceoff():
@@ -52,10 +57,12 @@ func faceoff():
 	puck=Disc.new()
 	# Small neutral toss breaks deterministic first-player ties.
 	puck.vel=Vector2(randf_range(-16,16),randf_range(-26,26))
-	for t in 2:
-		var line=GameData.lineup(GameData.sides[t],period)
-		for j in 4:players[4*t+j].reset(t,j,line[j])
-	assign()
+	var energy={}
+	for p in players:energy[Vector2i(p.team,int(p.data.id))]=p.stamina
+	rules.sticks.clear()
+	rules.start_line(self)
+	if phase!="break":
+		for p in players:p.stamina=energy.get(Vector2i(p.team,int(p.data.id)),1.0)
 	phase="drop"
 	timer=1.15
 	flash=0
@@ -82,7 +89,7 @@ func nearest(t,point,exclude=null,free_only=false):
 	var d=INF
 	for p in players:
 		if p.team!=t or p.slot==0 or p==exclude or (free_only and p.human>=0):continue
-		var dist=p.pos.distance_to(point)+p.stun*90
+		var dist=p.pos.distance_to(point)+p.stun*90+(600 if p.broken>0 else 0)
 		if dist<d:best=p;d=dist
 	return best
 
@@ -92,16 +99,24 @@ func note(msg):
 	flash=1.1
 	callout=msg
 
+func keeper_for(t):
+	for p in players:
+		if p.team==t and p.slot==0:return p
+	return null
+
 func aim_y(p):
 	if absf(p.aim)<0.1:return 146+(9 if p.pos.y>=146 else -9)
 	return 146.0+clampf(p.aim*19,-13,13)
 
 func shoot(p,power,one=false):
-	if puck.owner!=p:return
+	if puck.owner!=p or p.broken>0:return
+	if period!=5 and power>=.85 and randf()<.022:
+		rules.break_stick(self,p)
+		return
 	var y=aim_y(p)
 	if p.human<0:
-		var keeper=players[1] if period==5 else players[(1-p.team)*4]
-		y=146+(10 if keeper.pos.y<=146 else -10)+randf_range(-1,1)*(10-GameData.difficulty*2)
+		var goalie=keeper_for(1-p.team)
+		y=146.0 if goalie==null else 146+(10 if goalie.pos.y<=146 else -10)+randf_range(-1,1)*(10-GameData.difficulty*2)
 	var direction=(Vector2(240+198*p.dir,y)-p.pos).normalized()
 	puck.pos=p.pos+direction*minf(6,absf(240+198*p.dir-p.pos.x)-1)
 	puck.release(p,direction*(222+p.data.stats.shot*0.8+power*150)*(1.17 if fever==p.team else 1.0))
@@ -114,7 +129,7 @@ func shoot(p,power,one=false):
 	spray(p.pos,1,5)
 
 func pass_to(p,q):
-	if q==null or puck.owner!=p:return
+	if q==null or puck.owner!=p or p.broken>0 or q.broken>0:return
 	var speed=172+p.data.stats.passing
 	var dest=q.pos+q.vel*minf(.23,p.pos.distance_to(q.pos)/speed)
 	puck.pos=p.pos
@@ -123,22 +138,25 @@ func pass_to(p,q):
 	AudioManager.play_cached("board")
 	if p.human>=0:change(p,q)
 
-func check(p):
-	if p.check>0 or puck.owner==p or period==5:return
+func check(p,challenge=false):
+	if p.check>0 or puck.owner==p or period==5 or phase!="live":return
 	p.check=.69
 	p.vel=p.face*187
 	for q in players:
 		if p.team==q.team or q.slot==0 or q.burst>0 or q.stun>0:continue
+		if p.human<0 and puck.owner!=q:continue
 		var diff=q.pos-p.pos
 		if diff.length()>22 or diff.normalized().dot(p.face)<-.15:continue
 		q.stun=.22+p.data.stats.checking*.003
 		q.vel=diff.normalized()*145
 		q.charge=0
 		stats[p.team][1]+=1
-		if puck.owner==q:puck.release(q,q.vel*1.3)
+		var had_puck=puck.owner==q
+		if had_puck:puck.release(q,q.vel*1.3)
 		slow=.115
 		spray(q.pos,0,10)
 		AudioManager.play_hit()
+		rules.on_hit(self,p,q,had_puck,challenge)
 		return
 
 func human(p,dt):
@@ -158,12 +176,13 @@ func human(p,dt):
 			var target=null
 			var best=-INF
 			for q in players:
-				if q==p or q.team!=p.team or q.slot==0:continue
+				if q==p or q.team!=p.team or q.slot==0 or q.broken>0:continue
 				var value=(q.pos-p.pos).normalized().dot(v)*130-q.pos.distance_to(p.pos)-q.stun*60
 				if value>best:best=value;target=q
 			pass_to(p,target)
 	elif period!=5:
-		if InputManager.tap(i,6):check(p)
+		if InputManager.tap(i,6):check(p,InputManager.pressed(i,8))
+		if phase!="live":return
 		if InputManager.tap(i,9) or InputManager.tap(i,5):
 			var q=nearest(p.team,puck.pos,p,true)
 			if q!=null:change(p,q)
@@ -174,11 +193,13 @@ func bot(p,dt):
 	var dist=p.pos.distance_to(goal)
 	var d=GameData.difficulty
 	var carrier=puck.owner
-	if carrier==p:
+	if p.broken>0:
+		target=Vector2(240-95*p.dir,146+45*(1 if p.slot%2 else -1))
+	elif carrier==p:
 		target=goal+Vector2(0,17*sin(elapsed*4))
 		if p.decision<=0:
 			p.decision=.09+(.05*(2-d))
-			if dist<79+d*9 or (period==5 and clock<1.2):
+			if dist<79+d*9 or (period==5 and clock<1.2) or (period!=5 and rules.pulled[1-p.team] and dist<245):
 				shoot(p,randf_range(.3,1))
 			elif period<5:
 				var q=nearest(p.team,goal,p)
@@ -186,10 +207,14 @@ func bot(p,dt):
 	elif puck.receiver==p:
 		target=puck.pos+puck.vel*minf(.25,p.pos.distance_to(puck.pos)/240)
 	elif carrier!=null and carrier.team==p.team:
-		var lane=-1 if (p.slot%3)==(carrier.slot+1)%3 else 1
-		target=Vector2(clampf(carrier.pos.x+45*p.dir,75,405),146+lane*53)
+		# Wings stretch wide, defenders trail at the points, extra attacker crashes the net.
+		var dx=[0,39,50,50,-65,-65,86][p.slot]
+		var lane=[0,0,-57,57,-38,38,15][p.slot]
+		target=Vector2(clampf(carrier.pos.x+dx*p.dir,68,412),146+lane)
 	elif nearest(p.team,puck.pos)!=p:
-		target=Vector2(lerpf(240-198*p.dir,puck.pos.x,.50),146+(42 if p.slot==3 or (p.slot==1 and puck.pos.y<146) else -42))
+		var depth=[0,.66,.59,.59,.32,.32,.81][p.slot]
+		var lane=[0,0,-56,56,-29,29,18][p.slot]
+		target=Vector2(lerpf(240-185*p.dir,puck.pos.x,depth),clampf(146+lane+(puck.pos.y-146)*.24,73,219))
 	elif carrier!=null and p.pos.distance_to(carrier.pos)<18 and randf()<dt*(.34+.24*d):check(p)
 	var move=(target-p.pos).limit_length(9)/9
 	p.skate(move*(.81+.09*d),dt,false,fever==p.team)
@@ -217,13 +242,15 @@ func keeper(p,dt):
 		var outlet=null
 		var space=-INF
 		for mate in players:
-			if mate.team!=p.team or mate.slot==0:continue
+			if mate.team!=p.team or mate.slot==0 or mate.broken>0:continue
 			var rating=nearest(1-p.team,mate.pos).pos.distance_to(mate.pos)-mate.stun*80-absf(mate.pos.x-p.pos.x)*.12
 			if rating>space:space=rating;outlet=mate
-		var point=outlet.pos+outlet.vel*.14
-		puck.pos=p.pos+Vector2(6*p.dir,0)
-		puck.release(p,(point-p.pos).normalized()*280,outlet)
-		puck.pass_time=1.35
+		if outlet!=null:
+			var point=outlet.pos+outlet.vel*.14
+			puck.pos=p.pos+Vector2(6*p.dir,0)
+			puck.release(p,(point-p.pos).normalized()*280,outlet)
+			puck.pass_time=1.35
+		else:puck.release(p,Vector2(p.dir*180,45))
 	else:
 		puck.release(p,Vector2(p.dir*randf_range(155,216),randf_range(-142,142)))
 	spray(p.pos,1,5)
@@ -236,7 +263,7 @@ func collect():
 	var best=null
 	var radius=10.0
 	for p in players:
-		if p.slot==0 or p.stun>0 or (puck.passer==p and puck.lock>0):continue
+		if p.slot==0 or p.broken>0 or p.stun>0 or (puck.passer==p and puck.lock>0):continue
 		var dist=p.pos.distance_to(puck.pos)
 		if dist>radius or (puck.vel.length()>215 and p!=puck.receiver):continue
 		if dist<5.5+p.data.stats.puck_control*.033+(2 if p==puck.receiver else 0):best=p;radius=dist
@@ -263,6 +290,7 @@ func action_step(dt):
 				used.append(p.human)
 				human(p,dt)
 		else:bot(p,dt)
+		if phase!="live":return
 		if p.vel.length()>135 and randf()<.24:spray(p.pos,0,1)
 	for i in players.size():
 		var p=players[i]
@@ -297,7 +325,7 @@ func action_step(dt):
 
 func remember():
 	var pose=[]
-	for p in players:pose.append([p.pos,p.frame(),p.face.x<0,p.team,int(p.data.number)])
+	for p in players:pose.append([p.pos,p.frame(),p.face.x<0,p.team,int(p.data.number),p.broken>0])
 	tape.append([pose,puck.pos])
 	if tape.size()>300:tape.pop_front()
 
@@ -308,6 +336,7 @@ func goal(t):
 	streak[1-t]=0
 	fever=t if streak[t]>=3 else -1
 	last_goal=t
+	rules.goal(t)
 	phase="goal"
 	timer=.9
 	AudioManager.play_goal()
@@ -318,13 +347,16 @@ func start_attempt():
 	timer=1.0
 	clock=7.0
 	period=5
+	rules.pulled=[false,false]
+	rules.sticks.clear()
 	fever=-1
 	particles.clear()
 	tape.clear()
 	flash=0
 	var t=turn%2
 	players=[Skater.new(),Skater.new()]
-	players[0].reset(t,1,GameData.lineup(GameData.sides[t],1+int(turn/2))[1])
+	var shooters=rules.eligible(t,1)
+	players[0].reset(t,1,shooters[int(turn/2)%shooters.size()])
 	players[0].pos=Vector2(240,146)
 	var users=[]
 	for i in 4:
@@ -379,8 +411,17 @@ func tick(dt,skip=false):
 			if timer<=0:
 				phase="live"
 				AudioManager.play_whistle()
+		"offer":rules.offer_tick(self)
+		"fight":rules.fight_tick(self,dt)
+		"penalty","verdict","declined":
+			if timer<=0:faceoff()
 		"live":
 			if slow>0:dt*=.36
+			if period!=5:
+				rules.tick_live(self,dt)
+				for t in 2:
+					if period==3 and clock<25 and score[t]+1==score[1-t] and not rules.pulled[t] and t not in GameData.humans and puck.owner!=null and puck.owner.team==t:
+						rules.toggle_goalie(self,t)
 			action_step(dt)
 			if phase!="live":return
 			clock=maxf(0,clock-dt)
@@ -409,8 +450,16 @@ func tick(dt,skip=false):
 func _notification(what):
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and not testing and not finished:paused=true
 
+func _exit_tree():
+	if not testing:
+		pad.clear()
+		if InputManager.touch_mode:get_window().content_scale_aspect=Window.CONTENT_SCALE_ASPECT_KEEP
+
 func _input(e):
 	if testing:return
+	if e is InputEventScreenTouch or e is InputEventScreenDrag:
+		pad.handle(self,e)
+		return
 	if e is InputEventKey and e.echo:return
 	var key=e.keycode if e is InputEventKey and e.pressed else 0
 	if e is InputEventJoypadButton and e.pressed:
@@ -419,6 +468,11 @@ func _input(e):
 			return
 		key={JOY_BUTTON_START:KEY_ESCAPE,JOY_BUTTON_A:KEY_ENTER,JOY_BUTTON_DPAD_UP:KEY_UP,JOY_BUTTON_DPAD_DOWN:KEY_DOWN}.get(e.button_index,0)
 	if key==KEY_ESCAPE and not finished:paused=!paused;pause_idx=0;return
+	if not paused and period!=5:
+		for user in 4:
+			if e.is_action_pressed(InputManager.action(user,10)):
+				rules.toggle_goalie(self,GameData.humans[user])
+				return
 	if finished and timer>=0:return
 	if paused:
 		if key in [KEY_UP,KEY_DOWN,KEY_W,KEY_S]:pause_idx=1-pause_idx
@@ -426,7 +480,7 @@ func _input(e):
 			if pause_idx==1:leave()
 			else:paused=false
 	elif finished and timer<0 and key in [KEY_ENTER,KEY_SPACE,KEY_ESCAPE]:leave()
-	elif key in [KEY_F1,KEY_F2,KEY_F3,KEY_F4] and period!=5:
+	elif key in [KEY_F1,KEY_F2,KEY_F3,KEY_F4] and period!=5 and phase not in ["offer","fight","verdict"]:
 		var idx=key-KEY_F1
 		if InputManager.available(idx):
 			var old=GameData.humans[idx]
@@ -449,10 +503,15 @@ func _physics_process(dt):
 	var skip=Input.is_action_just_pressed("ui_accept")
 	for i in 4:skip=skip or InputManager.tap(i,4)
 	tick(dt,skip)
+	InputManager.touch_taps.clear()
 
 var web_state=""
+var web_phase=""
 func _process(_dt):
 	if OS.has_feature("web"):
+		if web_phase!=phase:
+			web_phase=phase
+			JavaScriptBridge.get_interface("window").hockeyPhase=web_phase
 		var current_state = ("menu" if paused or finished else "play")
 		if current_state!=web_state:
 			web_state=current_state
@@ -462,4 +521,9 @@ func _process(_dt):
 func _draw():
 	var offset=Vector2.ZERO
 	if slow>0 and not paused and not GameData.config.reduce_shake:offset=Vector2(round(sin(elapsed*120)*2),0)
+	if InputManager.touch_mode:
+		pad.layout(get_viewport_rect().size)
+		pad.background(self)
+		offset+=pad.origin
 	draw_texture(Pixel.texture,offset)
+	if InputManager.touch_mode:pad.paint(self)

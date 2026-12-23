@@ -1,6 +1,6 @@
 extends Control
 const MENU=["Exhibition","Season","Quick Cup","Create a player","Options","How to play","Quit"]
-const settings=["Difficulty","Period minutes","Season games","Finals clubs","Reduce shake","Reduce flashing","Sound","Menu music","Match music","Keyboard bindings","Back"]
+const settings=["Difficulty","Period minutes","Season games","Finals clubs","Reduce shake","Reduce flashing","Sound","Menu music","Match music","Keyboard bindings","Skaters per side","Back"]
 const POS=["C","LW","RW","LD","RD","G"]
 const difficulty=["Rookie","Pro","Legend"]
 var page="main"
@@ -18,6 +18,7 @@ var dirty=true
 var league
 var data
 var confirm=false
+var help_page=0
 
 func _ready():
 	Input.joy_connection_changed.connect(pad_changed)
@@ -56,6 +57,21 @@ func _process(_dt):
 
 func _input(e):
 	if not data.error.is_empty():return
+	if e is InputEventScreenTouch and e.pressed:
+		if remap:remap=false;dirty=true;return
+		if e.position.y>=246 and page!="main":
+			var keys=[KEY_ESCAPE,KEY_UP,KEY_DOWN,KEY_LEFT,KEY_RIGHT,KEY_ENTER]
+			if page=="pick" and data.mode=="Season" and not pending.is_empty():keys[5]=KEY_R
+			handle(keys[clampi(int(e.position.x/80),0,5)])
+			return
+		for b in buttons:
+			if b[0].has_point(e.position):
+				if sel!=b[1]:confirm=false
+				sel=b[1]
+				handle(KEY_ENTER)
+				return
+		if page=="guide":handle(KEY_ENTER)
+		return
 	if remap and not e is InputEventKey:return
 	if e is InputEventMouseMotion:
 		for b in buttons:
@@ -122,7 +138,7 @@ func handle(k):
 	var dy=int(k==KEY_DOWN)-int(k==KEY_UP)
 	var dx=int(k==KEY_RIGHT)-int(k==KEY_LEFT)
 	var ok=k in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]
-	var count={"main":7,"guide":1,"season":3,"pick":53,"line":6,"table":3,"stand":53,"options":11,"keys":10,"custom":20,"edit":5}[page]
+	var count={"main":7,"guide":1,"season":3,"pick":53,"line":6,"table":3,"stand":53,"options":12,"keys":11,"custom":20,"edit":5}[page]
 	if page=="stand":count=league.ranked(data.areas[area]).size()
 	if dy!=0:
 		sel=posmod(sel+dy,count)
@@ -139,10 +155,13 @@ func handle(k):
 				1:go("season")
 				3:go("custom")
 				4:go("options")
-				5:go("guide")
+				5:help_page=0;go("guide")
 				6:get_tree().quit()
 		"guide":
-			if ok:go("main",5)
+			if dx:help_page=1-help_page
+			elif ok:
+				if help_page==0:help_page=1
+				else:go("main",5)
 		"season":
 			if not ok:return
 			if sel==2:go("main")
@@ -213,7 +232,8 @@ func handle(k):
 				7:c.menu_music_volume=clampi(int(c.menu_music_volume)+v*5,0,100);AudioManager.refresh_music_volume()
 				8:c.match_music_volume=clampi(int(c.match_music_volume)+v*5,0,100);AudioManager.refresh_music_volume()
 				9:go("keys")
-				10:go("main")
+				10:c.skaters=3 if c.skaters==5 else 5
+				11:go("main")
 			data.save()
 		"keys":
 			if dx:keyset=1-keyset
@@ -260,6 +280,16 @@ func title(s):
 	Pixel.txt("2 BAYS   /   IHL",370,14,Pixel.cyan)
 	Pixel.box(0,34,480,1,Pixel.cyan)
 func footer(s):
+	if InputManager.touch_mode:
+		var nav=["BACK","UP","DOWN","<",">","OK"]
+		if page=="pick" and data.mode=="Season" and not pending.is_empty():nav[5]="START"
+		for i in 6:
+			Pixel.box(i*80,246,79,24,Pixel.navy if i!=5 else Pixel.blue)
+			Pixel.txt(nav[i],40+i*80,254,Pixel.cyan if i==5 else Pixel.snow,1,true)
+		if hint:
+			Pixel.box(0,233,480,13,Pixel.ink)
+			Pixel.txt(hint,240,236,Pixel.gold,1,true)
+		return
 	Pixel.box(0,249,480,21,Pixel.navy)
 	Pixel.txt(hint if hint else s,240,256,Pixel.gold if hint else Pixel.muted,1,true)
 
@@ -286,6 +316,24 @@ func render():
 			Pixel.txt(location,341,251,Color("a2c7e1"),1,true)
 			for i in MENU.size():row(i,MENU[i],19,94+i*18,153,17)
 		"guide":
+			if help_page==1:
+				title("Match rules")
+				var tips=[
+					"Five skaters + goalie. Change to 3v3 in Options.",
+					"Goalie: %s (P1), %s (P2), pad Back."%[OS.get_keycode_string(data.bindings[0][10]),OS.get_keycode_string(data.bindings[1][10])],
+					"Touch: use the stick and action buttons. II pauses.",
+					"Late hits, boarding and hits from behind risk 20s.",
+					"A power-play goal releases one opposing minor.",
+					"Turbo + check can challenge. Big hits also build heat.",
+					"Press Shoot within 2s to decline for both players.",
+					"In a fight: Shoot punches, Pass guards, Deke dodges.",
+					"Both serve 30s. The loser is out for the match.",
+					"Broken stick? Switch skaters or wait 4s for a spare."
+				]
+				for i in tips.size():Pixel.txt(tips[i],32,49+19*i,Pixel.cyan if i in [1,5,7] else Pixel.snow)
+				footer("Left: controls     Enter or Esc: back")
+				Pixel.show_on(self)
+				return
 			title("How to play")
 			Pixel.txt("Action             P1          P2          Gamepad",39,48,Pixel.gold)
 			for j in 7:
@@ -298,7 +346,7 @@ func render():
 			Pixel.txt("Hold shoot as a pass arrives for a one-timer.",39,190)
 			Pixel.txt("Deke through a check. Release turbo to recover.",39,205)
 			Pixel.txt("Three unanswered goals trigger Fever until they score.",39,220,Pixel.gold)
-			footer("Esc / Start pause in play     Enter or Esc back")
+			footer("Esc / Start pause    Enter: match rules    Esc: back")
 		"season":
 			title("Season")
 			Pixel.txt("53 CLUBS   /   %d GAMES EACH   /   %d FINALISTS"%[data.config.season_length,data.config.finals_size],240,66,Pixel.gold,1,true)
@@ -317,10 +365,11 @@ func render():
 			if pending.size()>0:Pixel.txt("Picked "+str(pending.size())+"   "+data.clubs[pending[-1]].name,317,236,Pixel.cyan,1,true)
 			footer("Enter pick   R start season   Tab random   Esc back" if data.mode=="Season" else "Left/right Area   A-Z jump   Tab random   Enter pick   Esc back")
 		"line":
-			title("Lineup")
+			title("Lineup  /  %dv%d"%[data.config.skaters,data.config.skaters])
 			versus(data.sides)
 			for i in 4:
 				var device="Keys "+str(i+1) if i<2 else ("Gamepad" if InputManager.available(i) else "No pad")
+				if i==0 and InputManager.touch_mode:device="Touch"
 				row(i,"P%d   %-10s   %s"%[i+1,device,["Off","Home","Away"][data.humans[i]+1]],99,99+21*i,282,20)
 			row(4,"Difficulty      "+difficulty[data.difficulty],99,183,282,20)
 			row(5,"Drop the puck",99,209,282,22)
@@ -355,14 +404,14 @@ func render():
 				footer("Left/right Area   Up/down scroll   Esc back")
 		"options","keys":
 			var c=data.config
-			var values=[difficulty[data.difficulty],c.period_minutes,c.season_length,c.finals_size,yes(c.reduce_shake),yes(c.reduce_flashing),yes(not data.muted),str(c.menu_music_volume)+"%",str(c.match_music_volume)+"%","Enter",""]
+			var values=[difficulty[data.difficulty],c.period_minutes,c.season_length,c.finals_size,yes(c.reduce_shake),yes(c.reduce_flashing),yes(not data.muted),str(c.menu_music_volume)+"%",str(c.match_music_volume)+"%","Enter",str(c.skaters)+" v "+str(c.skaters),""]
 			if page=="options":
 				title("Options")
-				for i in settings.size():row(i,"%-24s %s"%[settings[i],values[i]],86,43+i*18,309,18)
+				for i in settings.size():row(i,"%-24s %s"%[settings[i],values[i]],86,40+i*17,309,17)
 				footer("Left/right adjust   Enter select   Esc back")
 			else:
 				title("Keyboard "+str(keyset+1))
-				for i in 10:row(i,"%-20s %s"%[InputManager.ACTIONS[i],OS.get_keycode_string(int(data.bindings[keyset][i]))],90,43+i*20,300,20)
+				for i in InputManager.ACTIONS.size():row(i,"%-20s %s"%[InputManager.ACTIONS[i],OS.get_keycode_string(int(data.bindings[keyset][i]))],90,43+i*18,300,18)
 				footer("Press new key or Esc to cancel" if remap else "Left/right keyboard   Enter rebind   Esc back")
 		"custom":
 			title("Custom players")
