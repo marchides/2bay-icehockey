@@ -269,13 +269,25 @@ func handle(k):
 func row(i,s,x,y,w,step=18):
 	var on=sel==i
 	buttons.append([Rect2(x,y,w,step),i])
-	Pixel.box(x,y,w,step-2,Pixel.cyan if on else Pixel.navy)
-	Pixel.box(x,y,3,step-2,Pixel.gold if on else Pixel.blue)
+	var h=step-2
+	Pixel.box(x,y,w,h,Color("7af5eb") if on else Color("335679"))
+	Pixel.box(x+1,y+1,w-2,h-2,Color("35ccc9") if on else Color("1c3857"))
+	Pixel.box(x+1,y+int(h/2),w-2,int(h/2)-1,Color("22b8bd") if on else Color("132945"))
+	Pixel.box(x,y,3,h,Pixel.gold if on else Color("7298b5"))
+	Pixel.box(x+3,y+h-1,w-3,1,Color("1598a3") if on else Color("0a1a30"))
 	Pixel.txt(s,x+9,y+int((step-8)/2),Pixel.ink if on else Pixel.snow)
 
 func title(s):
 	Pixel.box(0,0,480,270,Pixel.ink)
-	Pixel.box(0,0,480,34,Pixel.navy)
+	Pixel.box(0,35,480,214,Color("0e223d"))
+	# Subtle diagonal inlay worked into the menu surface, not over the labels.
+	for i in 4:
+		Pixel.box(457+i*4,35,2,214,Color("183651"))
+		Pixel.box(6+i*4,35,1,214,Color("132c49"))
+	Pixel.box(0,0,480,34,Color("234968"))
+	Pixel.box(0,1,480,15,Color("1b3b58"))
+	Pixel.box(0,16,480,17,Color("112945"))
+	Pixel.txt(s,14,11,Color("071329"),2)
 	Pixel.txt(s,13,10,Pixel.snow,2)
 	Pixel.txt("2 BAYS   /   IHL",370,14,Pixel.cyan)
 	Pixel.box(0,34,480,1,Pixel.cyan)
@@ -284,18 +296,25 @@ func footer(s):
 		var nav=["BACK","UP","DOWN","<",">","OK"]
 		if page=="pick" and data.mode=="Season" and not pending.is_empty():nav[5]="START"
 		for i in 6:
-			Pixel.box(i*80,246,79,24,Pixel.navy if i!=5 else Pixel.blue)
+			Pixel.box(i*80,246,79,24,Color("466b8b"))
+			Pixel.box(i*80+1,247,77,22,Pixel.navy if i!=5 else Pixel.blue)
+			Pixel.box(i*80+1,258,77,11,Color("0a1d34") if i!=5 else Color("173756"))
 			Pixel.txt(nav[i],40+i*80,254,Pixel.cyan if i==5 else Pixel.snow,1,true)
 		if hint:
 			Pixel.box(0,233,480,13,Pixel.ink)
 			Pixel.txt(hint,240,236,Pixel.gold,1,true)
 		return
 	Pixel.box(0,249,480,21,Pixel.navy)
+	Pixel.box(0,249,480,1,Color("527c98"))
+	Pixel.box(0,260,480,10,Color("0d2039"))
 	Pixel.txt(hint if hint else s,240,256,Pixel.gold if hint else Pixel.muted,1,true)
 
 func versus(ids):
 	for i in 2:
 		var x=120+i*240
+		Pixel.box(x-92,38,184,52,Color("244662"))
+		Pixel.box(x-91,39,182,50,Color("102842"))
+		Pixel.box(x-91,39,182,1,Color(data.clubs[ids[i]].colors[1]))
 		Pixel.crest(ids[i],x-16,41)
 		Pixel.txt(data.clubs[ids[i]].full_name,x,78,Pixel.snow,1,true)
 	Pixel.txt("VS",240,54,Pixel.gold,1,true)
@@ -314,6 +333,8 @@ func render():
 			var location="Set in Melbourne's south east"
 			Pixel.box(249,249,184,12,Pixel.ink)
 			Pixel.txt(location,341,251,Color("a2c7e1"),1,true)
+			Pixel.box(16,90,159,131,Color("08172c"))
+			Pixel.box(16,90,159,1,Color("427a95"))
 			for i in MENU.size():row(i,MENU[i],19,94+i*18,153,17)
 		"guide":
 			if help_page==1:
@@ -359,11 +380,19 @@ func render():
 				var id=data.club_order[i]
 				row(id,data.clubs[id].name,12,42+18*(i-offset),162)
 			var club=data.clubs[sel]
+			Pixel.box(204,42,224,190,Color("375875"))
+			Pixel.box(205,43,222,188,Color("142e48"))
+			Pixel.box(205,43,222,1,Color(club.colors[0]))
+			Pixel.box(205,164,222,67,Color("0a1c34"))
+			Pixel.box(205,164,222,1,Color("466c87"))
 			Pixel.crest(sel,285,46,2)
 			Pixel.txt(club.name,317,119,Pixel.snow,2,true)
 			Pixel.txt(club.nickname,317,141,Pixel.gold,1,true)
 			Pixel.txt(club.area+" Area",317,156,Pixel.muted,1,true)
-			for t in 2:Pixel.sprite("kits",250+74*t,169,32,(sel*2+t)*32,32,32,t==1,2)
+			for t in 2:
+				Pixel.box(246+74*t,165,71,63,Color("1b3650"))
+				Pixel.box(246+74*t,165,71,1,Color(club.colors[t]))
+				Pixel.sprite("kits",250+74*t,169,32,(sel*2+t)*32,32,32,t==1,2)
 			if pending.size()>0:Pixel.txt("Picked "+str(pending.size())+"   "+data.clubs[pending[-1]].name,317,236,Pixel.cyan,1,true)
 			footer("Enter pick   R start season   Tab random   Esc back" if data.mode=="Season" else "Left/right Area   A-Z jump   Tab random   Enter pick   Esc back")
 		"line":

@@ -18,7 +18,13 @@ const stands=[[0x104679,0x26d6ee,0xeda22f],[0x552049,0xff7765,0x5dbede],[0x17405
 const faces=[0xffc89a,0xdf946b,0x995b45,0xffdfbc,0xb87550];
 function crowd(a,f){
  seed=7216+a;const [base,accent,third]=stands[a];
- box(0,0,WIDTH,24,ink);
+ box(0,0,WIDTH,24,dark);
+ // Dark upholstered seating, horizontal terraces and illuminated stair edges.
+ for(let y of [0,6,13,20]){
+  box(0,y,WIDTH,1,mix(base,steel,.38));
+  box(0,y+1,WIDTH,1,mix(base,ink,.55));
+ }
+ for(let x=0;x<WIDTH;x+=8)for(let y of [5,12,19])box(x,y,6,1,mix(base,dark,.2));
  for(let row=0;row<3;row++){
   const height=[1,7,14][row],tint=[.55,.32,.1][row];
   for(let x=-2+(row%2)*4;x<WIDTH;x+=8){
@@ -26,8 +32,13 @@ function crowd(a,f){
    if(fan===2&&t===1)y--;
    const trim=mix(shirt,white,.5);
    box(x,y+5,8,7,dark);box(x+1,y+4,6,6,shirt);box(x+2,y+4,4,1,trim);
+   // Shoulder seams, scarves and a small two-tone highlight instead of flat squares.
+   box(x+2,y+5,3,1,mix(shirt,white,.22));p(x+5,y+7,mix(shirt,ink,.3));
    box(x+1,y+6,1,4,mix(shirt,dark,.48));box(x+4,y+6,2,1,trim);
    box(x+1,y,5,4,hair);box(x+2,y-1,3,1,hair);box(x+2,y+1,4,2,skin);box(x+3,y+3,2,1,skin);p(x+2,y+1,hair);p(x+5,y+2,mix(skin,dark,.32));
+   p(x+3,y+1,mix(skin,white,.24));p(x+4,y+2,mix(skin,dark,.29));
+   if(fan===1){box(x+1,y+4,6,1,third);p(x+2,y+5,white)}
+   if(fan===4){p(x+1,y+3,skin);p(x+6,y+4,skin)}
    if(!cap){box(x+1,y,5,1,shirt);box(x+2,y-1,3,1,shirt);box(x+1,y+1,5,1,trim)}
    if(fan===0||fan===3){let z=y+((t==0||t==1)?0:3);line(x+6,y+6,x+7,z,shirt);box(x+7,z,1,2,skin);if(!fan){box(x,z,1,6,shirt);p(x,z,skin);box(x,z-2,8,2,accent);box(x+2,z-2,2,2,white);box(x+6,z-2,2,2,white)}}
   }
@@ -50,6 +61,7 @@ function crowd(a,f){
    box(bx-3,by+1,6,1,mix(kit,dark,.32));
   }
   box(x,19,90,2,base);box(x,19,90,1,accent);
+  for(let j=0;j<9;j++){box(x+10*j,9,1,10,mix(steel,base,.35));p(x+10*j+1,9,white)}
  }
  box(MID-23,3,46,19,0x061226);
  box(MID-23,3,46,2,steel);box(MID-23,5,46,1,accent);
@@ -86,30 +98,30 @@ function rink(a){
   if(int(3)===1)box(x-2,z-4,5,2,mix(c,white,.2));
   if(int(4)===0){line(x+dir*2,z+2,x+dir*2,z-2,c);p(x+dir*2,z-3,0xffce9e)}
  }
- const ice=[0xe7f7ff,0xf2f6ff,0xe6fbfb][a],edge=[0xb4d7ef,0xc5d5f3,0xb4dfe9][a];
+ const ice=[0xeefaff,0xf4f8ff,0xeafafd][a],edge=[0xaecde3,0xc0d0ee,0xacd8e1][a];
  const inside=(x,y)=>Math.hypot(Math.max(0,43-x,x-(WIDTH-43)),Math.max(0,84-y,y-209))-26;
  for(let x=0;x<WIDTH;x++)for(let y=42;y<=253;y++){
   let d=inside(x,y);if(d>12)continue;
   let c=ink;
   if(d<=0){
-   let g=Math.max(0,1+d/50),light=.045*Math.cos(x*.048+y*.026);
+   let g=Math.max(0,1+d/42),light=.026*Math.cos(x*.048+y*.026);
    // Icy floodlight bands reflect diagonally, fading towards centre ice.
    const u=(x+Math.floor(y*.53)+70)%164;
-   if(u<17||u>21&&u<27)light-=.13;
-   if(u>30&&u<37)light+=.07;
+   if(u<17||u>21&&u<27)light-=.045;
+   if(u>30&&u<37)light+=.035;
    c=mix(ice,edge,Math.max(0,Math.min(.9,Math.round((g*g*.55+light+rand()*.028)*24)/24)));
    if(d>-3)c=mix(c,0x6e9dc5,.23);
-   if(y<70)c=mix(c,0x5690b8,(70-y)*.021);
+   if(y<72)c=mix(c,0x5690b8,(72-y)*.015);
    if(y>=223)c=mix(c,0x7cb1d0,(y-222)*.017);
    if(x<30||x>WIDTH-30)c=mix(c,0x669bc2,.17);
-  }else if(d<=2)c=0xffc53e;
-  else if(d<=6)c=d<4?white:d<5?0xd6e2f4:0x9fb6d0;
-  else if(d<=8)c=d<7?base:accent;
+  }else if(d<=2)c=d<=1?0xe7b035:0xffdd63;
+  else if(d<=6)c=d<4?0xffffff:d<5?0xf0f3f8:0xb7c8d4;
+  else if(d<=8)c=d<7?mix(base,white,.26):base;
   else if(d<=11)c=d<=10?0x577997:0x9fbacd;
   p(x,y,c);
  }
  // Rink paint and neutral zone marks.
- const red=0xe5647b, blue=0x4d92c6;
+ const red=0xd95469, blue=0x4883b5;
  for(let x of [42,WIDTH-42]){
   box(x,59,1,176,red);
   let s=x===42?1:-1;
@@ -134,14 +146,14 @@ function rink(a){
  for(let x of [MID-83,MID+83])for(let y of [103,189])oval(x,y,3,2,0xdc6578);
  // Home-club seal, stamped onto the ice under the live players.
  oval(MID,146,37,36,blue,false);
- oval(MID,146,36,35,0x9fcaea,false);
- oval(MID,146,35,34,mix(0xdeeff8,accent,.095));
- oval(MID,146,30,29,0x80afd3,false);
- oval(MID,146,29,28,0xe5f5fb);
+ oval(MID,146,36,35,0x80b3d7,false);
+ oval(MID,146,35,34,mix(ice,accent,.055));
+ oval(MID,146,30,29,0x99c2df,false);
+ oval(MID,146,29,28,mix(ice,edge,.12));
  for(let j=0;j<24;j++){
   const angle=Math.PI*2*j/24;
   const x=MID+Math.round(33*Math.cos(angle)), y=146+Math.round(32*Math.sin(angle));
-  box(x-1,y-1,3,3,j%3?0xa3cbe3:0x6ea7cc);
+  box(x-1,y-1,3,3,j%3?0xc3dced:0x85add0);
  }
  for(const dir of [-1,1]){
   for(let j=0;j<3;j++){
@@ -158,20 +170,20 @@ function rink(a){
   }
  }
  // Curved blade cuts on crossovers, whitening at the edge.
- for(let j=0;j<135;j++){
+ for(let j=0;j<98;j++){
   const cx=34+int(WIDTH-68),cy=58+int(174),radius=15+int(63),a=rand()*Math.PI*2;
   for(let i=0;i<22;i++){
     let u=cx+Math.round(radius*(Math.cos(a+i*.022)-Math.cos(a)));
     let v=cy+Math.round(radius*(Math.sin(a+i*.022)-Math.sin(a)));
-    if(inside(u,v)<-4)p(u,v,mix(buf.readUIntBE((v*WIDTH+u)*4,3),j%2?0x86b0cb:white,j%2?.13:.53))
+    if(inside(u,v)<-4)p(u,v,mix(buf.readUIntBE((v*WIDTH+u)*4,3),j%2?0x86b0cb:white,j%2?.09:.28))
   }
  }
  // Fine skate cuts and light caught by the ice.
- for(let i=0;i<1710;i++){
+ for(let i=0;i<1100;i++){
    let x=18+int(WIDTH-36),y=59+int(176),len=3+int(23),slope=rand()-.5,curve=(rand()-.5)*.02,bright=int(2);
    for(let j=0;j<len;j++){
     let u=x+j,v=Math.round(y+j*slope+j*j*curve);
-    if(inside(u,v)<-1&&int(6)>0){let k=(v*WIDTH+u)*4;let old=buf.readUIntBE(k,3);p(u,v,mix(old,bright?white:0x73a2c8,bright?.38:.09))}
+    if(inside(u,v)<-1&&int(6)>0){let k=(v*WIDTH+u)*4;let old=buf.readUIntBE(k,3);p(u,v,mix(old,bright?white:0x73a2c8,bright?.24:.06))}
    }
  }
  // Recessed goals with a net, painted steel posts and an ice shadow.
@@ -179,17 +191,17 @@ function rink(a){
   let s=x===42?-1:1;
   for(let i=0;i<=14;i++){
    let h=16-Math.floor(i/4);
-   box(x+s*i,150-h,1,h*2+1,0x86b5d4);
+   box(x+s*i,150-h,1,h*2+1,mix(0x86b5d4,edge,.35));
    for(let j=-h;j<=h;j++){
     const depth=i+j*.19;
-    const mesh=((i+j)%4===0||(i-j)%4===0);
-    p(x+s*i,146+j,mesh?mix(white,0x9ab8d0,i/32):mix(0x98c1dd,0x416588,Math.max(0,depth*.053)));
+    const mesh=((i+j)%3===0||(i-j)%3===0);
+    p(x+s*i,146+j,mesh?mix(white,0x9ab8d0,i/28):mix(0x9bc6e2,0x365572,Math.max(0,depth*.053)));
    }
    p(x+s*i,146-h,0xd51f43);p(x+s*i,146+h,0xb32144);
   }
   for(let j of [-1,1]){
    line(x,146+j*16,x+s*13,146+j*13,0xdf2540);
-   box(x-1,145+j*16,3,3,0x9e1534);box(x-1,144+j*16,3,2,0xff4b54)
+   box(x-1,145+j*16,3,3,0x9e1534);box(x-1,144+j*16,3,2,0xff4b54);p(x,144+j*16,0xffb6a0)
   }
   box(x+s*15,133,1,27,0x7a1a36);
   box(x+s*8,131,1,31,0x9c3848);box(x+s*9,131,1,30,0xf06666);
@@ -209,7 +221,7 @@ function rink(a){
  }
  for(let x of [10,WIDTH-11])for(let y=86;y<227;y+=22)box(x-2,y,5,1,0x6492a9);
  for(let y of [43,238]){
-   box(40,y-1,WIDTH-80,13,ink);box(40,y-1,WIDTH-80,1,accent);box(40,y+11,WIDTH-80,1,0x8facc6)
+   box(40,y-1,WIDTH-80,13,ink);box(40,y-1,WIDTH-80,1,mix(accent,steel,.45));box(40,y+11,WIDTH-80,1,0xc7d7e4)
  }
  save('arena'+a)
 }
@@ -222,8 +234,12 @@ for(let r=0;r<2;r++){
  const label=r?'paddock.au':'middleroad.au',color=r?0xffcd68:0x4eecef;
  const length=[...label].reduce((v,c)=>v+glyph[c][0].length+1,0)-1;
  dy=r*11;
- box(0,0,700,11,0x09172e);
- box(0,0,700,1,0x243a57);box(0,10,700,1,dark);
+ box(0,0,700,11,0x0e2037);
+ box(0,0,700,1,0x8094aa);box(0,1,700,1,0x263e57);box(0,10,700,1,0x58748e);
+ for(let x=0;x<700;x+=100){
+  box(x+1,2,1,8,0x213b55);p(x+1,2,0x9ab5c7);
+  box(x+2,9,96,1,0x152d46)
+ }
  for(let i=0;i<7;i++){
   let x=i*100+Math.round((100-length)/2),tint=white;
   for(let c of label){
@@ -249,9 +265,9 @@ function skater(t,away,f){
  const lum=c=>.299*(c>>16)+.587*((c>>8)&255)+.114*(c&255);
  if(lum(primary)>160)primary=lum(secondary)<145?secondary:mix(primary,ink,.55);
  if(Math.abs(lum(primary)-lum(secondary))<48)secondary=mix(secondary,white,.5);
- const jersey=away?ice:primary, shade=mix(jersey,ink,away?.25:.39), bright=mix(jersey,white,away?.85:.33), trim=away?primary:secondary, pip=away?secondary:tertiary;
+ const jersey=away?ice:primary, shade=mix(jersey,ink,away?.21:.29), bright=mix(jersey,white,away?.75:.40), trim=away?primary:secondary, pip=away?secondary:tertiary;
  const helm=away?white:mix(primary,black,.16), pants=mix(primary,navy,.62), sock=away?ice:mix(ice,primary,.16);
- const glove=mix(primary,black,.47), gloveHi=mix(primary,silver,.36);
+ const glove=mix(primary,black,.36), gloveHi=mix(primary,silver,.43);
  const skin=[0xf2ab72,0xf3b082,0xe7a577,0xc68355,0xac6949][t.id%5], low=mix(skin,0x6b2836,.42);
  const down=f>=10&&f<=12,up=f>=13,vertical=down||up,goalie=f>=7&&f<=9;
  const stride=vertical?(f-10)%3:f, crouch=f===5||f===8,charge=f===3,swing=f===4;
@@ -263,15 +279,15 @@ function skater(t,away,f){
  function leg(hip,knee,foot,back){
    const [x,y]=knee,[u,v]=foot;
    stroke(x,y,u,v-2,2,black);stroke(x,y,u,v-2,1,back?silver:sock);
-   box(x-1,y,3,1,trim);line(x-1,y+1,x+1,y+1,primary);
+   box(x-1,y,3,1,trim);line(x-1,y+1,x+1,y+1,primary);p(x,y+2,ice);
    stroke(hip,17+Y,x,y-1,3,black);stroke(hip,17+Y,x,y-1,2,back?navy:pants);
    line(hip-1,17+Y,x-1,y-1,back?graphite:gloveHi);
    box(x-1,y-1,3,1,secondary);
-   p(x-1,y+2,white);p(x+1,y+2,steel);p(hip+1,18+Y,trim);
+   p(x-1,y+2,white);p(x+1,y+2,steel);p(hip+1,18+Y,trim);p(hip,19+Y,mix(pants,white,.2));
    boot(u,v,vertical?u<16:back&&stride===1);
  }
  function mitt(x,y){
-   tile(x-2,y-2,pal,['.###.','#RLL#','#Gtt#','#LnG#','.###.'])
+   tile(x-2,y-2,pal,['.###.','#RLL#','#Gtt#','#LzG#','.###.'])
  }
  function sleeve(x,y,k,l,u,v){
    stroke(x,y,k,l,3,black);stroke(k,l,u,v,2,black);
@@ -291,6 +307,9 @@ function skater(t,away,f){
   if(up)tile(x-5,y,pal,['..#######..','.#vVVvhhh#.','#vhhhhhhh#.', '#hhh##hhhh#','#mmhttthmm#','#nnnnnnnnn#','.#hggghhh#.','.#nsssnnh#.','..#######..']);
   else if(down||goalie)tile(x-5,y,pal,['..#######..','.#vVVvhhh#.','#vhhhhhhhn#','#hmnhhhmnh#','#mhhtttthhm#','#ncwwssscn#','#hof#f#foh#','.#offfffo#.','..#ofoo#...','...####....']);
   else tile(x-5,y,pal,['..######....','.#vVVvhh#...','#vhhhhhhn#..','#htpmhhhmh#.','#mhhtttthhm#','#nmmcswwsc##','.#hnof#ff#..','.#nnfoffff#.','..#nooof#...','...#####....']);
+  // Helmet ear guards, vents and cage glint; reuse the exact silhouette.
+  if(up){p(x-3,y+3,gloveHi);p(x+2,y+2,mix(helm,white,.32));p(x-1,y+6,trim)}
+  else{p(x-3,y+2,bright);p(x+1,y+2,mix(helm,black,.3));p(x-3,y+4,trim);p(x+3,y+5,white)}
   if(goalie)tile(x-3,y+5,pal,['#######','#sg#gs#','#zczcz#','#s#t#s#','.#####.']);
  }
  if(f===6){
@@ -330,12 +349,17 @@ function skater(t,away,f){
  if(vertical){left=[8,13+Y,8,17+Y];right=[24,13+Y,23,17+Y]}
  if(goalie){left=f===9?[8,10,7,6]:[8,13+Y,7,15+Y];right=[23,13+Y,24,16+Y]}
  if(!vertical)sleeve(X+4,10+Y,...right);
- tile(X-6,8+Y,pal,['..#########..','.#HHHHJJJHt#.','#HtJJJbbJJtb#','#HJJJJJJJJJb#','#bJJJJJJJJJb#','.bHJJJJJJJbb#','.bJJJJJJJJJb#','.bbJJJJJbJbb#','.btttttttttb#','.bpppppppppb#','.bbbbbbbbbbb#','..##########.']);
+ tile(X-6,8+Y,pal,['..#########..','.#HHHHJJJHt#.','#HtJJJbbJJtb#','#HJJJJJJJJJb#','#bHHJJJJJJJb#','.bHJJJJJJJbb#','.bJJJHJJJJJb#','.bbJJJJJbJbb#','.btttttttttb#','.bpppppppppb#','.bJJJbbbbbbb#','..##########.']);
+ // Shoulder cap seams and small underarm shadows keep the uniforms readable in motion.
+ p(X-4,10+Y,trim);p(X-3,10+Y,pip);p(X+4,10+Y,trim);p(X+5,10+Y,pip);
+ if(up){p(X-3,12+Y,bright);p(X+3,12+Y,shade)}
+ else{p(X-4,14+Y,shade);p(X+4,15+Y,shade)}
  if(!up){
   if(t.pattern==='sash')for(let j=0;j<7;j++)box(X+3-j,10+j+Y,2,1,trim);
   if(t.pattern==='hoops')box(X-4,13+Y,10,2,trim);
   if(t.pattern==='chevron')for(let j=-4;j<=4;j++)p(X+j+1,14+Y-Math.floor(Math.abs(j)/2),trim);
   tile(X+(vertical?-2:0),11+Y,pal,['.ppp.','ptttp','.tpt.','..p..'])
+  p(X+(vertical?-1:1),12+Y,mix(trim,white,.35))
  }
  helmet(X+(vertical?0:goalie?1:charge?0:3),Y);
  if(vertical)sleeve(X+5,10+Y,...right);
