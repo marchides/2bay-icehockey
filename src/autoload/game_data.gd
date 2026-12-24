@@ -105,3 +105,12 @@ func lineup(id,period):
 		result[idx]=v
 		if idx>0:slot+=1
 	return result
+
+# Only the active match sees a fantasy opponent; the local club index is unchanged.
+func infernal_match():return mode==InfernalManager.MODE and InfernalManager.active_match>=0
+func match_club(t):
+	return InfernalManager.opponent(InfernalManager.active_match) if infernal_match() and t==1 else clubs[sides[t]]
+func match_lineup(t,period):
+	return InfernalManager.roster(InfernalManager.active_match,period) if infernal_match() and t==1 else lineup(sides[t],period)
+func match_id(t):
+	return CLUB_COUNT+InfernalManager.active_match if infernal_match() and t==1 else sides[t]

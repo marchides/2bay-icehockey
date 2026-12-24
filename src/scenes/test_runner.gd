@@ -278,6 +278,7 @@ func run():
 		verify(g.finished and g.score[0]!=g.score[1],"bot match")
 		for t in 2:verify(g.stats[t][2]<=g.stats[1-t][0],"saves bounded by shots")
 		g.queue_free()
+	await check_infernal()
 	print("CHECKS ",checks," failures ",errors)
 	get_tree().quit(1 if errors else 0)
 
@@ -557,3 +558,173 @@ func check_rules():
 	verify(g.phase=="declined","touch opt out")
 	pad.clear()
 	g.queue_free()
+
+func clear_infernal_scenes():
+	var c=InfernalManager
+	var count=0
+	while c.stage() in ["intro","pre","post","retry"] and count<5:
+		var stage=c.stage()
+		var queue=c.scenes_for_stage()
+		verify(not queue.is_empty(),"campaign stage has story: "+stage)
+		for id in queue:
+			var scene=c.story_scene(id)
+			verify(not scene.lines.is_empty() and ResourceLoader.exists(scene.art),"campaign scene asset available: "+id)
+		verify(c.finish_story(stage),"campaign stage advances after story")
+		count+=1
+	verify(count<5,"story sequence terminates")
+
+func check_infernal():
+	var c=InfernalManager
+	var d=GameData
+	# Never touch the real user checkpoint. Existing test_runner itself uses separate local league data.
+	c.save_path="user://bays_infernal_test_v1.json"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(c.save_path))
+	c.reload_checkpoint()
+	verify(c.ready_to_play(),"campaign art and story loaded")
+	if not c.ready_to_play():return
+	var local_ids=d.clubs.map(func(club):return club.id)
+	var original_season=d.season.duplicate(true)
+	var original_custom=d.custom.duplicate(true)
+	var regular_save=FileAccess.get_sha256(d.SAVE_PATH)
+	verify(local_ids.size()==55 and d.club_order.size()==55,"campaign not appended to local club index")
+	verify(c.art.teams.size()==17 and c.opponent(16).is_empty() and c.roster(16,1).is_empty(),"secret Alien Abductors locked")
+	# Every local club, including both additions, can create a valid campaign.
+	for id in 55:
+		verify(c.start(id) and c.club_id()==id and c.stage()=="intro","any local club enters campaign")
+	verify(c.start(53),"Pines campaign")
+	var menu=load("res://src/scenes/main_menu.tscn").instantiate()
+	add_child(menu)
+	menu.go("infernal_start")
+	menu.render()
+	snap("infernal-start")
+	menu.handle(KEY_ENTER)
+	verify(menu.page=="infernal_hub","resume menu with existing campaign")
+	menu.handle(KEY_ENTER)
+	verify(menu.page=="infernal_story","opening scene accessible")
+	menu.render()
+	snap("infernal-opening")
+	var taps=0
+	while menu.page=="infernal_story" and taps<200:
+		menu.handle(KEY_ENTER)
+		taps+=1
+	verify(menu.page=="infernal_hub" and c.stage()=="ready" and taps<200,"opening and first pregame advance through every line")
+	menu.render()
+	snap("infernal-match1")
+	menu.queue_free()
+	# Real 60 Hz bot-v-bot matches of the existing game, not injected scores.
+	# Use deterministic seeds, one-minute periods, and full hockey rule loop;
+	# after each start, force the test controller lineup to CPU so the runner can
+	# execute at high speed. Outcomes must advance/stay via Game.finish().
+	d.config.period_minutes=1
+	d.config.skaters=5
+	d.difficulty=0
+	var saw_win=false
+	var saw_loss=false
+	for trial in 8:
+		if saw_win and saw_loss:break
+		if c.match_index()!=0:
+			verify(c.start(53),"reset isolated campaign for second outcome")
+			clear_infernal_scenes()
+		if c.stage() in ["retry","pre","intro","post"]:clear_infernal_scenes()
+		verify(c.begin_match(),"start Goblin fixture through real checkpoint")
+		var token=c.active_token
+		d.humans=[-1,-1,-1,-1]
+		seed([131,100,162,193,224,255,286,317][trial])
+		var g=load("res://src/scenes/game.tscn").instantiate()
+		g.testing=true
+		add_child(g)
+		verify(g.arena==0 and d.match_club(1).full_name=="Goblin Geargrinders" and g.players.size()==12,"Goblin lineup and arena")
+		verify(g.players[6].data.last_name=="Cog" and g.players[6].data.is_goalie,"fantasy goalie distinct")
+		g.view.render(g)
+		snap("infernal-goblins")
+		var frames=0
+		while not g.finished and frames<48000:
+			g.tick(1.0/60)
+			frames+=1
+		verify(g.finished and g.score[0]!=g.score[1],"Goblin full hockey match concludes")
+		var score=g.score.duplicate()
+		print("INFERNAL FULL BOT MATCH trial=",trial," frames=",frames," score=",score," stage=",c.stage())
+		if g.finished:
+			var won=score[0]>score[1]
+			saw_win=saw_win or won
+			saw_loss=saw_loss or not won
+			verify(c.stage()==("post" if won else "retry") and c.match_index()==int(won),"real game result applies once")
+			verify(not c.result(score[0],score[1],token),"duplicate result rejected")
+			verify(not c.result(score[0],score[1],"wrong-token"),"stale fixture rejected")
+			var expected=c.checkpoint.duplicate(true)
+			c.checkpoint={}
+			c.reload_checkpoint()
+			verify(c.checkpoint==expected,"persisted campaign resumes at actual result")
+			g.view.render(g)
+			snap("infernal-goblins-"+("won" if won else "lost"))
+			clear_infernal_scenes()
+			verify(c.stage()=="ready","result scene returns to playable campaign")
+		g.queue_free()
+		await get_tree().process_frame
+	verify(saw_win and saw_loss,"full hockey simulations produced both a loss and a win")
+	verify(c.match_index()==1 and c.opponent(1).full_name=="Orc Iron Outlaws" and c.checkpoint.losses==1,"real loss and retry win advances same campaign to Orcs")
+	# Every ladder fixture uses a campaign-only descriptor and the original real
+	# game result endpoint. Later score outcomes are controlled test fixtures,
+	# not claimed as completed human/CPU matches.
+	verify(c.start(53),"start complete ladder fixture")
+	clear_infernal_scenes()
+	for i in 16:
+		verify(c.match_index()==i and c.begin_match(),"next fixed opponent")
+		var old_token=c.active_token
+		var g=load("res://src/scenes/game.tscn").instantiate()
+		g.testing=true
+		add_child(g)
+		verify(g.arena==int(i/4) and d.match_club(1).id==i,"fixed realm and opponent")
+		verify(d.match_lineup(1,1).size()==6 and d.match_lineup(1,1)[0].is_goalie,"fantasy roster and goalie")
+		verify(d.match_lineup(1,1)[1].id!=d.match_lineup(0,1)[1].id,"opponent independent roster IDs")
+		if i%4==0:
+			g.view.render(g)
+			snap("infernal-realm-"+str(i/4))
+		g.start_attempt()
+		verify(g.keeper_for(1).data.is_goalie and g.keeper_for(1).team==1,"campaign shootout uses fantasy goalie")
+		if i==0:
+			g.score=[0,1]
+			g.finish()
+			verify(c.match_index()==0 and c.stage()=="retry","loss retains first opponent")
+			clear_infernal_scenes()
+			g.queue_free()
+			await get_tree().process_frame
+			verify(c.begin_match() and c.active_token!=old_token,"retry creates a fresh attempt identity")
+			verify(not c.result(3,0,old_token),"old loss token cannot advance")
+			g=load("res://src/scenes/game.tscn").instantiate()
+			g.testing=true
+			add_child(g)
+		g.score=[3,1]
+		g.finish()
+		verify(c.match_index()==i+1 and c.stage()=="post","single win advances exactly one fixture")
+		var after=c.checkpoint.duplicate(true)
+		g.finish()
+		verify(c.checkpoint==after,"repeat finish harmless")
+		verify(d.match_club(1).id==i,"result still shows played opponent")
+		clear_infernal_scenes()
+		g.queue_free()
+		await get_tree().process_frame
+	verify(c.complete() and c.match_index()==16 and not c.begin_match(),"campaign finale; no secret unlock")
+	c.reload_checkpoint()
+	verify(c.complete(),"completed campaign persists")
+	verify(not c.valid_save(c.checkpoint.merged({"next_match":17},true)),"reject out-of-range checkpoint")
+	verify(not c.valid_save(c.checkpoint.merged({"version":99},true)),"reject incompatible save version")
+	verify(not c.valid_save(c.checkpoint.merged({"club_id":55},true)),"reject non-local hero")
+	verify(d.season==original_season and d.custom==original_custom and FileAccess.get_sha256(d.SAVE_PATH)==regular_save,"campaign never writes regular save")
+	verify(d.clubs.map(func(club):return club.id)==local_ids and d.club_order.size()==55,"campaign preserves all local data")
+	# Regular game cannot modify the independent checkpoint.
+	var campaign_hash=FileAccess.get_sha256(c.save_path)
+	d.mode="Exhibition"
+	d.sides=[27,1]
+	d.humans=[-1,-1,-1,-1]
+	var regular=load("res://src/scenes/game.tscn").instantiate()
+	regular.testing=true
+	add_child(regular)
+	regular.score=[1,0]
+	regular.finish()
+	verify(FileAccess.get_sha256(c.save_path)==campaign_hash and d.match_club(1).full_name==d.clubs[1].full_name,"regular mode leaves campaign save untouched")
+	regular.queue_free()
+	c.active_match=-1
+	c.active_club=-1
+	c.active_token=""
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(c.save_path))

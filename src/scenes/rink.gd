@@ -19,7 +19,9 @@ var spares={}
 func draw_player(pos,f,left,t,number,broken=false):
 	var x=roundi(pos.x)
 	var y=roundi(pos.y)
-	var row=GameData.sides[t]*2+t
+	var fantasy=GameData.infernal_match() and t==1
+	var atlas="infernal_kits" if fantasy else "kits"
+	var row=(InfernalManager.active_match if fantasy else GameData.sides[t])*2+t
 	# Layered contact shadow tapers away from the skate blades.
 	Pixel.box(x-7,y-3,15,1,Color("d1e8f4"))
 	Pixel.box(x-9,y-2,19,2,Color("c2dbea"))
@@ -37,15 +39,15 @@ func draw_player(pos,f,left,t,number,broken=false):
 	if broken and f!=6:
 		# Trim the shaft and blade from a skating pose. Keep the short stub in the gloves.
 		var pose=f if f in [0,1,2] else 0
-		var key=Vector3i(row,pose,int(left))
+		var key=Vector4i(row,pose,int(left),int(fantasy))
 		if not spares.has(key):
-			var img=Pixel.images.kits.get_region(Rect2i(pose*32,row*32,32,32))
+			var img=Pixel.images[atlas].get_region(Rect2i(pose*32,row*32,32,32))
 			img.fill_rect(Rect2i(24,24,8,5),Color.TRANSPARENT)
 			if pose==1:img.fill_rect(Rect2i(22,24,2,5),Color.TRANSPARENT)
 			if left:img.flip_x()
 			spares[key]=img
 		Pixel.frame.blend_rect(spares[key],Rect2i(0,0,32,32),Vector2i(x-16,y-27))
-	else:Pixel.sprite("kits",x-16,y-27,f*32,row*32,32,32,left and (f<10 or f>=16))
+	else:Pixel.sprite(atlas,x-16,y-27,f*32,row*32,32,32,left and (f<10 or f>=16))
 	if f>=13 and f<16 and not broken:sweater_number(x,y-17+int(f==13),number,t)
 
 var world=Image.create(Ice.WIDTH,270,false,Image.FORMAT_RGBA8)
@@ -68,16 +70,18 @@ func ice_badge():
 	Pixel.frame.blend_rect(badge,Rect2i(0,0,48,48),Vector2i(Ice.MID-24,122))
 
 func render_world(game):
-	Pixel.sprite("arena"+str(game.arena),0,0,0,0,Ice.WIDTH,270)
+	var prefix="infernal_" if GameData.infernal_match() else ""
+	Pixel.sprite(prefix+"arena"+str(game.arena),0,0,0,0,Ice.WIDTH,270)
 	ice_badge()
 	var frame=int(game.elapsed*3.5)%4
 	var stand=game.arena*96+frame*24
-	Pixel.sprite("fans",0,19,0,stand,Ice.WIDTH,24)
-	Pixel.sprite("fans",0,250,0,stand+13,Ice.WIDTH,4)
+	Pixel.sprite(prefix+"fans",0,19,0,stand,Ice.WIDTH,24)
+	Pixel.sprite(prefix+"fans",0,250,0,stand+13,Ice.WIDTH,4)
 	# One strip repeats every 100 pixels. Use the match clock so pause freezes the boards.
 	var offset=int(game.elapsed*10.0)%100
-	Pixel.sprite("strips",40,43,offset,0,Ice.WIDTH-80,11)
-	Pixel.sprite("strips",40,238,(150-offset)%100,11,Ice.WIDTH-80,11)
+	var board_row=game.arena*22 if GameData.infernal_match() else 0
+	Pixel.sprite(prefix+"strips",40,43,offset,board_row,Ice.WIDTH-80,11)
+	Pixel.sprite(prefix+"strips",40,238,(150-offset)%100,board_row+11,Ice.WIDTH-80,11)
 	var puck=game.puck
 	var pos=puck.pos
 	if game.period!=5 and game.phase!="replay":
@@ -183,7 +187,7 @@ func render(game):
 	Pixel.box(0,17,480,1,Color("3b6481"))
 	Pixel.box(0,18,480,1,Pixel.cyan)
 	for t in 2:
-		var club=GameData.clubs[GameData.sides[t]]
+		var club=GameData.match_club(t)
 		Pixel.txt(club.name,79+322*t,6,Pixel.snow,1,true)
 		Pixel.txt(game.score[t],159+144*t,2,Pixel.gold,2,true)
 		Pixel.box(2+469*t,2,7,14,Color(club.colors[0]))
@@ -219,14 +223,14 @@ func render(game):
 		"drop":banner("PUCK DROP" if game.period!=4 else "SUDDEN DEATH",240,98,Pixel.snow)
 		"offer","fight","declined","penalty","verdict":rules_view.events(game)
 		"goal":
-			panel("GOAL!",GameData.clubs[GameData.sides[game.last_goal]].full_name,"TAP NEXT TO SKIP" if InputManager.touch_mode else "SHOOT TO SKIP REPLAY")
+			panel("GOAL!",GameData.match_club(game.last_goal).full_name,"TAP NEXT TO SKIP" if InputManager.touch_mode else "SHOOT TO SKIP REPLAY")
 			if not GameData.config.reduce_flashing and game.timer>.73:Pixel.box(0,20,480,3,Pixel.gold)
 		"replay":banner("REPLAY   /   TAP NEXT" if InputManager.touch_mode else "REPLAY   /   SHOOT TO SKIP",240,221,Pixel.cyan)
 		"attempt":banner("GOAL!" if game.attempts[(game.turn-1)%2][-1] else "DENIED",240,93,Pixel.gold)
 		"break":panel("INTERMISSION","END OF PERIOD "+str(game.period),"TAP NEXT TO CONTINUE" if InputManager.touch_mode else "ENTER TO CONTINUE")
 		"final":
-			var winner=GameData.sides[int(game.score[1]>game.score[0])]
-			panel("FINAL",GameData.clubs[winner].full_name+" WIN","TAP NEXT TO CONTINUE" if InputManager.touch_mode else "ENTER TO CONTINUE")
+			var winner=GameData.match_club(int(game.score[1]>game.score[0]))
+			panel("FINAL",winner.full_name+" WIN","SAVE FAILED - RETRY TO CONTINUE" if GameData.infernal_match() and not game.infernal_saved else ("TAP NEXT TO CONTINUE" if InputManager.touch_mode else "ENTER TO CONTINUE"))
 			for i in 3:banner("%d   %s   %d"%[game.stats[0][i],["SHOTS","HITS","SAVES"][i],game.stats[1][i]],240,181+14*i,Pixel.snow)
 			banner("%d   PENALTIES   %d"%game.rules.penalty_count,240,223,Pixel.gold)
 			banner("%d   POWER PLAY GOALS   %d"%game.rules.power_goals,240,237,Pixel.gold)

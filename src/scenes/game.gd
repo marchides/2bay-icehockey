@@ -37,13 +37,16 @@ var finished=false
 var testing=false
 var arena=0
 var pause_idx=0
+var infernal_token=""
+var infernal_saved=false
 
 func _ready():
 	if not testing:AudioManager.enter_match()
 	rules.setup()
 	if not testing and InputManager.touch_mode:
 		get_window().content_scale_aspect=Window.CONTENT_SCALE_ASPECT_EXPAND
-	arena=GameData.areas.find(GameData.clubs[GameData.sides[0]].area)
+	arena=int(InfernalManager.active_match/4) if GameData.infernal_match() else GameData.areas.find(GameData.clubs[GameData.sides[0]].area)
+	infernal_token=InfernalManager.active_token if GameData.infernal_match() else ""
 	begin_period()
 	if not testing:view.render(self)
 
@@ -368,7 +371,7 @@ func start_attempt():
 	for i in 4:
 		if GameData.humans[i]==t and InputManager.available(i):users.append(i)
 	if users.size()>0:players[0].human=users[int(turn/2)%users.size()]
-	players[1].reset(1-t,0,GameData.lineup(GameData.sides[1-t],1)[0])
+	players[1].reset(1-t,0,GameData.match_lineup(1-t,1)[0])
 	puck=Disc.new()
 	puck.carry(players[0])
 
@@ -395,7 +398,9 @@ func finish():
 	finished=true
 	phase="final"
 	timer=.35
-	if GameData.mode!="Exhibition":
+	if GameData.infernal_match():
+		infernal_saved=InfernalManager.result(score[0],score[1],infernal_token)
+	elif GameData.mode!="Exhibition":
 		SeasonManager.record(score[0],score[1])
 		SeasonManager.advance()
 	AudioManager.play_whistle()
@@ -490,13 +495,20 @@ func _input(e):
 		var idx=key-KEY_F1
 		if InputManager.available(idx):
 			var old=GameData.humans[idx]
-			var new_side=(old+2)%3-1
+			var new_side=(0 if old<0 else -1) if GameData.infernal_match() else (old+2)%3-1
+			if GameData.infernal_match() and idx==0:return
 			if GameData.humans.count(new_side)>=2 and new_side>=0:new_side=1 if new_side==0 and GameData.humans.count(1)<2 else -1
 			GameData.humans[idx]=new_side
 			assign()
 
 func leave():
-	SeasonManager.return_to_table=GameData.mode!="Exhibition"
+	if GameData.infernal_match():
+		if finished and not infernal_saved:
+			infernal_saved=InfernalManager.result(score[0],score[1],infernal_token)
+			if not infernal_saved:return
+		InfernalManager.return_to_hub=true
+		SeasonManager.return_to_table=false
+	else:SeasonManager.return_to_table=GameData.mode!="Exhibition"
 	get_tree().change_scene_to_file("res://src/scenes/main_menu.tscn")
 
 func _physics_process(dt):

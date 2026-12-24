@@ -75,7 +75,7 @@ func debris(g):
 		Pixel.box(x+10,y+4,6,2,Pixel.ink)
 
 func fighter(p,i,r,elapsed):
-	var colours=GameData.clubs[GameData.sides[p.team]].colors
+	var colours=GameData.match_club(p.team).colors
 	var a=Color(colours[0]) if p.team==0 else Color("e2edf4")
 	var b=Color(colours[1]) if p.team==0 else Color(colours[0])
 	var palette={"X":Pixel.ink,"D":Color("293d5a"),"A":a,"B":b,"W":Pixel.snow,"T":Color(colours[2-p.team]), "Q":a.darkened(.2), "L":b.lightened(.25), "Z":Color("809bb7"),
@@ -110,7 +110,7 @@ func fight_screen(g):
 	Pixel.box(66,85,348,1,Color("6b90a7"))
 	Pixel.box(68,87,344,114,Color("aacfe3"))
 	Pixel.box(68,87,344,33,Color("285179"))
-	Pixel.sprite("fans",68,87,0,g.arena*96+int(g.elapsed*4)%4*24,344,24)
+	Pixel.sprite("infernal_fans" if GameData.infernal_match() else "fans",68,87,0,g.arena*96+int(g.elapsed*4)%4*24,344,24)
 	Pixel.box(68,111,344,9,Pixel.snow)
 	Pixel.box(68,111,344,1,Color("9eb8cf"))
 	for x in range(68,412,40):
@@ -129,7 +129,7 @@ func fight_screen(g):
 		Pixel.txt("%s  #%02d %s"%[who,p.data.number,p.data.last_name.left(12)],x,54,c)
 		Pixel.box(x,68,136,8,Pixel.blue)
 		Pixel.box(x+1,69,roundi(r.health[i]*1.34),6,c)
-		Pixel.crest(GameData.sides[p.team],x+52*i,142,2)
+		Pixel.match_crest(p.team,x+52*i,142,2)
 		fighter(p,i,r,g.elapsed)
 		if r.guarding[i] or r.dodge[i]>0:
 			Pixel.txt("GUARD" if r.guarding[i] else "DODGE",x+67,78,Pixel.snow,1,true)

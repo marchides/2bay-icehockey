@@ -38,7 +38,7 @@ var breaks=0
 func setup():
 	size=GameData.config.skaters
 	for t in 2:
-		squads[t]=GameData.lineup(GameData.sides[t],1)
+		squads[t]=GameData.match_lineup(t,1)
 		add_reserve(t)
 
 # Keep a unique shirt and identity even when multiple injuries require call-ups.
@@ -48,7 +48,7 @@ func add_reserve(t):
 	var number=90
 	var taken=team.map(func(q):return int(q.number))
 	while number in taken:number=posmod(number-1,100)
-	var name=RESERVES[(GameData.sides[t]*5+serial)%RESERVES.size()]
+	var name=RESERVES[(GameData.match_id(t)*5+serial)%RESERVES.size()]
 	var entry=team[1+serial%5].duplicate(true)
 	entry.id=-1-serial
 	entry.number=number

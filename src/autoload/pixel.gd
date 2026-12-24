@@ -56,3 +56,10 @@ func txt(s,x,y,color=snow,scale=1,center=false):
 func show_on(node):
 	texture.update(frame)
 	node.queue_redraw()
+
+func infernal_crest(id,x,y,scale=1):
+	sprite("infernal_crests",x,y,(id%8)*32,int(id/8)*32,32,32,false,scale)
+
+func match_crest(t,x,y,scale=1):
+	if GameData.infernal_match() and t==1:infernal_crest(InfernalManager.active_match,x,y,scale)
+	else:crest(GameData.sides[t],x,y,scale)

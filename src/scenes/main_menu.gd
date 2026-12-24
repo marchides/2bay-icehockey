@@ -1,5 +1,5 @@
 extends Control
-const MENU=["Exhibition","Season","Quick Cup","Create a player","Options","How to play","Quit"]
+const MENU=["Exhibition","Season","Quick Cup","Create a player","Options","How to play","Story mode","Quit"]
 const settings=["Difficulty","Period minutes","Season games","Finals clubs","Reduce shake","Reduce flashing","Sound","Menu music","Match music","Keyboard bindings","Skaters per side","Back"]
 const POS=["C","LW","RW","LD","RD","G"]
 const difficulty=["Rookie","Pro","Legend"]
@@ -19,13 +19,23 @@ var league
 var data
 var confirm=false
 var help_page=0
+var story_queue=[]
+var story_scene_index=0
+var story_line_index=0
+var story_page_index=0
+var story_expected=""
+var story_replay=false
 
 func _ready():
 	Input.joy_connection_changed.connect(pad_changed)
 	league=SeasonManager
 	data=GameData
 	AudioManager.enter_menu()
-	if league.return_to_table:
+	if InfernalManager.return_to_hub:
+		InfernalManager.return_to_hub=false
+		league.return_to_table=false
+		page="infernal_hub"
+	elif league.return_to_table:
 		league.return_to_table=false
 		page="table"
 	render()
@@ -57,6 +67,13 @@ func _process(_dt):
 
 func _input(e):
 	if not data.error.is_empty():return
+	if page=="infernal_story":
+		if e is InputEventScreenTouch and e.pressed:
+			handle(KEY_ESCAPE if e.position.y>=246 and e.position.x<80 else KEY_ENTER)
+		elif e is InputEventMouseButton and e.pressed and e.button_index==1:handle(KEY_ESCAPE if e.position.y>=246 and e.position.x<80 else KEY_ENTER)
+		elif e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE,KEY_ESCAPE]:handle(e.keycode)
+		elif e is InputEventJoypadButton and e.pressed and e.button_index in [JOY_BUTTON_A,JOY_BUTTON_B]:handle(KEY_ENTER if e.button_index==JOY_BUTTON_A else KEY_ESCAPE)
+		return
 	if e is InputEventScreenTouch and e.pressed:
 		if remap:remap=false;dirty=true;return
 		if e.position.y>=246 and page!="main":
@@ -126,6 +143,20 @@ func handle(k):
 	hint=""
 	if k==KEY_ESCAPE:
 		if page=="main":return
+		if page=="infernal_story":
+			go("infernal_hub")
+			return
+		if page=="infernal_hub":
+			data.mode="Exhibition"
+			go("main",6)
+			return
+		if page=="infernal_start":
+			data.mode="Exhibition"
+			go("main",6)
+			return
+		if page=="pick" and data.mode==InfernalManager.MODE:
+			go("infernal_start",1)
+			return
 		if page=="pick" and pending.size()>0:sel=pending.pop_back();return
 		if page=="edit":go("custom",slot)
 		elif page=="guide":go("main",5)
@@ -138,7 +169,7 @@ func handle(k):
 	var dy=int(k==KEY_DOWN)-int(k==KEY_UP)
 	var dx=int(k==KEY_RIGHT)-int(k==KEY_LEFT)
 	var ok=k in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]
-	var count={"main":7,"guide":1,"season":3,"pick":data.clubs.size(),"line":6,"table":3,"stand":data.clubs.size(),"options":12,"keys":11,"custom":20,"edit":5}[page]
+	var count={"main":MENU.size(),"guide":1,"season":3,"pick":data.clubs.size(),"line":6,"table":3,"stand":data.clubs.size(),"options":12,"keys":11,"custom":20,"edit":5,"infernal_start":3,"infernal_hub":infernal_buttons().size(),"infernal_story":1}[page]
 	if page=="stand":count=league.ranked(data.areas[area]).size()
 	if dy!=0:
 		sel=data.club_order[posmod(data.club_order.find(sel)+dy,count)] if page=="pick" else posmod(sel+dy,count)
@@ -156,7 +187,42 @@ func handle(k):
 				3:go("custom")
 				4:go("options")
 				5:help_page=0;go("guide")
-				6:get_tree().quit()
+				6:
+					data.mode=InfernalManager.MODE
+					go("infernal_start")
+				7:get_tree().quit()
+		"infernal_start":
+			if not ok:return
+			if sel==2:
+				data.mode="Exhibition"
+				go("main",6)
+			elif not InfernalManager.ready_to_play():hint=InfernalManager.data_error
+			elif sel==0:
+				if InfernalManager.checkpoint.is_empty():hint="No saved campaign"
+				else:go("infernal_hub")
+			else:
+				if not InfernalManager.checkpoint.is_empty() and not confirm:
+					confirm=true
+					hint="Enter again to replace your campaign"
+					return
+				go("pick",data.sides[0])
+		"infernal_hub":
+			if not ok:return
+			data.mode=InfernalManager.MODE
+			var stage=InfernalManager.stage()
+			if sel==0:
+				if stage=="complete":start_story(["37","38","39"],true)
+				elif stage in ["ready","in_match"]:
+					if InfernalManager.begin_match():get_tree().change_scene_to_file("res://src/scenes/game.tscn")
+					else:hint=InfernalManager.save_error
+				else:start_story(InfernalManager.scenes_for_stage())
+			elif sel==1 and stage in ["ready","in_match","retry"]:
+				start_story([InfernalManager.PRE[InfernalManager.match_index()]],true)
+			else:
+				data.mode="Exhibition"
+				go("main",6)
+		"infernal_story":
+			if ok:advance_story()
 		"guide":
 			if dx:help_page=1-help_page
 			elif ok:
@@ -181,6 +247,10 @@ func handle(k):
 			if data.mode=="Season" and k==KEY_R and pending.size()>0:
 				league.start(pending);go("table");return
 			if not ok:return
+			if data.mode==InfernalManager.MODE:
+				if InfernalManager.start(sel):start_story(InfernalManager.scenes_for_stage())
+				else:hint=InfernalManager.save_error
+				return
 			if sel in pending:hint="Already selected";return
 			pending.append(sel)
 			if data.mode=="Exhibition" and pending.size()==2:
@@ -333,7 +403,7 @@ func render():
 			var location="Set in Melbourne's south east"
 			Pixel.box(249,249,184,12,Pixel.ink)
 			Pixel.txt(location,341,251,Color("a2c7e1"),1,true)
-			Pixel.box(16,90,159,131,Color("08172c"))
+			Pixel.box(16,90,159,149,Color("08172c"))
 			Pixel.box(16,90,159,1,Color("427a95"))
 			for i in MENU.size():row(i,MENU[i],19,94+i*18,153,17)
 		"guide":
@@ -374,7 +444,7 @@ func render():
 			for i in 3:row(i,["Continue season","New season","Back"][i],124,102+24*i,232,22)
 			footer("Select up to four clubs for a new season")
 		"pick":
-			title(data.mode+" / "+(["Home","Away"][pending.size()] if data.mode=="Exhibition" else "Clubs"))
+			title("Story / Club" if data.mode==InfernalManager.MODE else data.mode+" / "+(["Home","Away"][pending.size()] if data.mode=="Exhibition" else "Clubs"))
 			offset=clampi(data.club_order.find(sel)-5,0,maxi(0,data.club_order.size()-11))
 			for i in range(offset,mini(data.club_order.size(),offset+11)):
 				var id=data.club_order[i]
@@ -395,6 +465,19 @@ func render():
 				Pixel.sprite("kits",250+74*t,169,32,(sel*2+t)*32,32,32,t==1,2)
 			if pending.size()>0:Pixel.txt("Picked "+str(pending.size())+"   "+data.clubs[pending[-1]].name,317,236,Pixel.cyan,1,true)
 			footer("Enter pick   R start season   Tab random   Esc back" if data.mode=="Season" else "Left/right Area   A-Z jump   Tab random   Enter pick   Esc back")
+		"infernal_start":
+			title("The Infernal Cup")
+			Pixel.txt("ONE MORTAL CLUB   /   SIXTEEN CHALLENGERS",240,56,Pixel.gold,1,true)
+			Pixel.txt("FOUR REALMS   /   WIN TO ADVANCE",240,72,Pixel.muted,1,true)
+			for i in 3:row(i,["Continue campaign","New campaign","Back"][i],111,99+i*27,258,24)
+			if InfernalManager.checkpoint.is_empty():
+				Pixel.txt(InfernalManager.save_error if not InfernalManager.save_error.is_empty() else "Choose any of the 55 local clubs",240,192,Pixel.muted,1,true)
+			else:
+				Pixel.txt(data.clubs[InfernalManager.club_id()].full_name,240,191,Pixel.snow,1,true)
+				Pixel.txt("Campaign complete" if InfernalManager.complete() else "%d / 16 defeated"%InfernalManager.match_index(),240,207,Pixel.gold,1,true)
+			footer("Enter select   Esc back")
+		"infernal_hub":render_infernal_hub()
+		"infernal_story":render_infernal_story()
 		"line":
 			title("Lineup  /  %dv%d"%[data.config.skaters,data.config.skaters])
 			versus(data.sides)
@@ -468,3 +551,108 @@ func move_keys(i):
 	if keys=="UDLR":return "Arrows"
 	if keys=="WSAD":return "WASD"
 	return keys
+
+func infernal_buttons():
+	var stage=InfernalManager.stage()
+	if stage=="complete":return ["Replay ending","Main menu"]
+	if stage in ["ready","in_match"]:return ["Play match","Replay introduction","Main menu"]
+	if stage=="retry":return ["Retry dialogue","Replay introduction","Main menu"]
+	if stage=="post":return ["Victory scene","Main menu"]
+	return ["Continue story","Main menu"]
+
+func render_infernal_hub():
+	var c=InfernalManager
+	title("The Infernal Cup")
+	if c.checkpoint.is_empty():
+		Pixel.txt("No active campaign",240,75,Pixel.gold,2,true)
+		row(0,"Main menu",135,177,210,22)
+		footer("Esc back")
+		return
+	var cleared=c.match_index()
+	var index=mini(cleared,15)
+	var opponent=c.opponent(index)
+	Pixel.box(30,44,420,84,Color("28516a"))
+	Pixel.box(31,45,418,82,Color("10233e"))
+	Pixel.crest(c.club_id(),53,52,2)
+	Pixel.infernal_crest(index,362,52,2)
+	Pixel.txt("CAMPAIGN COMPLETE" if c.complete() else "MATCH %02d / 16"%(index+1),240,50,Pixel.gold,1,true)
+	Pixel.txt(data.clubs[c.club_id()].full_name,240,66,Pixel.snow,1,true)
+	Pixel.txt("VICTORIOUS" if c.complete() else "VS",240,82,Pixel.cyan,1,true)
+	Pixel.txt(opponent.full_name,240,98,Pixel.gold,1,true)
+	Pixel.txt(opponent.area if not c.complete() else "THE CUP IS YOURS",240,113,Pixel.muted,1,true)
+	if not c.complete():Pixel.txt(opponent.style,240,129,Pixel.muted,1,true)
+	for i in 16:
+		var x=48+i*24
+		var col=Pixel.gold if i<cleared else (Pixel.cyan if i==cleared else Color("37546d"))
+		Pixel.box(x,137,21,9,col)
+		Pixel.box(x+1,138,19,7,Color("294a5b") if i>=cleared else Color("9b6c37"))
+		Pixel.txt(str(i+1),x+10,138,Pixel.snow,1,true)
+	var status="%d / 16 WON   /   %d LOSSES"%[cleared,c.checkpoint.losses]
+	Pixel.txt(status,240,151,Pixel.muted,1,true)
+	for i in infernal_buttons().size():row(i,infernal_buttons()[i],112,165+i*24,256,21)
+	footer("No changes to your local league" if c.save_error.is_empty() else c.save_error)
+
+func start_story(queue,replay=false):
+	if queue.is_empty():
+		go("infernal_hub")
+		return
+	story_queue=queue.duplicate()
+	story_scene_index=0
+	story_line_index=0
+	story_page_index=0
+	story_expected=InfernalManager.stage()
+	story_replay=replay
+	go("infernal_story")
+
+func dialogue_pages(scene):
+	var line=scene.lines[story_line_index]
+	var wrapped=InfernalManager.wrap(InfernalManager.substitute(line.text),70)
+	var pages=[]
+	for i in range(0,wrapped.size(),4):pages.append(wrapped.slice(i,i+4))
+	return pages
+
+func advance_story():
+	var scene=InfernalManager.story_scene(story_queue[story_scene_index])
+	story_page_index+=1
+	if story_page_index>=dialogue_pages(scene).size():
+		story_page_index=0
+		story_line_index+=1
+	if story_line_index>=scene.lines.size():
+		story_line_index=0
+		story_scene_index+=1
+	if story_scene_index>=story_queue.size():
+		if not story_replay and not InfernalManager.finish_story(story_expected):
+			go("infernal_hub")
+			hint=InfernalManager.save_error
+			return
+		# Intro and post beats are followed seamlessly by the next pre-match scene.
+		if not story_replay and InfernalManager.stage()=="pre":
+			start_story(InfernalManager.scenes_for_stage())
+		else:go("infernal_hub")
+	dirty=true
+
+func render_infernal_story():
+	var id=story_queue[story_scene_index]
+	var scene=InfernalManager.story_scene(id)
+	var path=scene.art
+	var tex="infernal_scene_"+str(path)
+	if InfernalManager.load_image(tex,path):Pixel.sprite(tex,0,0)
+	else:Pixel.box(0,0,480,270,Pixel.navy)
+	# Do not retain dozens of full images in the software renderer; story textures load on demand.
+	for key in Pixel.images.keys():
+		if str(key).begins_with("infernal_scene_") and key!=tex:Pixel.images.erase(key)
+	Pixel.box(0,0,480,22,Color("0a1528"))
+	Pixel.box(0,20,480,2,Pixel.gold)
+	Pixel.txt(scene.title,12,7,Pixel.gold)
+	Pixel.txt("INFERNAL CUP",468-72,7,Pixel.muted)
+	Pixel.box(0,178,480,92,Color("07142c"))
+	Pixel.box(0,178,480,2,Pixel.cyan)
+	var line=scene.lines[story_line_index]
+	Pixel.txt(InfernalManager.substitute(line.speaker),12,187,Pixel.gold)
+	var pages=dialogue_pages(scene)
+	var rows=pages[story_page_index]
+	for i in rows.size():Pixel.txt(rows[i],12,201+i*10,Pixel.snow)
+	Pixel.box(0,249,480,21,Color("19334e"))
+	Pixel.txt("BACK",31,256,Pixel.muted,1,true)
+	Pixel.txt("%d / %d"%[story_line_index+1,scene.lines.size()],240,256,Pixel.muted,1,true)
+	Pixel.txt("CONTINUE >",434,256,Pixel.cyan,1,true)
