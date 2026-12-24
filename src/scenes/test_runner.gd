@@ -592,6 +592,12 @@ func check_infernal():
 	for id in 55:
 		verify(c.start(id) and c.club_id()==id and c.stage()=="intro","any local club enters campaign")
 	verify(c.start(53),"Pines campaign")
+	var pines_intro=JSON.stringify(c.story_scene("3").lines)
+	verify("penalty box" in pines_intro and "extension" in pines_intro,"Pines dialogue appears only for chosen club")
+	verify("The Pines Punishers" in c.substitute("{CLUB_NAME}"),"chosen club token resolves")
+	verify(c.start(54),"Brompton campaign")
+	verify("extension" not in JSON.stringify(c.story_scene("3").lines),"Pines dialogue absent for Brompton")
+	verify(c.start(53),"restore Pines test campaign")
 	var menu=load("res://src/scenes/main_menu.tscn").instantiate()
 	add_child(menu)
 	menu.go("infernal_start")
@@ -680,6 +686,13 @@ func check_infernal():
 		if i%4==0:
 			g.view.render(g)
 			snap("infernal-realm-"+str(i/4))
+		if i==0:
+			g.phase="live"
+			g.rules.offer(g,g.players[1],g.players[7])
+			g.timer=0
+			g.rules.offer_tick(g)
+			g.view.render(g)
+			snap("infernal-fight")
 		g.start_attempt()
 		verify(g.keeper_for(1).data.is_goalie and g.keeper_for(1).team==1,"campaign shootout uses fantasy goalie")
 		if i==0:

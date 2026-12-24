@@ -90,7 +90,10 @@ func fighter(p,i,r,elapsed):
 	Pixel.box(x-27,193,54,4,Color("6285a8"))
 	Pixel.box(x-19,197,38,2,Color("9dc2db"))
 	stamp(BODY,x-25,y,3,i==1,palette)
-	stamp(HELMET,x-21+dir*(6 if not hit else -6),y-30,3,i==1,palette)
+	if GameData.infernal_match() and p.team==1:
+		# Use the real opponent head silhouette even during close-up brawls.
+		Pixel.sprite("infernal_kits",x-21+dir*(6 if not hit else -6),y-30,12,(InfernalManager.active_match*2+1)*32,16,11,i==1,3)
+	else:stamp(HELMET,x-21+dir*(6 if not hit else -6),y-30,3,i==1,palette)
 	var glove_x=x+dir*(47 if attack else 21)
 	var glove_y=y+(-16 if attack or guard else 4)
 	Pixel.box(mini(x,glove_x),glove_y+8,absi(glove_x-x),13,Pixel.ink)

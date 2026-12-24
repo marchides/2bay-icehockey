@@ -209,8 +209,9 @@ func story_scene(id):
 		var realm=int(match_index()/4)
 		var same=[]
 		for item in story.retry:
-			if str(item.get("realm"))==str(realm):same.append(item)
-			elif item.get("realm")=="any":retry=item
+			var key=item.get("realm")
+			if whole(key,0,3) and int(key)==realm:same.append(item)
+			elif key is String and key=="any":retry=item
 		if not same.is_empty():retry=same[posmod(int(checkpoint.losses)-1,same.size())]
 		return {"title":"One more shift","lines":retry.get("lines",[{"speaker":"CAPTAIN","text":"Regroup. We can win the next game."}]),"art":story.scenes[PRE[match_index()]].art}
 	var raw=story.scenes.get(id,{})

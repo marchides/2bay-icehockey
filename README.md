@@ -9,8 +9,8 @@ An original retro-style ice hockey game set in a fictional league between Port P
 | League | Game |
 | --- | --- |
 | 55 fictional clubs across three areas | 5-on-5 plus goalies, optional classic 3-on-3 |
-| 318 rostered players plus match reserves | 1–4 local human players; CPU-controlled opponents |
-| 20 custom player slots | Exhibition, Season and Quick Cup |
+| 330 local rostered players plus match reserves | 1–4 local human players; CPU-controlled opponents |
+| 20 custom player slots | Exhibition, Season, Quick Cup and Infernal Cup |
 | 672 × 270 arenas, 480 × 270 view | Godot 4.4.1 / GDScript / WebGL 2 |
 
 ## Contents
@@ -92,6 +92,19 @@ There are four player slots: two keyboard control layouts and additional gamepad
 - Finals contain 8 or 16 clubs, with each area leader guaranteed a place.
 - Knockout rounds continue until a champion is crowned.
 - Season progress is automatically saved between fixtures.
+
+### Story Mode — The Infernal Cup
+
+Choose **Story mode** and **New campaign** to enter with any of the 55 local clubs. The campaign takes you through sixteen opponents, four realms and illustrated between-match scenes. Win to proceed, or replay the same opponent after a loss. Ordinary hockey controls, rules, injuries, goaltending, penalties, periods and shootouts still apply; the fantasy teams have separate artwork and different mixes of the existing player ratings.
+
+- Savage Wilds: Goblin Geargrinders, Orc Iron Outlaws, Ogre Overkill, Feral Fangpack.
+- Frozen Dead: Revenant Reckoning, Bonebreak Battalion, Ice Demon Impalers, Death Knight Doombringers.
+- Abyssal League: Imp Inferno, Hell Knight Hellfire, Void Wraiths, Stone Demon Smashers.
+- Infernal Throne: Bloodwing Berserkers, Abyssal Assault, The Eternal Guard, The Infernal Kings.
+
+The campaign auto-saves before entering matches and after a result in the separate versioned `user://bays_infernal_v1.json` file. Continuing a match abandoned before full time restarts that fixture rather than restoring its mid-match clock. The local league save, custom players and normal fixtures are not modified. A new campaign asks for confirmation before replacing an existing one. **Play match** competes against CPU fantasy opponents, with a second home-side player able to join via the usual F-key control. The secret Alien Abductors and Orbital Arena assets are prepared but remain locked, including after the campaign ending.
+
+The 39 story scenes are authored in `data/infernal_story.json` with three further locked scenes reserved for the secret team. Their dialogue and scene art remain separate from regular team data. Test runners use a separate campaign fixture file; `tools/check-infernal-web.cjs` is an optional exported-web regression using an isolated localhost browser profile.
 
 ## Controls
 
