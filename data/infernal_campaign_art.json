@@ -1,0 +1,500 @@
+{
+  "schema_version": 1,
+  "release_status": "private art prototype; not a playable campaign",
+  "geometry": {
+    "rink_width": 672,
+    "rink_height": 270,
+    "match_view_width": 480,
+    "skater_cell": 32,
+    "skater_columns": 20,
+    "kits_rows_per_team": 2,
+    "crest_cell": 32,
+    "crest_columns": 8,
+    "fans_frame_height": 24,
+    "fans_frames_per_arena": 4,
+    "board_strip_height": 11,
+    "board_rows_per_arena": 2
+  },
+  "assets": {
+    "kits": "art/infernal/kits.png",
+    "crests": "art/infernal/crests.png",
+    "fans": "art/infernal/fans.png",
+    "strips": "art/infernal/strips.png"
+  },
+  "arenas": [
+    {
+      "id": "wilds",
+      "name": "Savage Wilds",
+      "index": 0,
+      "visual": "Moonlit timber amphitheatre, spiked log palisades, mossy stone and braziers.",
+      "asset": "art/infernal/arena0.png",
+      "palette": [
+        "#1d4a36",
+        "#bdb76a",
+        "#e6a458"
+      ],
+      "ice": [
+        "#e7f6f1",
+        "#b9d3c7"
+      ]
+    },
+    {
+      "id": "frozen-dead",
+      "name": "Frozen Dead",
+      "index": 1,
+      "visual": "Ruined ice citadel, crystal buttresses and frozen Gothic arches.",
+      "asset": "art/infernal/arena1.png",
+      "palette": [
+        "#27436b",
+        "#82dcef",
+        "#b6b4ff"
+      ],
+      "ice": [
+        "#e9f5ff",
+        "#b4d3ee"
+      ]
+    },
+    {
+      "id": "abyss",
+      "name": "Abyssal League",
+      "index": 2,
+      "visual": "Basalt furnace, magma vents, iron grates and embers beyond safe rink boards.",
+      "asset": "art/infernal/arena2.png",
+      "palette": [
+        "#5e2523",
+        "#f8a165",
+        "#a34c91"
+      ],
+      "ice": [
+        "#fff1ec",
+        "#e6c7c8"
+      ]
+    },
+    {
+      "id": "throne",
+      "name": "Infernal Throne",
+      "index": 3,
+      "visual": "Black cathedral of fire and ice, gold ribs, ceremonial banners and throne gallery.",
+      "asset": "art/infernal/arena3.png",
+      "palette": [
+        "#481c49",
+        "#e7c36d",
+        "#e16779"
+      ],
+      "ice": [
+        "#f2effb",
+        "#d2c5e3"
+      ]
+    },
+    {
+      "id": "space",
+      "name": "Alien Abductors \u2014 Orbital Arena",
+      "index": 4,
+      "visual": "Space station observation deck, starfield windows, distant ringed planet and luminescent rails.",
+      "asset": "art/infernal/arena4.png",
+      "palette": [
+        "#213352",
+        "#74f5d7",
+        "#b489ef"
+      ],
+      "ice": [
+        "#e5f8f9",
+        "#b3dce5"
+      ]
+    }
+  ],
+  "teams": [
+    {
+      "key": "goblin-geargrinders",
+      "id": 0,
+      "order": 1,
+      "full_name": "Goblin Geargrinders",
+      "monogram": "GG",
+      "arena": "wilds",
+      "faction": "Goblin",
+      "colors": [
+        "#326b39",
+        "#f2be4f",
+        "#7fc68a"
+      ],
+      "skin": [
+        "#466c29",
+        "#a6d45b",
+        "#294b29"
+      ],
+      "eye": "#fbea7a",
+      "pattern": "sash",
+      "silhouette": "Pointed ears, scavenged metal cap, gear shoulder plates",
+      "style": "Quick skaters and chaotic passing"
+    },
+    {
+      "key": "orc-iron-outlaws",
+      "id": 1,
+      "order": 2,
+      "full_name": "Orc Iron Outlaws",
+      "monogram": "OI",
+      "arena": "wilds",
+      "faction": "Orc",
+      "colors": [
+        "#455146",
+        "#c8ad7e",
+        "#e14d35"
+      ],
+      "skin": [
+        "#466c52",
+        "#8fc388",
+        "#284237"
+      ],
+      "eye": "#ff8e59",
+      "pattern": "hoops",
+      "silhouette": "Wide tusked jaw, iron jawguard, riveted shoulders",
+      "style": "Aggressive checks"
+    },
+    {
+      "key": "ogre-overkill",
+      "id": 2,
+      "order": 3,
+      "full_name": "Ogre Overkill",
+      "monogram": "OO",
+      "arena": "wilds",
+      "faction": "Ogre",
+      "colors": [
+        "#77532e",
+        "#f0c969",
+        "#ad4f34"
+      ],
+      "skin": [
+        "#b47e50",
+        "#e0a86c",
+        "#775239"
+      ],
+      "eye": "#fff0bb",
+      "pattern": "chevron",
+      "silhouette": "Broad bulky brow, bald ridge and massive shoulder protection",
+      "style": "Heavy shots, slow turns"
+    },
+    {
+      "key": "feral-fangpack",
+      "id": 3,
+      "order": 4,
+      "full_name": "Feral Fangpack",
+      "monogram": "FF",
+      "arena": "wilds",
+      "faction": "Werebeast",
+      "colors": [
+        "#392a50",
+        "#c4ac7f",
+        "#d5495d"
+      ],
+      "skin": [
+        "#8e7b69",
+        "#cbb49a",
+        "#564251"
+      ],
+      "eye": "#ffcb56",
+      "pattern": "sash",
+      "silhouette": "Wolf ears, long muzzle, fur trim",
+      "style": "Fast counterattacks"
+    },
+    {
+      "key": "revenant-reckoning",
+      "id": 4,
+      "order": 5,
+      "full_name": "Revenant Reckoning",
+      "monogram": "RR",
+      "arena": "frozen-dead",
+      "faction": "Revenant",
+      "colors": [
+        "#273b66",
+        "#9de6d4",
+        "#aaa2ef"
+      ],
+      "skin": [
+        "#719bb8",
+        "#d5f7fb",
+        "#31465d"
+      ],
+      "eye": "#9bffef",
+      "pattern": "chevron",
+      "silhouette": "Spectral cowl, hollow luminous eyes and translucent cold-looking trim",
+      "style": "Composed defence"
+    },
+    {
+      "key": "bonebreak-battalion",
+      "id": 5,
+      "order": 6,
+      "full_name": "Bonebreak Battalion",
+      "monogram": "BB",
+      "arena": "frozen-dead",
+      "faction": "Skeleton",
+      "colors": [
+        "#383342",
+        "#eadcb1",
+        "#9e624f"
+      ],
+      "skin": [
+        "#d5ccad",
+        "#fff0d0",
+        "#8f877c"
+      ],
+      "eye": "#281d32",
+      "pattern": "hoops",
+      "silhouette": "Exposed skull, eye sockets, rib-like jersey detail",
+      "style": "Relentless forecheck"
+    },
+    {
+      "key": "ice-demon-impalers",
+      "id": 6,
+      "order": 7,
+      "full_name": "Ice Demon Impalers",
+      "monogram": "ID",
+      "arena": "frozen-dead",
+      "faction": "Ice demon",
+      "colors": [
+        "#28598b",
+        "#97dfff",
+        "#a8b1ff"
+      ],
+      "skin": [
+        "#649bce",
+        "#c2f6ff",
+        "#365e9c"
+      ],
+      "eye": "#f1ffff",
+      "pattern": "sash",
+      "silhouette": "Jagged ice horns, crystal cheek plates and sharp pauldrons",
+      "style": "Precise ranged shots"
+    },
+    {
+      "key": "death-knight-doombringers",
+      "id": 7,
+      "order": 8,
+      "full_name": "Death Knight Doombringers",
+      "monogram": "DK",
+      "arena": "frozen-dead",
+      "faction": "Death knight",
+      "colors": [
+        "#30303b",
+        "#b2c9dc",
+        "#7b75cf"
+      ],
+      "skin": [
+        "#465064",
+        "#a2b3c8",
+        "#1e2535"
+      ],
+      "eye": "#af9aff",
+      "pattern": "chevron",
+      "silhouette": "Closed black faceplate, sword-like brow crest, spectral eye slit",
+      "style": "Formidable defence"
+    },
+    {
+      "key": "imp-inferno",
+      "id": 8,
+      "order": 9,
+      "full_name": "Imp Inferno",
+      "monogram": "II",
+      "arena": "abyss",
+      "faction": "Imp",
+      "colors": [
+        "#a13736",
+        "#ffd472",
+        "#e9793c"
+      ],
+      "skin": [
+        "#bb5547",
+        "#ec9b68",
+        "#71323a"
+      ],
+      "eye": "#fff0a2",
+      "pattern": "hoops",
+      "silhouette": "Tiny swept horns, pointed cheeks, folded bat-like shoulder accents",
+      "style": "Fast passing and evasive skating"
+    },
+    {
+      "key": "hell-knight-hellfire",
+      "id": 9,
+      "order": 10,
+      "full_name": "Hell Knight Hellfire",
+      "monogram": "HK",
+      "arena": "abyss",
+      "faction": "Hell knight",
+      "colors": [
+        "#712c29",
+        "#f3a64c",
+        "#bd8257"
+      ],
+      "skin": [
+        "#6c3834",
+        "#e6a065",
+        "#331f24"
+      ],
+      "eye": "#ffb45a",
+      "pattern": "chevron",
+      "silhouette": "Bronze flame-crowned barred helmet and ornate spiked pauldrons",
+      "style": "Hard checks and set plays"
+    },
+    {
+      "key": "void-wraiths",
+      "id": 10,
+      "order": 11,
+      "full_name": "Void Wraiths",
+      "monogram": "VW",
+      "arena": "abyss",
+      "faction": "Wraith",
+      "colors": [
+        "#30265b",
+        "#be9bff",
+        "#43cfd7"
+      ],
+      "skin": [
+        "#46446c",
+        "#a1a7e8",
+        "#1a1c38"
+      ],
+      "eye": "#b2fcff",
+      "pattern": "sash",
+      "silhouette": "Angular deep-space hood, star-like face and flowing shoulder accents",
+      "style": "Elusive rapid transitions"
+    },
+    {
+      "key": "stone-demon-smashers",
+      "id": 11,
+      "order": 12,
+      "full_name": "Stone Demon Smashers",
+      "monogram": "SD",
+      "arena": "abyss",
+      "faction": "Stone demon",
+      "colors": [
+        "#4b4d50",
+        "#dbb176",
+        "#a0a3a5"
+      ],
+      "skin": [
+        "#7d7b7d",
+        "#bbb8ab",
+        "#4a4651"
+      ],
+      "eye": "#f7b350",
+      "pattern": "hoops",
+      "silhouette": "Blocky obsidian head, cracked face, squared massive shoulders",
+      "style": "Strong possession and shot power"
+    },
+    {
+      "key": "bloodwing-berserkers",
+      "id": 12,
+      "order": 13,
+      "full_name": "Bloodwing Berserkers",
+      "monogram": "BW",
+      "arena": "throne",
+      "faction": "Bloodwing archfiend",
+      "colors": [
+        "#75253d",
+        "#ff8788",
+        "#e8c092"
+      ],
+      "skin": [
+        "#a74755",
+        "#f28586",
+        "#642538"
+      ],
+      "eye": "#ffe0a3",
+      "pattern": "sash",
+      "silhouette": "Curved red horns, fanged jaw and sweeping wing-like shoulder armour",
+      "style": "High-tempo attacking"
+    },
+    {
+      "key": "abyssal-assault",
+      "id": 13,
+      "order": 14,
+      "full_name": "Abyssal Assault",
+      "monogram": "AA",
+      "arena": "throne",
+      "faction": "Abyssal knight",
+      "colors": [
+        "#204b59",
+        "#7ed8c9",
+        "#c0b886"
+      ],
+      "skin": [
+        "#3f797d",
+        "#a6dacc",
+        "#24425a"
+      ],
+      "eye": "#efffba",
+      "pattern": "chevron",
+      "silhouette": "Fishlike crown fins, aquamarine slit mask and shell plates",
+      "style": "Balanced tactics, strong goaltending"
+    },
+    {
+      "key": "eternal-guard",
+      "id": 14,
+      "order": 15,
+      "full_name": "The Eternal Guard",
+      "monogram": "EG",
+      "arena": "throne",
+      "faction": "Elite guard",
+      "colors": [
+        "#6b563a",
+        "#f5d887",
+        "#e7e6ec"
+      ],
+      "skin": [
+        "#b3a179",
+        "#f3dfac",
+        "#705d37"
+      ],
+      "eye": "#ffffd0",
+      "pattern": "hoops",
+      "silhouette": "Gold-silver visor, high crest, ceremonial pauldrons",
+      "style": "Disciplined defence and counters"
+    },
+    {
+      "key": "infernal-kings",
+      "id": 15,
+      "order": 16,
+      "full_name": "The Infernal Kings",
+      "monogram": "IK",
+      "arena": "throne",
+      "faction": "Infernal champion",
+      "colors": [
+        "#3c173a",
+        "#eec567",
+        "#f05e65"
+      ],
+      "skin": [
+        "#824458",
+        "#ef9b8c",
+        "#4c2438"
+      ],
+      "eye": "#fff39a",
+      "pattern": "chevron",
+      "silhouette": "Crowned horned demon, gold jaw armour and royal shoulder mantle",
+      "style": "Elite all-round hockey"
+    },
+    {
+      "key": "alien-abductors",
+      "id": 16,
+      "order": null,
+      "secret": true,
+      "full_name": "Alien Abductors",
+      "monogram": "AB",
+      "arena": "space",
+      "faction": "Alien",
+      "colors": [
+        "#274c4a",
+        "#9efad0",
+        "#bd92ff"
+      ],
+      "skin": [
+        "#7ba990",
+        "#d5ffac",
+        "#375c5e"
+      ],
+      "eye": "#131b35",
+      "pattern": "sash",
+      "silhouette": "Large pear-shaped alien head, elongated black eyes and luminous tech suit",
+      "style": "Rapid passing and uncanny positioning"
+    }
+  ]
+}
