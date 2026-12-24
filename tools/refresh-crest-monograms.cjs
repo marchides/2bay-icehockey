@@ -66,7 +66,7 @@ for (const club of clubs) {
   for(let x=15-radius;x<=16+radius;x++){
    const edge = Math.min(x-15+radius,16+radius-x,y-1,30-y);
    const rim = x<15 ? blend(trim,white) : trim;
-   put(x,y,edge<=0?ink:edge===1?rim:edge===2?blend(primary,trim):y>22?blend(primary,ink):primary);
+   put(x,y,edge<=0?ink:edge===1?rim:edge===2?blend(primary,trim):y>22?blend(primary,ink):y<9?blend(primary,blend(primary,white)):primary);
   }
  }
  for(let y=0;y<8;y++)for(let x=0;x<9;x++){
@@ -83,5 +83,7 @@ for (const club of clubs) {
   }
  }
  for(let x=-5;x<=5;x++)put(15+x,26-Math.floor(Math.abs(x)*.55),accent);
+ // Tiny rivets and piping on the badge edges preserve each club emblem.
+ put(5,9,blend(trim,white));put(26,9,trim);put(6,18,accent);put(25,18,accent);
 }
 execFileSync('magick',['-size',W+'x'+H,'-depth','8','rgba:-','-strip','PNG32:'+path.join(root,'art/crests.png')],{input:sheet});

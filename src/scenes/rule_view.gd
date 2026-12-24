@@ -7,19 +7,19 @@ const REF=[
 	" kkwwwwwkk ","  kkkkkkk  ","  kkk kkk  ","  kdk kdk  ","  kdk kdk  ",
 	" kkkk kkkk "," www   www "]
 const HELMET=[
-	"    XXXXXXX   ","  XXHHHHHHHXX "," XHHAAAAAAAAAX"," XAAAAAAXXXXXX",
-	"XAAAAAAAXWWWWX","XAAAXXXAXFFFFX","XAAAXFXAXXFFXX"," XXXXFXXFFFX  ",
+	"    XXXXXXX   ","  XXHHHLHHHXX "," XHHAAQQAAAAAX"," XAAAAAAXXXXXX",
+	"XAAQQAAAXWWZWX","XAAAXXXAXFFFFX","XAAAXFXAXXFSXX"," XXXXFXXFFFX  ",
 	"   XFFFFFSSSX ","    XXSFFFFX  ","     XXXXXX   "]
 const BODY=[
 	"     XXXSSXXX    ","   XXBBBXXBBBXX  ","  XAAAAAAAAAAAAX ",
-	" XHHHAAAABBAAAAX "," XAAAAAAABBAAAAX "," XBBBAAAAAAAAAAX ",
-	" XTTTAAXXXAAAAAX "," XAAAAXAAAXAAAAX ","  XAAAAAAAAAAAX  ",
-	"  XHHHHHHHHHHHX  ","  XBBBBBBBBBBBX  ","  XTTTTTTTTTTTX  ",
+	" XHHHLAAABBAAAAX "," XAAQQAAABBAAAAX "," XBBBAAAAAAAQQAX ",
+	" XTTTAAXXXAAQQAX "," XAAAAXAAAXAAAAX ","  XQQAAAAAAQQAX  ",
+	"  XHHHHLHHHHHHX  ","  XBBBBBBBBBBBX  ","  XTTTTTTTTTTTX  ",
 	"  XXXXXXXXXXXXX  ","  XDDDXXXXDDDDX  ","  XDDDDXXDDDDDX  ",
 	" XDDDDXX XXDDDDX "," XAAAAX   XAAAAX "," XBBBBX   XBBBBX ",
-	"XAAAAAX    XAAAAX","XDDDDDX    XDDDDX","XXXXXXX    XXXXXX",
-	" WWWWWW    WWWWWW"]
-const GLOVE=["  XXXXX "," XHHDDDX","XDDDDDDX","XDBBBBXX","XDDDDDX "," XXXXX  "]
+	"XAAAAAX    XAAAAX","XDDDDDX    XDDDDX","XXZZXXX    XXZZXX",
+	" ZWWWWZ    ZWWWWZ"]
+const GLOVE=["  XXXXX "," XHLDDDX","XHDDDDDX","XDBBLBXX","XQDDDDX "," XXXXX  "]
 
 func stamp(rows,x,y,scale,flip,palette):
 	for j in rows.size():
@@ -78,7 +78,7 @@ func fighter(p,i,r,elapsed):
 	var colours=GameData.clubs[GameData.sides[p.team]].colors
 	var a=Color(colours[0]) if p.team==0 else Color("e2edf4")
 	var b=Color(colours[1]) if p.team==0 else Color(colours[0])
-	var palette={"X":Pixel.ink,"D":Color("253860"),"A":a,"B":b,"W":Pixel.snow,"T":Color(colours[2-p.team]),
+	var palette={"X":Pixel.ink,"D":Color("293d5a"),"A":a,"B":b,"W":Pixel.snow,"T":Color(colours[2-p.team]), "Q":a.darkened(.2), "L":b.lightened(.25), "Z":Color("809bb7"),
 		"H":a.lightened(.35),"S":Color("bf725a"),"F":Color("ffbd8e")}
 	var dir=1-2*i
 	var attack=r.swing[i]>0
@@ -103,13 +103,23 @@ func fighter(p,i,r,elapsed):
 
 func fight_screen(g):
 	var r=g.rules
-	Pixel.box(64,43,352,185,Pixel.ink)
+	Pixel.box(66,45,352,185,Pixel.ink)
+	Pixel.box(64,43,352,185,Color("345774"))
+	Pixel.box(66,45,348,181,Color("112640"))
 	Pixel.box(64,43,352,2,Pixel.coral)
+	Pixel.box(66,85,348,1,Color("6b90a7"))
 	Pixel.box(68,87,344,114,Color("aacfe3"))
 	Pixel.box(68,87,344,33,Color("285179"))
 	Pixel.sprite("fans",68,87,0,g.arena*96+int(g.elapsed*4)%4*24,344,24)
 	Pixel.box(68,111,344,9,Pixel.snow)
+	Pixel.box(68,111,344,1,Color("9eb8cf"))
+	for x in range(68,412,40):
+		Pixel.box(x,112,1,5,Color("a7bed1"))
 	Pixel.box(68,118,344,3,Pixel.gold)
+	Pixel.box(68,121,344,1,Color("9bbbd4"))
+	for x in range(71,411,21):
+		Pixel.box(x,187+(x%9),7,1,Color("c7e0ed"))
+		Pixel.box(x+5,155+(x%16),5,1,Color("c7e0ed"))
 	Pixel.box(237,121,6,80,Color("d793a4"))
 	for i in 2:
 		var p=r.fighters[i]
@@ -127,7 +137,11 @@ func fight_screen(g):
 	Pixel.txt("SHOOT: PUNCH    PASS: GUARD    DEKE: DODGE",240,211,Pixel.cyan,1,true)
 
 func card(title,subtitle,detail,colour):
-	Pixel.box(69,95,342,88,Pixel.ink)
+	Pixel.box(72,98,342,88,Pixel.ink)
+	Pixel.box(69,95,342,88,Color("335574"))
+	Pixel.box(71,98,338,83,Color("132943"))
+	Pixel.box(71,98,338,26,Color("203d58"))
+	Pixel.box(71,124,338,1,Color("3e5d7a"))
 	Pixel.box(69,95,342,3,colour)
 	Pixel.txt(title,240,108,colour,2,true)
 	Pixel.txt(subtitle,240,135,Pixel.snow,1,true)

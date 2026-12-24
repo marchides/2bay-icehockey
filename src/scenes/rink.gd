@@ -20,14 +20,20 @@ func draw_player(pos,f,left,t,number,broken=false):
 	var x=roundi(pos.x)
 	var y=roundi(pos.y)
 	var row=GameData.sides[t]*2+t
-	Pixel.box(x-8,y-2,17,5,Color("c4dfee"))
+	# Layered contact shadow tapers away from the skate blades.
+	Pixel.box(x-7,y-3,15,1,Color("d1e8f4"))
+	Pixel.box(x-9,y-2,19,2,Color("c2dbea"))
 	if f in [1,2,5,16,18]:
 		var behind=1 if left else -1
 		Pixel.box(x+behind*12-3,y+2,7,1,Pixel.snow)
 		Pixel.box(x+behind*15,y-2,2,2,Pixel.snow)
 		Pixel.box(x+behind*18,y-4,1,1,Color("91bbd6"))
-	Pixel.box(x-10,y-1,21,3,Color("a3c8df"))
-	Pixel.box(x-6,y,13,1,Color("89b2cf"))
+		Pixel.box(x+behind*20,y+1,1,1,Color("a2c5dc"))
+		Pixel.box(x+behind*10,y+3,3,1,Color("c2dbea"))
+	Pixel.box(x-10,y,21,1,Color("aecfe0"))
+	Pixel.box(x-8,y+1,17,1,Color("b5d3e4"))
+	Pixel.box(x-5,y+2,11,1,Color("d1e7f2"))
+	Pixel.box(x-5,y,11,1,Color("8ab2cf"))
 	if broken and f!=6:
 		# Trim the shaft and blade from a skating pose. Keep the short stub in the gloves.
 		var pose=f if f in [0,1,2] else 0
@@ -87,7 +93,8 @@ func render_world(game):
 	else:
 		for i in puck.trail.size():
 			var v=puck.trail[i]
-			Pixel.box(v.x-1,v.y-1,i+1,2,Color("6191b9"))
+			Pixel.box(v.x-1,v.y-1,i+1,1,Color("9bc2db"))
+			if i>2:Pixel.box(v.x-1,v.y,i-1,1,Color("709bb9"))
 		var list=game.players.duplicate()
 		list.sort_custom(func(a,b):return a.pos.y<b.pos.y)
 		for p in list:
@@ -164,7 +171,16 @@ func render(game):
 	Pixel.frame=screen
 	screen.blit_rect(world,Rect2i(crop_x,0,Ice.VIEW,270),Vector2i.ZERO)
 	if game.phase in ["live","drop","replay"]:draw_markers(game)
+	# A compact broadcast-style scoreboard, with high contrast clock and club panels.
 	Pixel.box(0,0,480,19,Pixel.ink)
+	Pixel.box(0,0,480,1,Color("6b8ca8"))
+	Pixel.box(0,1,480,16,Color("132c49"))
+	Pixel.box(0,8,480,9,Color("0b2039"))
+	Pixel.box(143,1,33,16,Color("060f21"))
+	Pixel.box(178,1,108,16,Color("081529"))
+	Pixel.box(287,1,33,16,Color("060f21"))
+	for edge in [142,176,286,320]:Pixel.box(edge,2,1,14,Color("375a79"))
+	Pixel.box(0,17,480,1,Color("3b6481"))
 	Pixel.box(0,18,480,1,Pixel.cyan)
 	for t in 2:
 		var club=GameData.clubs[GameData.sides[t]]
@@ -181,6 +197,10 @@ func render(game):
 	if game.period==5:banner("SO  %d - %d   TRY %d"%[game.attempts[0].count(1),game.attempts[1].count(1),game.turn+1],240,21,Pixel.gold)
 	elif game.flash>0 and game.phase=="live":banner(game.callout,240,21,Pixel.gold)
 	Pixel.box(0,254,480,16,Pixel.ink)
+	Pixel.box(0,254,480,1,Color("7496b1"))
+	Pixel.box(0,255,480,14,Color("102743"))
+	Pixel.box(0,263,480,6,Color("0a1c32"))
+	for i in [120,240,360]:Pixel.box(i,256,1,12,Color("324d66"))
 	for p in game.players:
 		if p.human>=0:Pixel.txt("P%d #%02d %s"%[p.human+1,p.data.number,p.data.last_name.left(10)],6+120*p.human,258,colors[p.human])
 	if game.paused:
@@ -212,11 +232,21 @@ func render(game):
 			banner("%d   POWER PLAY GOALS   %d"%game.rules.power_goals,240,237,Pixel.gold)
 	Pixel.show_on(game)
 func banner(msg,x,y,col):
-	Pixel.box(x-3*msg.length()-6,y,msg.length()*6+12,13,Pixel.navy)
+	var w=msg.length()*6+12
+	var lx=x-3*msg.length()-6
+	Pixel.box(lx+1,y+1,w,13,Pixel.ink)
+	Pixel.box(lx,y,w,12,Color("18344e"))
+	Pixel.box(lx,y,w,1,Color("527c98"))
+	Pixel.box(lx,y+11,w,1,Color("09162f"))
 	Pixel.txt(msg,x,y+3,col,1,true)
 func panel(title,msg,detail):
-	Pixel.box(100,103,280,77,Pixel.ink)
+	Pixel.box(103,106,280,77,Color("071329"))
+	Pixel.box(100,103,280,77,Pixel.blue)
+	Pixel.box(102,105,276,73,Color("102640"))
+	Pixel.box(102,105,276,25,Color("183752"))
+	Pixel.box(102,130,276,1,Color("345875"))
 	Pixel.box(100,103,280,2,Pixel.cyan)
+	Pixel.box(100,178,280,1,Color("476b89"))
 	Pixel.txt(title,240,114,Pixel.gold,2,true)
 	Pixel.txt(msg,240,139,Pixel.snow,1,true)
 	Pixel.txt(detail,240,159,Pixel.cyan,1,true)

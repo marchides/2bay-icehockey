@@ -119,13 +119,15 @@ func background(g):
 
 func paint(g):
 	if not g.paused and g.phase in ["drop","live"]:
-		g.draw_circle(stick,radius,Color("0817319e"))
+		g.draw_circle(stick,radius,Color("0c24419e"))
+		g.draw_arc(stick,radius-4,PI,TAU,32,Color("365974cc"),1.2,true)
 		g.draw_arc(stick,radius,0,TAU,48,Color("bcfcffdb"),1.7,true)
 		for i in 4:
 			var v=Vector2.RIGHT.rotated(i*PI/2)
 			g.draw_line(stick+v*radius*.71,stick+v*radius*.9,Pixel.cyan,2)
 		var knob=stick+InputManager.touch_vector*radius*.61
 		g.draw_circle(knob,radius*.39,Color("1f527be5"))
+		g.draw_arc(knob,radius*.32,PI,TAU,20,Color("6cacc0"),1,true)
 		g.draw_arc(knob,radius*.39,0,TAU,28,Pixel.cyan,2,true)
 	for a in visible(g):
 		var pos=keys[a][0]
@@ -134,6 +136,7 @@ func paint(g):
 		if a in [GO,QUIT]:
 			var area=Rect2(pos-Vector2(49,14),Vector2(98,28))
 			g.draw_rect(area,Pixel.cyan if a==GO else Pixel.blue)
+			g.draw_rect(Rect2(area.position+Vector2.ONE,area.size-Vector2(2,2)),Color("e1fffb") if a==GO else Color("416a89"),false,1)
 			label(g,pos,text,Pixel.ink if a==GO else Pixel.snow,12)
 			continue
 		if a==GOALIE:
@@ -145,6 +148,7 @@ func paint(g):
 		if a==4 and g.phase in ["goal","replay","break","attempt","final"]:text="NEXT"
 		var down=InputManager.touch_down.has(a)
 		var tint=TINT.get(a,Pixel.snow)
-		g.draw_circle(pos,r,Color("06152ebd") if not down else tint)
+		g.draw_circle(pos,r,Color("102742c9") if not down else tint)
+		if not down:g.draw_arc(pos,r-4,PI,TAU,28,tint.darkened(.5),1,true)
 		g.draw_arc(pos,r-1,0,TAU,40,tint,2.0,true)
 		label(g,pos,text,Pixel.ink if down else tint,roundi(minf(r*.48,r*2.65/text.length())))
