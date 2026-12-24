@@ -1,0 +1,1366 @@
+{
+  "schema_version": 1,
+  "title": "The Infernal Cup: Production Script",
+  "local_clubs": 55,
+  "alien_unlock": {
+    "state": "locked",
+    "automatic": false
+  },
+  "scenes": {
+    "1": {
+      "title": "Last light on",
+      "visual": "A small suburban rink, late. Tired players drag bags towards the door. RINK ATTENDANT circles on the ice resurfacer. Behind them, the scoreboard blinks to 00:00, then to symbols no one can read.",
+      "lines": [
+        {
+          "speaker": "PLAYER",
+          "text": "Rink attendant, your scoreboard’s having a moment."
+        },
+        {
+          "speaker": "RINK ATTENDANT",
+          "text": "Not my scoreboard. I just do the ice."
+        }
+      ],
+      "art": "res://art/infernal/story/1.png",
+      "next": "Every light goes out except the scoreboard.",
+      "beats": [
+        {
+          "visual": "A small suburban rink, late. Tired players drag bags towards the door. RINK ATTENDANT circles on the ice resurfacer. Behind them, the scoreboard blinks to 00:00, then to symbols no one can read."
+        },
+        {
+          "line": 0
+        },
+        {
+          "line": 1
+        }
+      ]
+    },
+    "2": {
+      "title": "The doors",
+      "visual": "Frost races across the glass. The exit doors swing open onto black sky and a forest that was not there. MALPHAR, a tall, horned referee, steps through. A whistle hangs from his neck on a heavy iron chain.",
+      "lines": [
+        {
+          "speaker": "MALPHAR",
+          "text": "{CLUB_NAME}. You are entered in the Infernal Cup."
+        },
+        {
+          "speaker": "CAPTAIN",
+          "text": "We didn’t enter anything."
+        },
+        {
+          "speaker": "MALPHAR",
+          "text": "Win it, and go home with it. Refuse, and your club may be forgotten. Lose a match, and you may try again."
+        },
+        {
+          "speaker": "GOALKEEPER",
+          "text": "Forgotten by who?"
+        },
+        {
+          "speaker": "MALPHAR",
+          "text": "Everyone. Lace up."
+        }
+      ],
+      "art": "res://art/infernal/story/2.png",
+      "next": "The team walks through the doors, sticks in hand.",
+      "beats": [
+        {
+          "visual": "Frost races across the glass. The exit doors swing open onto black sky and a forest that was not there. MALPHAR, a tall, horned referee, steps through. A whistle hangs from his neck on a heavy iron chain."
+        },
+        {
+          "line": 0
+        },
+        {
+          "line": 1
+        },
+        {
+          "line": 2
+        },
+        {
+          "line": 3
+        },
+        {
+          "line": 4
+        }
+      ]
+    },
+    "3": {
+      "title": "Goblin Geargrinders: arrival",
+      "visual": "A rough rink hacked from a clearing, walled with logs, ringed by dark pines and broken rock. Goblins swarm a contraption of cogs that sharpens skates, mostly.",
+      "lines": [
+        {
+          "speaker": "GOBLIN",
+          "text": "New humans! Soft ones! Can we keep the helmets?"
+        },
+        {
+          "speaker": "CAPTAIN",
+          "text": "After the game. No. Not after the game either."
+        },
+        {
+          "speaker": "MALPHAR",
+          "text": "Ordinary hockey rules. They have been informed repeatedly."
+        }
+      ],
+      "art": "res://art/infernal/story/3.png",
+      "next": "Face-off.",
+      "beats": [
+        {
+          "visual": "A rough rink hacked from a clearing, walled with logs, ringed by dark pines and broken rock. Goblins swarm a contraption of cogs that sharpens skates, mostly."
+        },
+        {
+          "line": 0
+        },
+        {
+          "line": 1
+        },
+        {
+          "line": 2
+        }
+      ],
+      "optional": [
+        {
+          "club": "The Pines Punishers",
+          "lines": [
+            {
+              "speaker": "PLAYER",
+              "text": "Is there a penalty box down here?"
+            },
+            {
+              "speaker": "MALPHAR",
+              "text": "We built an extension when we heard you were coming."
+            }
+          ]
+        }
+      ]
+    },
+    "4": {
+      "title": "Goblin Geargrinders: victory",
+      "visual": "The contraption coughs, collapses and reveals an iron gate hidden behind it. The first of sixteen lamps lights on a towering scoreboard beyond the trees.",
+      "lines": [
+        {
+          "speaker": "GOBLIN",
+          "text": "Good game. Bad helmets. We’ll build better."
+        },
+        {
+          "speaker": "PLAYER",
+          "text": "There are sixteen of those lamps."
+        }
+      ],
+      "art": "res://art/infernal/story/4.png",
+      "next": "The gate grinds open onto a war camp.",
+      "beats": [
+        {
+          "visual": "The contraption coughs, collapses and reveals an iron gate hidden behind it. The first of sixteen lamps lights on a towering scoreboard beyond the trees."
+        },
+        {
+          "line": 0
+        },
+        {
+          "line": 1
+        }
+      ]
+    },
+    "5": {
+      "title": "Orc Iron Outlaws: arrival",
+      "visual": "Firepits and hide banners. Orcs tape their sticks in silence. Their captain lays a dented helmet at centre ice.",
+      "lines": [
+        {
+          "speaker": "ORC CAPTAIN",
+          "text": "You play fair, we play fair."
+        },
+        {
+          "speaker": "CAPTAIN",
+          "text": "And if we don’t?"
+        },
+        {
+          "speaker": "ORC CAPTAIN",
+          "text": "Then you are not worth hitting."
+        }
+      ],
+      "art": "res://art/infernal/story/5.png",
+      "next": "Face-off.",
+      "beats": [
+        {
+          "visual": "Firepits and hide banners. Orcs tape their sticks in silence. Their captain lays a dented helmet at centre ice."
+        },
+        {
+          "line": 0
+        },
+        {
+          "line": 1
+        },
+        {
+          "line": 2
+        }
+      ]
+    },
+    "6": {
+      "title": "Orc Iron Outlaws: victory",
+      "visual": "The orcs tap their sticks on the ice, slow and together. Their captain lifts the helmet and points up the mountain, where enormous footprints climb into cloud.",
+      "lines": [
+        {
+          "speaker": "ORC CAPTAIN",
+          "text": "You stayed standing. We will remember that."
+        }
+      ],
+      "art": "res://art/infernal/story/6.png",
+      "next": "The team follows the footprints.",
+      "beats": [
+        {
+          "visual": "The orcs tap their sticks on the ice, slow and together. Their captain lifts the helmet and points up the mountain, where enormous footprints climb into cloud."
+        },
+        {
+          "line": 0
+        }
+      ]
+    },
+    "7": {
+      "title": "Ogre Overkill: arrival",
+      "visual": "A rink in a quarry. One OGRE sits in the goal crease, filling the view. The actual net is somewhere behind him.",
+      "lines": [
+        {
+          "speaker": "OGRE",
+          "text": "Me goalie."
+        },
+        {
+          "speaker": "PLAYER",
+          "text": "You’re the whole goal, mate."
+        },
+        {
+          "speaker": "OGRE",
+          "text": "(proudly) Big job."
+        }
+      ],
+      "art": "res://art/infernal/story/7.png",
+      "next": "The ogre stands. The ice groans. Face-off.",
+      "beats": [
+        {
+          "visual": "A rink in a quarry. One OGRE sits in the goal crease, filling the view. The actual net is somewhere behind him."
+        },
+        {
+          "line": 0
+        },
+        {
+          "line": 1
+        },
+        {
+          "line": 2
+        }
+      ]
+    },
+    "8": {
+      "title": "Ogre Overkill: victory",
+      "visual": "The ogres sit in a row, baffled. Their goalie peers between his skates, then shifts a boulder to uncover a path into the deepest part of the forest.",
+      "lines": [
+        {
+          "speaker": "OGRE",
+          "text": "Small people go fast. Good small people."
+        },
+        {
+          "speaker": "OGRE",
+          "text": "(quieter) Dogs that way. Not good dogs."
+        }
+      ],
+      "art": "res://art/infernal/story/8.png",
+      "next": "Night falls all at once.",
+      "beats": [
+        {
+          "visual": "The ogres sit in a row, baffled. Their goalie peers between his skates, then shifts a boulder to uncover a path into the deepest part of the forest."
+        },
+        {
+          "line": 0
+        },
+        {
+          "line": 1
+        }
+      ]
+    },
+    "9": {
+      "title": "Feral Fangpack: arrival",
+      "visual": "A frozen pond under a huge moon. Yellow eyes open among the pines, one pair at a time. No crowd. No music.",
+      "lines": [
+        {
+          "speaker": "WEREWOLF CAPTAIN",
+          "text": "We can smell which of you wants to go home."
+        },
+        {
+          "speaker": "GOALKEEPER",
+          "text": "All of us."
+        },
+        {
+          "speaker": "WEREWOLF CAPTAIN",
+          "text": "Good. Run for it."
+        }
+      ],
+      "art": "res://art/infernal/story/9.png",
+      "next": "Face-off.",
+      "beats": [
+        {
+          "visual": "A frozen pond under a huge moon. Yellow eyes open among the pines, one pair at a time. No crowd. No music."
+        },
+        {
+          "line": 0
+        },
+        {
+          "line": 1
+        },
+        {
+          "line": 2
+        }
+      ]
+    },
+    "10": {
+      "title": "Feral Fangpack: victory",
+      "visual": "The wolves bow their heads and melt into the trees. The pond cracks cleanly down the middle. Cold white light rises from underneath.",
+      "lines": [
+        {
+          "speaker": "PLAYER",
+          "text": "Please tell me that’s the way home."
+        },
+        {
+          "speaker": "MALPHAR",
+          "text": "It is the way onwards."
+        }
+      ],
+      "art": "res://art/infernal/story/10.png",
+      "next": "Realm transition.",
+      "beats": [
+        {
+          "visual": "The wolves bow their heads and melt into the trees. The pond cracks cleanly down the middle. Cold white light rises from underneath."
+        },
+        {
+          "line": 0
+        },
+        {
+          "line": 1
+        }
+      ]
+    },
+    "11": {
+      "title": "Transition: beneath the pond",
+      "visual": "A long stair of ice leads down. Four lamps burn on the scoreboard; twelve stay dark. Old skates hang along the walls, hundreds of pairs.",
+      "lines": [
+        {
+          "speaker": "CAPTAIN",
+          "text": "Who do these belong to?"
+        },
+        {
+          "speaker": "MALPHAR",
+          "text": "(without looking) Watch the steps."
+        }
+      ],
+      "art": "res://art/infernal/story/11.png",
+      "next": "A buried rink appears below.",
+      "beats": [
+        {
+          "visual": "A long stair of ice leads down. Four lamps burn on the scoreboard; twelve stay dark. Old skates hang along the walls, hundreds of pairs."
+        },
+        {
+          "line": 0
+        },
+        {
+          "line": 1
+        }
+      ]
+    },
+    "12": {
+      "title": "Revenant Reckoning: arrival",
+      "visual": "A wooden grandstand entombed in ice. A faded team in old jerseys warms up without sound. In a frosted team photograph, one face has been rubbed away. Malphar passes it quickly.",
+      "lines": [
+        {
+          "speaker": "REVENANT",
+          "text": "We were somebody’s local side."
+        },
+        {
+          "speaker": "PLAYER",
+          "text": "Whose?"
+        },
+        {
+          "speaker": "REVENANT",
+          "text": "We can’t remember. Neither can they."
+        }
+      ],
+      "art": "res://art/infernal/story/12.png",
+      "next": "Face-off.",
+      "beats": [
+        {
+          "visual": "A wooden grandstand entombed in ice. A faded team in old jerseys warms up without sound. In a frosted team photograph, one face has been rubbed away. Malphar passes it quickly."
+        },
+        {
+          "line": 0
+        },
+        {
+          "line": 1
+        },
+        {
+          "line": 2
+        }
+      ]
+    },
+    "13": {
+      "title": "Revenant Reckoning: victory",
+      "visual": "The ghosts sit together on their old bench. For the first time, they take off their gloves. Their captain’s eyes close.",
+      "lines": [
+        {
+          "speaker": "REVENANT",
+          "text": "A final siren. I had forgotten how quiet it is after."
+        },
+        {
+          "speaker": "CAPTAIN",
+          "text": "How long have you been playing?"
+        },
+        {
+          "speaker": "REVENANT",
+          "text": "Ask your referee."
+        }
+      ],
+      "art": "res://art/infernal/story/13.png",
+      "next": "Malphar blows his whistle. A crypt door opens.",
+      "beats": [
+        {
+          "visual": "The ghosts sit together on their old bench. For the first time, they take off their gloves. Their captain’s eyes close."
+        },
+        {
+          "line": 0
+        },
+        {
+          "line": 1
+        },
+        {
+          "line": 2
+        }
+      ]
+    },
+    "14": {
+      "title": "Bonebreak Battalion: arrival",
+      "visual": "Skeletons stand in perfect ranks. One sneezes, somehow, and his jaw skates away. The formation does not move.",
+      "lines": [
+        {
+          "speaker": "SERGEANT",
+          "text": "Left wing! Retrieve that man’s face!"
+        },
+        {
+          "speaker": "SKELETON",
+          "text": "Sir, which left, sir?"
+        },
+        {
+          "speaker": "GOALKEEPER",
+          "text": "I needed this."
+        }
+      ],
+      "art": "res://art/infernal/story/14.png",
+      "next": "Face-off.",
+      "beats": [
+        {
+          "visual": "Skeletons stand in perfect ranks. One sneezes, somehow, and his jaw skates away. The formation does not move."
+        },
+        {
+          "line": 0
+        },
+        {
+          "line": 1
+        },
+        {
+          "line": 2
+        }
+      ]
+    },
+    "15": {
+      "title": "Bonebreak Battalion: victory",
+      "visual": "The battalion falls apart in one neat pile per soldier. A helmeted skull points to a bridge of blue ice.",
+      "lines": [
+        {
+          "speaker": "SERGEANT",
+          "text": "Tactical disassembly! Well fought!"
+        }
+      ],
+      "art": "res://art/infernal/story/15.png",
+      "next": "The team crosses the bridge.",
+      "beats": [
+        {
+          "visual": "The battalion falls apart in one neat pile per soldier. A helmeted skull points to a bridge of blue ice."
+        },
+        {
+          "line": 0
+        }
+      ]
+    },
+    "16": {
+      "title": "Ice Demon Impalers: arrival",
+      "visual": "A rink like cut glass under an aurora. The demons skate a flawless pattern, leaving a single shared line in the ice.",
+      "lines": [
+        {
+          "speaker": "DEMON CAPTAIN",
+          "text": "You skate as if each stride were a question."
+        },
+        {
+          "speaker": "PLAYER",
+          "text": "Mostly it is."
+        },
+        {
+          "speaker": "DEMON CAPTAIN",
+          "text": "We answered ours long ago."
+        }
+      ],
+      "art": "res://art/infernal/story/16.png",
+      "next": "Face-off.",
+      "beats": [
+        {
+          "visual": "A rink like cut glass under an aurora. The demons skate a flawless pattern, leaving a single shared line in the ice."
+        },
+        {
+          "line": 0
+        },
+        {
+          "line": 1
+        },
+        {
+          "line": 2
+        }
+      ]
+    },
+    "17": {
+      "title": "Ice Demon Impalers: victory",
+      "visual": "The demon captain studies the messy, crossing tracks left by the humans. She traces one with her stick.",
+      "lines": [
+        {
+          "speaker": "DEMON CAPTAIN",
+          "text": "Untidy."
+        },
+        {
+          "speaker": "DEMON CAPTAIN",
+          "text": "I could not predict it."
+        }
+      ],
+      "art": "res://art/infernal/story/17.png",
+      "next": "She opens a tall door carved with swords.",
+      "beats": [
+        {
+          "visual": "The demon captain studies the messy, crossing tracks left by the humans. She traces one with her stick."
+        },
+        {
+          "line": 0
+        },
+        {
+          "line": 1
+        }
+      ]
+    },
+    "18": {
+      "title": "Death Knight Doombringers: arrival",
+      "visual": "A frozen throne hall turned into a rink. Armoured knights plant their sticks like swords. The KNIGHT COMMANDER faces Malphar first.",
+      "lines": [
+        {
+          "speaker": "COMMANDER",
+          "text": "Referee. You stood differently, once."
+        },
+        {
+          "speaker": "MALPHAR",
+          "text": "Conduct your warm-up."
+        },
+        {
+          "speaker": "COMMANDER",
+          "text": "(to the team) Give us your best. To offer less is insult."
+        }
+      ],
+      "art": "res://art/infernal/story/18.png",
+      "next": "Face-off.",
+      "beats": [
+        {
+          "visual": "A frozen throne hall turned into a rink. Armoured knights plant their sticks like swords. The KNIGHT COMMANDER faces Malphar first."
+        },
+        {
+          "line": 0
+        },
+        {
+          "line": 1
+        },
+        {
+          "line": 2
+        }
+      ]
+    },
+    "19": {
+      "title": "Death Knight Doombringers: victory",
+      "visual": "The knights kneel. The commander removes his helm and there is only pale light inside.",
+      "lines": [
+        {
+          "speaker": "COMMANDER",
+          "text": "You were afraid, and you came back out for every shift."
+        },
+        {
+          "speaker": "COMMANDER",
+          "text": "Pass, {CLUB_NICKNAME}. With honour."
+        }
+      ],
+      "art": "res://art/infernal/story/19.png",
+      "next": "Realm transition.",
+      "beats": [
+        {
+          "visual": "The knights kneel. The commander removes his helm and there is only pale light inside."
+        },
+        {
+          "line": 0
+        },
+        {
+          "line": 1
+        }
+      ]
+    },
+    "20": {
+      "title": "Transition: the furnace road",
+      "visual": "The hall floor splits. Eight lamps burn; eight stay dark. A black iron lift descends past rivers of fire. Malphar’s cuff slides back, showing a chain burned into his wrist. He covers it.",
+      "lines": [
+        {
+          "speaker": "GOALKEEPER",
+          "text": "That hurt?"
+        },
+        {
+          "speaker": "MALPHAR",
+          "text": "Not recently."
+        }
+      ],
+      "art": "res://art/infernal/story/20.png",
+      "next": "The lift doors open to a deafening roar.",
+      "beats": [
+        {
+          "visual": "The hall floor splits. Eight lamps burn; eight stay dark. A black iron lift descends past rivers of fire. Malphar’s cuff slides back, showing a chain burned into his wrist. He covers it."
+        },
+        {
+          "line": 0
+        },
+        {
+          "line": 1
+        }
+      ]
+    },
+    "21": {
+      "title": "Imp Inferno: arrival",
+      "visual": "A vast obsidian arena, gold-lit private boxes, thousands of demons. Imps are inside the team’s bags, wearing their socks.",
+      "lines": [
+        {
+          "speaker": "IMP",
+          "text": "Is this yours? Is it? It’s mine. Is it yours?"
+        },
+        {
+          "speaker": "CAPTAIN",
+          "text": "Give him the sock. He’s earned it."
+        }
+      ],
+      "art": "res://art/infernal/story/21.png",
+      "next": "Face-off.",
+      "beats": [
+        {
+          "visual": "A vast obsidian arena, gold-lit private boxes, thousands of demons. Imps are inside the team’s bags, wearing their socks."
+        },
+        {
+          "line": 0
+        },
+        {
+          "line": 1
+        }
+      ]
+    },
+    "22": {
+      "title": "Imp Inferno: victory",
+      "visual": "The imps burst into tears, then fireworks, then a conga line that leads straight to the next tunnel.",
+      "lines": [
+        {
+          "speaker": "IMP",
+          "text": "Again! Again! Not now. Now?"
+        }
+      ],
+      "art": "res://art/infernal/story/22.png",
+      "next": "The tunnel grows hot. The imps stop at its mouth.",
+      "beats": [
+        {
+          "visual": "The imps burst into tears, then fireworks, then a conga line that leads straight to the next tunnel."
+        },
+        {
+          "line": 0
+        }
+      ]
+    },
+    "23": {
+      "title": "Hell Knight Hellfire: arrival",
+      "visual": "Columns of flame. Huge armoured knights strike their sticks once, and the arena falls silent.",
+      "lines": [
+        {
+          "speaker": "HELL KNIGHT",
+          "text": "This crowd came to watch you break."
+        },
+        {
+          "speaker": "PLAYER",
+          "text": "Long way to come for that."
+        },
+        {
+          "speaker": "HELL KNIGHT",
+          "text": "We will not waste their journey."
+        }
+      ],
+      "art": "res://art/infernal/story/23.png",
+      "next": "Face-off.",
+      "beats": [
+        {
+          "visual": "Columns of flame. Huge armoured knights strike their sticks once, and the arena falls silent."
+        },
+        {
+          "line": 0
+        },
+        {
+          "line": 1
+        },
+        {
+          "line": 2
+        }
+      ]
+    },
+    "24": {
+      "title": "Hell Knight Hellfire: victory",
+      "visual": "The flames sink to coals. Part of the crowd rises for the humans, unsure whether this is allowed. Every torch then dies.",
+      "lines": [
+        {
+          "speaker": "HELL KNIGHT",
+          "text": "You earned the noise. Enjoy it now."
+        },
+        {
+          "speaker": "HELL KNIGHT",
+          "text": "The next ones take it away."
+        }
+      ],
+      "art": "res://art/infernal/story/24.png",
+      "next": "The team walks into the dark.",
+      "beats": [
+        {
+          "visual": "The flames sink to coals. Part of the crowd rises for the humans, unsure whether this is allowed. Every torch then dies."
+        },
+        {
+          "line": 0
+        },
+        {
+          "line": 1
+        }
+      ]
+    },
+    "25": {
+      "title": "Void Wraiths: arrival",
+      "visual": "No walls, no crowd, only a lit sheet of ice. Each breath rises and becomes a shadow wearing a blank jersey.",
+      "lines": [
+        {
+          "speaker": "WRAITH",
+          "text": "You will look foolish. Everyone will see."
+        },
+        {
+          "speaker": "WRAITH",
+          "text": "They will need you, and you will be a step late."
+        },
+        {
+          "speaker": "WRAITH",
+          "text": "You are never going home."
+        },
+        {
+          "speaker": "CAPTAIN",
+          "text": "Maybe. Stay close to each other."
+        }
+      ],
+      "art": "res://art/infernal/story/25.png",
+      "next": "Face-off.",
+      "beats": [
+        {
+          "visual": "No walls, no crowd, only a lit sheet of ice. Each breath rises and becomes a shadow wearing a blank jersey."
+        },
+        {
+          "line": 0
+        },
+        {
+          "line": 1
+        },
+        {
+          "line": 2
+        },
+        {
+          "line": 3
+        }
+      ]
+    },
+    "26": {
+      "title": "Void Wraiths: victory",
+      "visual": "The shadows thin. One drifts to Malphar and whispers. For once, he flinches.",
+      "lines": [
+        {
+          "speaker": "WRAITH",
+          "text": "He fears that you will stop."
+        },
+        {
+          "speaker": "PLAYER",
+          "text": "Stop what?"
+        },
+        {
+          "speaker": "MALPHAR",
+          "text": "(quietly) One more in this realm."
+        }
+      ],
+      "art": "res://art/infernal/story/26.png",
+      "next": "The darkness lifts onto a canyon of carved giants.",
+      "beats": [
+        {
+          "visual": "The shadows thin. One drifts to Malphar and whispers. For once, he flinches."
+        },
+        {
+          "line": 0
+        },
+        {
+          "line": 1
+        },
+        {
+          "line": 2
+        }
+      ]
+    },
+    "27": {
+      "title": "Stone Demon Smashers: arrival",
+      "visual": "A rink between cliffs. What looked like the cliffs stand up. Behind them, a colossal carving shows a horned captain with its face broken off.",
+      "lines": [
+        {
+          "speaker": "STONE DEMON",
+          "text": "We. Do not. Move."
+        },
+        {
+          "speaker": "GOALKEEPER",
+          "text": "You just did."
+        },
+        {
+          "speaker": "STONE DEMON",
+          "text": "(long pause) Not for you."
+        }
+      ],
+      "art": "res://art/infernal/story/27.png",
+      "next": "Face-off.",
+      "beats": [
+        {
+          "visual": "A rink between cliffs. What looked like the cliffs stand up. Behind them, a colossal carving shows a horned captain with its face broken off."
+        },
+        {
+          "line": 0
+        },
+        {
+          "line": 1
+        },
+        {
+          "line": 2
+        }
+      ]
+    },
+    "28": {
+      "title": "Stone Demon Smashers: victory",
+      "visual": "The largest demon drops to one knee. A crack runs from him up the canyon wall, which opens like a great door on ice and flame.",
+      "lines": [
+        {
+          "speaker": "STONE DEMON",
+          "text": "Moved."
+        }
+      ],
+      "art": "res://art/infernal/story/28.png",
+      "next": "Realm transition.",
+      "beats": [
+        {
+          "visual": "The largest demon drops to one knee. A crack runs from him up the canyon wall, which opens like a great door on ice and flame."
+        },
+        {
+          "line": 0
+        }
+      ]
+    },
+    "29": {
+      "title": "Transition: the last four",
+      "visual": "A bridge to a monumental arena hung with ancient banners. The Great Scoreboard fills the sky: twelve lamps lit, four dark.",
+      "lines": [
+        {
+          "speaker": "CAPTAIN",
+          "text": "You picked us. Why?"
+        },
+        {
+          "speaker": "MALPHAR",
+          "text": "Ask me when there is one lamp left."
+        }
+      ],
+      "art": "res://art/infernal/story/29.png",
+      "next": "Wings beat overhead.",
+      "beats": [
+        {
+          "visual": "A bridge to a monumental arena hung with ancient banners. The Great Scoreboard fills the sky: twelve lamps lit, four dark."
+        },
+        {
+          "line": 0
+        },
+        {
+          "line": 1
+        }
+      ]
+    },
+    "30": {
+      "title": "Bloodwing Berserkers: arrival",
+      "visual": "Archfiends land one by one with wings spread, then fold them to take the ice.",
+      "lines": [
+        {
+          "speaker": "BERSERKER",
+          "text": "Look at them! Borrowed courage and old tape!"
+        },
+        {
+          "speaker": "PLAYER",
+          "text": "The tape’s new."
+        },
+        {
+          "speaker": "BERSERKER",
+          "text": "It will not save you!"
+        }
+      ],
+      "art": "res://art/infernal/story/30.png",
+      "next": "Face-off.",
+      "beats": [
+        {
+          "visual": "Archfiends land one by one with wings spread, then fold them to take the ice."
+        },
+        {
+          "line": 0
+        },
+        {
+          "line": 1
+        },
+        {
+          "line": 2
+        }
+      ]
+    },
+    "31": {
+      "title": "Bloodwing Berserkers: victory",
+      "visual": "The thirteenth lamp lights. Three remain. The Berserkers wrap themselves in their wings, sulking magnificently.",
+      "lines": [
+        {
+          "speaker": "BERSERKER",
+          "text": "Tell no one."
+        }
+      ],
+      "art": "res://art/infernal/story/31.png",
+      "next": "A gilded gate opens.",
+      "beats": [
+        {
+          "visual": "The thirteenth lamp lights. Three remain. The Berserkers wrap themselves in their wings, sulking magnificently."
+        },
+        {
+          "line": 0
+        }
+      ]
+    },
+    "32": {
+      "title": "Abyssal Assault: arrival",
+      "visual": "Spotless black uniforms, gold trim, officials bowing. A demon in the owner’s box tears up a sheet of paper marked with the humans’ crest.",
+      "lines": [
+        {
+          "speaker": "ASSAULT CAPTAIN",
+          "text": "The result has already been arranged."
+        },
+        {
+          "speaker": "MALPHAR",
+          "text": "Not with me."
+        },
+        {
+          "speaker": "ASSAULT CAPTAIN",
+          "text": "You were always sentimental about small clubs."
+        }
+      ],
+      "art": "res://art/infernal/story/32.png",
+      "next": "Face-off.",
+      "beats": [
+        {
+          "visual": "Spotless black uniforms, gold trim, officials bowing. A demon in the owner’s box tears up a sheet of paper marked with the humans’ crest."
+        },
+        {
+          "line": 0
+        },
+        {
+          "line": 1
+        },
+        {
+          "line": 2
+        }
+      ]
+    },
+    "33": {
+      "title": "Abyssal Assault: victory",
+      "visual": "The fourteenth lamp lights. The owner’s box shutters slam. Two lamps remain.",
+      "lines": [
+        {
+          "speaker": "ASSAULT CAPTAIN",
+          "text": "That was not in the agreement."
+        },
+        {
+          "speaker": "CAPTAIN",
+          "text": "We never read it."
+        }
+      ],
+      "art": "res://art/infernal/story/33.png",
+      "next": "Snow begins to fall inside the arena.",
+      "beats": [
+        {
+          "visual": "The fourteenth lamp lights. The owner’s box shutters slam. Two lamps remain."
+        },
+        {
+          "line": 0
+        },
+        {
+          "line": 1
+        }
+      ]
+    },
+    "34": {
+      "title": "The Eternal Guard: arrival",
+      "visual": "Old champions in patched, colourless jerseys step from the banners. They salute Malphar, not the crowd.",
+      "lines": [
+        {
+          "speaker": "ELDER GUARD",
+          "text": "Captain."
+        },
+        {
+          "speaker": "MALPHAR",
+          "text": "Referee."
+        },
+        {
+          "speaker": "ELDER GUARD",
+          "text": "Before there was a league, before there was a Cup, you were neither too proud to play nor free to stop."
+        }
+      ],
+      "art": "res://art/infernal/story/34.png",
+      "next": "Face-off.",
+      "beats": [
+        {
+          "visual": "Old champions in patched, colourless jerseys step from the banners. They salute Malphar, not the crowd."
+        },
+        {
+          "line": 0
+        },
+        {
+          "line": 1
+        },
+        {
+          "line": 2
+        }
+      ]
+    },
+    "35": {
+      "title": "The Eternal Guard: victory",
+      "visual": "The elder places a cracked wooden stick in the captain’s hands. The fifteenth lamp lights. One remains.",
+      "lines": [
+        {
+          "speaker": "ELDER GUARD",
+          "text": "He made a covenant to keep his team remembered. It keeps them here."
+        },
+        {
+          "speaker": "CAPTAIN",
+          "text": "And him?"
+        },
+        {
+          "speaker": "ELDER GUARD",
+          "text": "Until someone beats them."
+        }
+      ],
+      "art": "res://art/infernal/story/35.png",
+      "next": "The arena turns towards Malphar.",
+      "beats": [
+        {
+          "visual": "The elder places a cracked wooden stick in the captain’s hands. The fifteenth lamp lights. One remains."
+        },
+        {
+          "line": 0
+        },
+        {
+          "line": 1
+        },
+        {
+          "line": 2
+        }
+      ]
+    },
+    "36": {
+      "title": "The Infernal Kings: arrival",
+      "visual": "Malphar lifts the chain from his neck and hangs the whistle on the Great Scoreboard, which will now officiate. The stripes fall away. Beneath is a worn captain’s jersey. The Infernal Kings rise behind him.",
+      "lines": [
+        {
+          "speaker": "CAPTAIN",
+          "text": "One lamp left. Why us?"
+        },
+        {
+          "speaker": "MALPHAR",
+          "text": "You are not heroes. You keep turning up."
+        },
+        {
+          "speaker": "GOALKEEPER",
+          "text": "So let us win."
+        },
+        {
+          "speaker": "MALPHAR",
+          "text": "A gift will not break it. I am going to try very hard."
+        }
+      ],
+      "art": "res://art/infernal/story/36.png",
+      "next": "The whistle blows by itself. Face-off.",
+      "beats": [
+        {
+          "visual": "Malphar lifts the chain from his neck and hangs the whistle on the Great Scoreboard, which will now officiate. The stripes fall away. Beneath is a worn captain’s jersey. The Infernal Kings rise behind him."
+        },
+        {
+          "line": 0
+        },
+        {
+          "line": 1
+        },
+        {
+          "line": 2
+        },
+        {
+          "line": 3
+        }
+      ]
+    },
+    "37": {
+      "title": "The last lamp",
+      "visual": "Silence. The sixteenth lamp lights. The chain on Malphar’s wrist falls to the ice. He looks at it for a long moment, then offers his hand. Behind him the Kings remove their helmets.",
+      "lines": [
+        {
+          "speaker": "MALPHAR",
+          "text": "Well played."
+        },
+        {
+          "speaker": "CAPTAIN",
+          "text": "You all right?"
+        },
+        {
+          "speaker": "MALPHAR",
+          "text": "I don’t know. It has been some time."
+        }
+      ],
+      "art": "res://art/infernal/story/37.png",
+      "next": "The Cup descends.",
+      "beats": [
+        {
+          "visual": "Silence. The sixteenth lamp lights. The chain on Malphar’s wrist falls to the ice. He looks at it for a long moment, then offers his hand. Behind him the Kings remove their helmets."
+        },
+        {
+          "line": 0
+        },
+        {
+          "line": 1
+        },
+        {
+          "line": 2
+        }
+      ]
+    },
+    "38": {
+      "title": "The names inside",
+      "visual": "The team lifts the Cup. Inside the bowl are tiny engraved club names, crowded and worn. The Revenants’ crest is among them. The Cup begins to glow, waiting.",
+      "lines": [
+        {
+          "speaker": "PLAYER",
+          "text": "It wants a wish."
+        },
+        {
+          "speaker": "CAPTAIN",
+          "text": "Put them back up there. All of them."
+        }
+      ],
+      "art": "res://art/infernal/story/38.png",
+      "next": "Name after name blazes across the Great Scoreboard. In the stands, old players remember themselves and embrace.",
+      "beats": [
+        {
+          "visual": "The team lifts the Cup. Inside the bowl are tiny engraved club names, crowded and worn. The Revenants’ crest is among them. The Cup begins to glow, waiting."
+        },
+        {
+          "line": 0
+        },
+        {
+          "line": 1
+        }
+      ]
+    },
+    "39": {
+      "title": "Home",
+      "visual": "The little clubroom. The clock has barely moved. The Cup sits on the bar beside a bag of ice. The players slump in half their gear, saying nothing. Hold on this.\nRINK ATTENDANT leans in, considers the most sacred trophy in four realms, and slides a coaster under it.",
+      "lines": [
+        {
+          "speaker": "GOALKEEPER",
+          "text": "Did that happen?"
+        },
+        {
+          "speaker": "CAPTAIN",
+          "text": "(turning the Cup) Look. We’re in here now."
+        },
+        {
+          "speaker": "RINK ATTENDANT",
+          "text": "You’ll mark the bar."
+        }
+      ],
+      "art": "res://art/infernal/story/39.png",
+      "next": "Credits over the empty rink. One warm light stays on.",
+      "beats": [
+        {
+          "visual": "The little clubroom. The clock has barely moved. The Cup sits on the bar beside a bag of ice. The players slump in half their gear, saying nothing. Hold on this."
+        },
+        {
+          "line": 0
+        },
+        {
+          "line": 1
+        },
+        {
+          "visual": "RINK ATTENDANT leans in, considers the most sacred trophy in four realms, and slides a coaster under it."
+        },
+        {
+          "line": 2
+        }
+      ]
+    },
+    "A1": {
+      "title": "Interruption",
+      "visual": "A green beam punches through the sky and lifts RINK ATTENDANT, still seated on the ice resurfacer. A second beam takes the team. They land in an orbital rink, Earth turning beyond the windows.",
+      "lines": [
+        {
+          "speaker": "ALIEN",
+          "text": "We have observed your tournament. We have also observed your ice vehicle."
+        },
+        {
+          "speaker": "RINK ATTENDANT",
+          "text": "You scratch it, you bought it."
+        },
+        {
+          "speaker": "ALIEN",
+          "text": "One match. Then return. Probably with all your parts."
+        }
+      ],
+      "art": "res://art/infernal/story/A1.png",
+      "next": "Face-off under normal hockey physics.",
+      "beats": [
+        {
+          "visual": "A green beam punches through the sky and lifts RINK ATTENDANT, still seated on the ice resurfacer. A second beam takes the team. They land in an orbital rink, Earth turning beyond the windows."
+        },
+        {
+          "line": 0
+        },
+        {
+          "line": 1
+        },
+        {
+          "line": 2
+        }
+      ]
+    },
+    "A2": {
+      "title": "Victory",
+      "visual": "The aliens applaud with far too many hands and present a small glowing puck.",
+      "lines": [
+        {
+          "speaker": "ALIEN",
+          "text": "You may keep this. Do not incubate it."
+        }
+      ],
+      "art": "res://art/infernal/story/A2.png",
+      "next": "The beam returns everyone to the point they left.",
+      "beats": [
+        {
+          "visual": "The aliens applaud with far too many hands and present a small glowing puck."
+        },
+        {
+          "line": 0
+        }
+      ]
+    },
+    "A3": {
+      "title": "Defeat and return",
+      "visual": "The aliens pose for a photograph with the ice resurfacer. The team stands politely outside the frame.",
+      "lines": [
+        {
+          "speaker": "ALIEN",
+          "text": "Excellent visit. You may challenge us again."
+        },
+        {
+          "speaker": "RINK ATTENDANT",
+          "text": "Not with my fuel, we won’t."
+        }
+      ],
+      "art": "res://art/infernal/story/A3.png",
+      "next": "Return to the campaign. No progress is lost and no lamp changes.",
+      "beats": [
+        {
+          "visual": "The aliens pose for a photograph with the ice resurfacer. The team stands politely outside the frame."
+        },
+        {
+          "line": 0
+        },
+        {
+          "line": 1
+        }
+      ]
+    }
+  },
+  "retry": [
+    {
+      "realm": 0,
+      "lines": [
+        {
+          "speaker": "MALPHAR",
+          "text": "Defeat recorded. Temporarily."
+        },
+        {
+          "speaker": "CAPTAIN",
+          "text": "Again."
+        }
+      ]
+    },
+    {
+      "realm": 1,
+      "lines": [
+        {
+          "speaker": "REVENANT",
+          "text": "Get up. We remember that part."
+        },
+        {
+          "speaker": "PLAYER",
+          "text": "One more."
+        }
+      ]
+    },
+    {
+      "realm": 2,
+      "lines": [
+        {
+          "speaker": "MALPHAR",
+          "text": "The crowd has begun leaving early."
+        },
+        {
+          "speaker": "GOALKEEPER",
+          "text": "Call them back."
+        }
+      ]
+    },
+    {
+      "realm": 3,
+      "lines": [
+        {
+          "speaker": "MALPHAR",
+          "text": "Nothing is finished. Are you?"
+        },
+        {
+          "speaker": "CAPTAIN",
+          "text": "No."
+        }
+      ]
+    },
+    {
+      "realm": "any",
+      "lines": [
+        {
+          "speaker": "MALPHAR",
+          "text": "You may try again. I have checked. Twice."
+        }
+      ]
+    }
+  ]
+}
