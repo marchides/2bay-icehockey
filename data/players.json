@@ -4927,5 +4927,191 @@
 			"checking": 54,
 			"puck_control": 75
 		}
+	},
+	{
+		"id": 318,
+		"team_id": 53,
+		"first_name": "Mason",
+		"last_name": "Reid",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 78,
+			"positioning": 76
+		}
+	},
+	{
+		"id": 319,
+		"team_id": 53,
+		"first_name": "Eli",
+		"last_name": "Kwan",
+		"number": 19,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 83,
+			"shot": 81,
+			"passing": 76,
+			"checking": 75,
+			"puck_control": 80
+		}
+	},
+	{
+		"id": 320,
+		"team_id": 53,
+		"first_name": "Noah",
+		"last_name": "Fletcher",
+		"number": 27,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 80,
+			"shot": 74,
+			"passing": 79,
+			"checking": 72,
+			"puck_control": 83
+		}
+	},
+	{
+		"id": 321,
+		"team_id": 53,
+		"first_name": "Rory",
+		"last_name": "Singh",
+		"number": 86,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 86,
+			"shot": 84,
+			"passing": 69,
+			"checking": 67,
+			"puck_control": 79
+		}
+	},
+	{
+		"id": 322,
+		"team_id": 53,
+		"first_name": "Finn",
+		"last_name": "Hawke",
+		"number": 4,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 68,
+			"shot": 71,
+			"passing": 74,
+			"checking": 88,
+			"puck_control": 71
+		}
+	},
+	{
+		"id": 323,
+		"team_id": 53,
+		"first_name": "Leo",
+		"last_name": "Park",
+		"number": 55,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 74,
+			"shot": 69,
+			"passing": 80,
+			"checking": 83,
+			"puck_control": 75
+		}
+	},
+	{
+		"id": 324,
+		"team_id": 54,
+		"first_name": "Theo",
+		"last_name": "Brooks",
+		"number": 1,
+		"position": "G",
+		"is_goalie": true,
+		"stats": {
+			"reflexes": 80,
+			"positioning": 75
+		}
+	},
+	{
+		"id": 325,
+		"team_id": 54,
+		"first_name": "Arlo",
+		"last_name": "Nguyen",
+		"number": 19,
+		"position": "C",
+		"is_goalie": false,
+		"stats": {
+			"speed": 82,
+			"shot": 80,
+			"passing": 82,
+			"checking": 74,
+			"puck_control": 79
+		}
+	},
+	{
+		"id": 326,
+		"team_id": 54,
+		"first_name": "Isaac",
+		"last_name": "Cruz",
+		"number": 27,
+		"position": "LW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 87,
+			"shot": 78,
+			"passing": 73,
+			"checking": 66,
+			"puck_control": 81
+		}
+	},
+	{
+		"id": 327,
+		"team_id": 54,
+		"first_name": "Jai",
+		"last_name": "West",
+		"number": 86,
+		"position": "RW",
+		"is_goalie": false,
+		"stats": {
+			"speed": 82,
+			"shot": 85,
+			"passing": 73,
+			"checking": 71,
+			"puck_control": 79
+		}
+	},
+	{
+		"id": 328,
+		"team_id": 54,
+		"first_name": "Luca",
+		"last_name": "Patel",
+		"number": 4,
+		"position": "LD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 70,
+			"shot": 75,
+			"passing": 72,
+			"checking": 85,
+			"puck_control": 70
+		}
+	},
+	{
+		"id": 329,
+		"team_id": 54,
+		"first_name": "Otis",
+		"last_name": "Gray",
+		"number": 55,
+		"position": "RD",
+		"is_goalie": false,
+		"stats": {
+			"speed": 73,
+			"shot": 70,
+			"passing": 82,
+			"checking": 80,
+			"puck_control": 74
+		}
 	}
 ]

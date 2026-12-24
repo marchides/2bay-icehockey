@@ -1,7 +1,9 @@
 extends Node
 var SAVE_PATH = "user://bays_test_v2.json" if "res://src/scenes/test_runner.tscn" in OS.get_cmdline_args() else "user://bays_arcade_v2.json"
 var config = {}
+const CLUB_COUNT=55
 var clubs = []
+var club_order = []
 var rosters = []
 var areas = []
 var custom = []
@@ -27,8 +29,8 @@ func _ready():
 	var teams = read_json("res://data/teams.json")
 	var players = read_json("res://data/players.json")
 	var league = read_json("res://data/league.json")
-	error="Check data files - expected 53 clubs"
-	if not teams is Array or teams.size()!=53 or not players is Array or not league is Dictionary or not league.get("areas") is Dictionary:return
+	error="Check data files - expected 55 clubs"
+	if not teams is Array or teams.size()!=CLUB_COUNT or not players is Array or not league is Dictionary or not league.get("areas") is Dictionary:return
 	areas=league.areas.keys()
 	for i in teams.size():
 		var t=teams[i]
@@ -37,10 +39,13 @@ func _ready():
 		if t.nickname.begins_with(t.name+" "):t.full_name=t.nickname
 		rosters.append([])
 	clubs=teams
+	for a in areas:
+		for club in clubs:
+			if club.area==a:club_order.append(int(club.id))
 	error="Check players.json - invalid roster"
 	for p in players:
 		if not p is Dictionary or not p.has_all(["team_id","stats","is_goalie","number","last_name","first_name"]):return
-		if int(p.team_id)<0 or int(p.team_id)>=53:return
+		if int(p.team_id)<0 or int(p.team_id)>=clubs.size():return
 		if not p.stats is Dictionary or not p.stats.has_all(["reflexes","positioning"] if p.is_goalie else ["speed","shot","passing","checking","puck_control"]):return
 		if p.is_goalie:rosters[int(p.team_id)].push_front(p)
 		else:rosters[int(p.team_id)].append(p)
@@ -63,7 +68,7 @@ func _ready():
 				var p=saved.custom[i]
 				if not p is Dictionary or not p.has_all(["first_name","team_id","number","position","is_goalie"]):continue
 				if not p.first_name is String or not p.position in ["C","LW","RW","LD","RD","G"]:continue
-				if not (p.team_id is float or p.team_id is int) or p.team_id<0 or p.team_id>=53:continue
+				if not (p.team_id is float or p.team_id is int) or p.team_id<0 or p.team_id>=clubs.size():continue
 				if not (p.number is float or p.number is int):continue
 				custom[i]={"first_name":p.first_name.left(16),"position":p.position,"number":clampi(int(p.number),0,99),"team_id":int(p.team_id),"is_goalie":p.position=="G"}
 		if saved.get("difficulty") is float or saved.get("difficulty") is int:difficulty=clampi(int(saved.difficulty),0,2)

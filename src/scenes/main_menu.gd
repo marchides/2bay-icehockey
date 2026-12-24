@@ -111,8 +111,8 @@ func _input(e):
 			dirty=true
 			return
 		if page=="pick" and k>=KEY_A and k<=KEY_Z and not (data.mode=="Season" and k==KEY_R and pending.size()>0):
-			for i in 53:
-				var id=(sel+1+i)%53
+			for i in data.club_order.size():
+				var id=data.club_order[(data.club_order.find(sel)+1+i)%data.club_order.size()]
 				if data.clubs[id].name.to_upper().begins_with(char(k)):sel=id;break
 			dirty=true
 			return
@@ -138,10 +138,10 @@ func handle(k):
 	var dy=int(k==KEY_DOWN)-int(k==KEY_UP)
 	var dx=int(k==KEY_RIGHT)-int(k==KEY_LEFT)
 	var ok=k in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]
-	var count={"main":7,"guide":1,"season":3,"pick":53,"line":6,"table":3,"stand":53,"options":12,"keys":11,"custom":20,"edit":5}[page]
+	var count={"main":7,"guide":1,"season":3,"pick":data.clubs.size(),"line":6,"table":3,"stand":data.clubs.size(),"options":12,"keys":11,"custom":20,"edit":5}[page]
 	if page=="stand":count=league.ranked(data.areas[area]).size()
 	if dy!=0:
-		sel=posmod(sel+dy,count)
+		sel=data.club_order[posmod(data.club_order.find(sel)+dy,count)] if page=="pick" else posmod(sel+dy,count)
 		confirm=false
 		return
 	match page:
@@ -173,11 +173,11 @@ func handle(k):
 		"pick":
 			if dx!=0:
 				var next=posmod(data.areas.find(data.clubs[sel].area)+dx,3)
-				for i in 53:
+				for i in data.club_order:
 					if data.clubs[i].area==data.areas[next]:sel=i;return
 			if k==KEY_TAB:
-				sel=randi_range(0,52)
-				while sel in pending:sel=randi_range(0,52)
+				sel=randi_range(0,data.clubs.size()-1)
+				while sel in pending:sel=randi_range(0,data.clubs.size()-1)
 			if data.mode=="Season" and k==KEY_R and pending.size()>0:
 				league.start(pending);go("table");return
 			if not ok:return
@@ -190,7 +190,7 @@ func handle(k):
 			elif data.mode=="Quick Cup" or pending.size()==4:
 				league.start(pending,data.mode=="Quick Cup")
 				go("table")
-			else:sel=posmod(sel+1,53)
+			else:sel=data.club_order[posmod(data.club_order.find(sel)+1,data.club_order.size())]
 		"table":
 			if not ok:return
 			if sel==2:go("main")
@@ -264,7 +264,7 @@ func handle(k):
 			elif dx:
 				if sel==1:editing.number=posmod(int(editing.number)+dx,100)
 				if sel==2:editing.position=POS[posmod(POS.find(editing.position)+dx,6)]
-				if sel==3:editing.team_id=posmod(int(editing.team_id)+dx,53)
+				if sel==3:editing.team_id=data.club_order[posmod(data.club_order.find(int(editing.team_id))+dx,data.club_order.size())]
 
 func row(i,s,x,y,w,step=18):
 	var on=sel==i
@@ -349,13 +349,15 @@ func render():
 			footer("Esc / Start pause    Enter: match rules    Esc: back")
 		"season":
 			title("Season")
-			Pixel.txt("53 CLUBS   /   %d GAMES EACH   /   %d FINALISTS"%[data.config.season_length,data.config.finals_size],240,66,Pixel.gold,1,true)
+			Pixel.txt("%d CLUBS   /   %d GAMES EACH   /   %d FINALISTS"%[data.clubs.size(),data.config.season_length,data.config.finals_size],240,66,Pixel.gold,1,true)
 			for i in 3:row(i,["Continue season","New season","Back"][i],124,102+24*i,232,22)
 			footer("Select up to four clubs for a new season")
 		"pick":
 			title(data.mode+" / "+(["Home","Away"][pending.size()] if data.mode=="Exhibition" else "Clubs"))
-			offset=clampi(sel-5,0,42)
-			for i in range(offset,offset+11):row(i,data.clubs[i].name,12,42+18*(i-offset),162)
+			offset=clampi(data.club_order.find(sel)-5,0,maxi(0,data.club_order.size()-11))
+			for i in range(offset,mini(data.club_order.size(),offset+11)):
+				var id=data.club_order[i]
+				row(id,data.clubs[id].name,12,42+18*(i-offset),162)
 			var club=data.clubs[sel]
 			Pixel.crest(sel,285,46,2)
 			Pixel.txt(club.name,317,119,Pixel.snow,2,true)

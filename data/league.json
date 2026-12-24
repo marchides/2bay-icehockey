@@ -1,7 +1,7 @@
 {
 	"areas": {
 		"Frankston": {
-			"teams": ["Carrum Downs", "Frankston", "Karingal", "Langwarrin", "Sandhurst", "Seaford", "Skye"]
+			"teams": ["Carrum Downs", "Frankston", "Karingal", "Langwarrin", "Sandhurst", "Seaford", "Skye", "The Pines"]
 		},
 		"Mornington Peninsula": {
 			"teams": ["Arthurs Seat", "Balnarring", "Baxter", "Bittern", "Blairgowrie", "Boneo",
@@ -13,7 +13,7 @@
 		},
 		"Casey": {
 			"teams": ["Botanic Ridge", "Cranbourne", "Clyde", "Devon Meadows", "Junction Village",
-				"Lynbrook", "Lyndhurst", "Blind Bight", "Cannons Creek", "Tooradin", "Warneet"]
+				"Lynbrook", "Lyndhurst", "Blind Bight", "Cannons Creek", "Tooradin", "Warneet", "Brompton"]
 		}
 	}
 }

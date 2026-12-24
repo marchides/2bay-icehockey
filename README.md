@@ -8,7 +8,7 @@ An original retro-style ice hockey game set in a fictional league between Port P
 
 | League | Game |
 | --- | --- |
-| 53 fictional clubs across three areas | 5-on-5 plus goalies, optional classic 3-on-3 |
+| 55 fictional clubs across three areas | 5-on-5 plus goalies, optional classic 3-on-3 |
 | 318 rostered players plus match reserves | 1–4 local human players; CPU-controlled opponents |
 | 20 custom player slots | Exhibition, Season and Quick Cup |
 | 672 × 270 arenas, 480 × 270 view | Godot 4.4.1 / GDScript / WebGL 2 |
@@ -20,7 +20,7 @@ An original retro-style ice hockey game set in a fictional league between Port P
 - [Controls](#controls)
 - [Gameplay](#gameplay)
 - [Options and saved progress](#options-and-saved-progress)
-- [The league — all 53 clubs](#the-league--all-53-clubs)
+- [The league — all 55 clubs](#the-league--all-55-clubs)
 - [Development and testing](#development-and-testing)
 - [Project structure](#project-structure)
 - [Credits](#credits)
@@ -31,7 +31,7 @@ An original retro-style ice hockey game set in a fictional league between Port P
 
 The rink is 40% wider to give five-on-five play more passing lanes. The camera follows the puck horizontally, keeping the skaters at their original scale. When a human-controlled skater leaves the picture, a coloured **P1–P4** arrow at the edge shows which way to skate to find them. The arrows follow each player's position up and down the ice and stack when teammates overlap. Replays follow the recorded camera, face-offs recenter it and shootouts frame the attacking net.
 
-All 53 clubs have their own colours and crests. The home badge appears under the ice at centre. Home sweaters carry the team colours and visiting teams wear light sweaters with club trim.
+All 55 clubs have their own colours and crests. The home badge appears under the ice at centre. Home sweaters carry the team colours and visiting teams wear light sweaters with club trim.
 
 The complete browser export is committed in `arcade/`. It includes the opening credits and the latest pixel-art rinks, animated crowds, scrolling rink-side **middleroad.au** and **paddock.au** branding, uniforms and crests.
 
@@ -73,7 +73,7 @@ Install Godot Engine 4.4.1 separately, import `project.godot` in Godot's Project
 | Mode | Description |
 | --- | --- |
 | **Exhibition** | Choose any home and away club, set player assignments and difficulty, and play a single match. |
-| **Season** | Manage one to four clubs through a 53-club competition, standings and knockout finals. Unmanaged fixtures are simulated automatically. |
+| **Season** | Manage one to four clubs through a 55-club competition, standings and knockout finals. Unmanaged fixtures are simulated automatically. |
 | **Quick Cup** | Choose a club and compete in a 16-team single-elimination tournament. The other clubs are randomly selected; the cup is temporary and does not overwrite your saved season. |
 | **Create a Player** | Create up to 20 players, choose a name, number, position (C, LW, RW, LD, RD or G) and club. Each club can have up to three custom skaters and one custom goalie. |
 | **Options** | Configure difficulty, period duration, season length, finals size, accessibility effects, audio and keyboard bindings. |
@@ -168,13 +168,13 @@ The web opening credits wait for the imported menu track to load before fading i
 | Keyboard bindings | Remappable, including both goalie keys |
 | Skaters per side | 5 (default) or 3 |
 
-Settings, season state and custom players are saved locally by Godot using `user://bays_arcade_v2.json`. Browser storage is specific to the browser and site origin; clearing site data can remove progress. The test runner uses a separate test save. There is no account synchronization.
+Settings, season state and custom players are saved locally by Godot using `user://bays_arcade_v2.json`. Browser storage is specific to the browser and site origin; clearing site data can remove progress. The test runner uses a separate test save. There is no account synchronization. Existing 53-club seasons can finish unchanged; newly created seasons include all 55 clubs.
 
-## The league — all 53 clubs
+## The league — all 55 clubs
 
 The following club names come directly from `data/teams.json`. Club identities and players are fictional.
 
-### Frankston (7)
+### Frankston (8)
 
 - Carrum Downs Corsairs
 - Frankston Phantoms
@@ -183,6 +183,7 @@ The following club names come directly from `data/teams.json`. Club identities a
 - Sandhurst Stormtroopers
 - Seaford Silver Bullets
 - Skye Screamers
+- The Pines Punishers
 
 ### Mornington Peninsula (35)
 
@@ -222,7 +223,7 @@ The following club names come directly from `data/teams.json`. Club identities a
 - Tuerong Tankers
 - Tyabb Trojans
 
-### Casey (11)
+### Casey (12)
 
 - Botanic Ridge Roulettes
 - Cranbourne Crocodiles
@@ -235,6 +236,7 @@ The following club names come directly from `data/teams.json`. Club identities a
 - Cannons Creek Clawhammers
 - Tooradin Terror
 - Warneet Warthogs
+- Brompton Brave
 
 ## Development and testing
 
@@ -300,7 +302,7 @@ Run from the repository root with Node.js and ImageMagick (`magick`) available. 
 │   ├── config.json         League, game and audio defaults
 │   ├── music.json          Menu track and randomized match playlist
 │   ├── league.json         Area and club organization
-│   ├── teams.json          53 club definitions, colors, patterns and names
+│   ├── teams.json          55 club definitions, colors, patterns and names
 │   └── players.json        318 player definitions
 ├── src/
 │   ├── autoload/           Game data, audio, pixel renderer, input, season

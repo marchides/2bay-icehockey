@@ -30,9 +30,9 @@ func start(ids,quick=false):
 	champion=-1
 	table.clear()
 	schedule.clear()
-	clubs=range(53)
+	clubs=range(GameData.clubs.size())
 	size_limit=GameData.config.finals_size
-	for i in 53:table.append([0,0,0,0])
+	for i in GameData.clubs.size():table.append([0,0,0,0])
 	if cup:
 		clubs.shuffle()
 		for t in ids:clubs.erase(t)
@@ -42,7 +42,7 @@ func start(ids,quick=false):
 	else:
 		stage="Season"
 		# A directed cycle adds one home and one away fixture for each club.
-		# Local cycles plus a shuffled league cycle keep all 53 counts exact.
+		# Local cycles plus a shuffled league cycle keep all club counts exact.
 		var groups=[]
 		for a in GameData.areas:
 			var group=clubs.filter(func(i):return GameData.clubs[i].area==a)
@@ -59,7 +59,7 @@ func start(ids,quick=false):
 	advance()
 
 func ranked(area=""):
-	var ids=range(53).filter(func(i):return area=="" or GameData.clubs[i].area==area)
+	var ids=range(table.size()).filter(func(i):return area=="" or GameData.clubs[i].area==area)
 	ids.sort_custom(func(a,b):
 		var x=table[a]
 		var y=table[b]
@@ -138,17 +138,18 @@ func whole(v,low,high):
 func resume_season():
 	var s=GameData.season
 	if not s.has_all(["fixtures","table","stage","managed","index","start","winner","size"]):return false
-	if not s.fixtures is Array or not s.table is Array or s.table.size()!=53 or not s.managed is Array:return false
+	if not s.fixtures is Array or not s.table is Array or not s.table.size() in [53,GameData.clubs.size()] or not s.managed is Array:return false
+	var saved_club_count=s.table.size()
 	if s.managed.size()<1 or s.managed.size()>4 or (s.size!=8 and s.size!=16):return false
 	for id in s.managed:
-		if not whole(id,0,52) or s.managed.count(id)!=1:return false
-	if not whole(s.index,0,s.fixtures.size()) or not whole(s.start,0,s.index) or not whole(s.winner,-1,52):return false
+		if not whole(id,0,saved_club_count-1) or s.managed.count(id)!=1:return false
+	if not whole(s.index,0,s.fixtures.size()) or not whole(s.start,0,s.index) or not whole(s.winner,-1,saved_club_count-1):return false
 	if s.stage=="Champion":
 		if s.winner<0 or s.index!=s.fixtures.size() or s.index-s.start!=1:return false
 	else:
 		if s.winner!=-1 or s.index>=s.fixtures.size():return false
 		if s.stage=="Season":
-			if s.start!=0 or s.fixtures.size()%53!=0 or not whole(s.fixtures.size()/53,4,11):return false
+			if s.start!=0 or s.fixtures.size()%saved_club_count!=0 or not whole(s.fixtures.size()/saved_club_count,4,11):return false
 		else:
 			var stages={"Round of 16":8,"Quarterfinals":4,"Semifinals":2,"Grand final":1}
 			if not s.stage is String or not s.stage in stages or s.fixtures.size()-s.start!=stages[s.stage]:return false
@@ -159,7 +160,7 @@ func resume_season():
 		if row[0]>row[1] or row[1]>22:return false
 	for j in s.fixtures.size():
 		var f=s.fixtures[j]
-		if not f is Array or f.size()!=4 or not whole(f[0],0,52) or not whole(f[1],0,52) or f[0]==f[1]:return false
+		if not f is Array or f.size()!=4 or not whole(f[0],0,saved_club_count-1) or not whole(f[1],0,saved_club_count-1) or f[0]==f[1]:return false
 		if j<s.index:
 			if not whole(f[2],0,9999) or not whole(f[3],0,9999) or f[2]==f[3]:return false
 		elif f[2]!=-1 or f[3]!=-1:return false

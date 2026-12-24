@@ -17,11 +17,26 @@ func run():
 	var d=GameData
 	d.SAVE_PATH="user://bays_test_v2.json"
 	var l=SeasonManager
-	verify(d.error=="" and d.clubs.size()==53,"data")
+	verify(d.error=="" and d.clubs.size()==55,"data")
 	for club in d.clubs:
 		verify(club.full_name==club.name+" "+club.nickname,"club full name matches location and nickname: "+club.name)
+	verify(d.clubs[53].full_name=="The Pines Punishers" and d.clubs[53].area=="Frankston" and d.clubs[54].full_name=="Brompton Brave" and d.clubs[54].area=="Casey","new clubs")
+	verify(d.club_order[7]==53 and d.club_order[-1]==54 and d.club_order.size()==55,"area ordered club selection")
+	for id in [53,54]:
+		verify(d.lineup(id,1).size()==6 and d.lineup(id,1)[0].is_goalie,"new club six-player lineup")
 	var menu=load("res://src/scenes/main_menu.tscn").instantiate()
 	add_child(menu)
+	menu.go("pick",6)
+	menu.handle(KEY_DOWN)
+	verify(menu.sel==53,"Pines follows Skye in picker")
+	menu.handle(KEY_DOWN)
+	verify(menu.sel==7,"next area begins after Pines")
+	menu.go("pick",52)
+	menu.handle(KEY_DOWN)
+	verify(menu.sel==54,"Brompton follows Warneet")
+	menu.handle(KEY_DOWN)
+	verify(menu.sel==0,"Brompton wraps back to Frankston")
+	menu.go("main")
 	# Music defaults, continuity, independent controls, empty playlist and ducking.
 	verify(AudioManager.music_context=="menu" and AudioManager.current_music_path=="res://audio/menu.mp3","menu track selected")
 	verify(AudioManager.music_player.stream is AudioStreamMP3 and AudioManager.music_player.stream.loop,"menu music loops")
@@ -90,9 +105,9 @@ func run():
 		d.config.season_length=n
 		d.config.finals_size=8 if n==8 else 16
 		l.start([27,42,0,23])
-		verify(l.schedule.size()==53*n/2,"schedule")
+		verify(l.schedule.size()==d.clubs.size()*n/2,"schedule")
 		var home=Array()
-		home.resize(53)
+		home.resize(d.clubs.size())
 		home.fill(0)
 		for f in l.schedule:
 			verify(f[0]!=f[1],"self game")
@@ -121,8 +136,23 @@ func run():
 		var q=l.qualifiers()
 		verify(q.size()==d.config.finals_size,"finals size")
 		for a in d.areas:verify(l.ranked(a)[0] in q,"leader")
-		verify(l.schedule.size()==53*n/2+d.config.finals_size-1,"bracket")
+		verify(l.schedule.size()==d.clubs.size()*n/2+d.config.finals_size-1,"bracket")
 	verify(l.resume_season() and l.champion>=0,"champion resume")
+	# Old 53-club saves retain their original fixture set and ranks.
+	var current=d.season.duplicate(true)
+	var old_table=[]
+	var old_fixtures=[]
+	for id in 53:
+		old_table.append([0,0,0,0])
+		for stride in range(1,5):old_fixtures.append([id,(id+stride)%53,-1,-1])
+	d.season={"fixtures":old_fixtures,"table":old_table,"stage":"Season","managed":[0],"index":0,"start":0,"winner":-1,"size":8}
+	verify(l.resume_season() and l.ranked().size()==53 and l.ranked("Frankston").size()==7,"legacy season resume preserves clubs")
+	while l.champion<0:
+		l.simulate()
+		l.advance()
+	verify(l.schedule.size()==53*4+7 and l.resume_season() and l.champion>=0,"legacy season finishes and resumes")
+	d.season=current
+	verify(l.resume_season() and l.table.size()==55,"new season restored")
 	var saved=d.season.duplicate(true)
 	l.start([3],true)
 	while l.champion<0:

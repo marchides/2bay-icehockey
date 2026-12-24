@@ -740,5 +740,33 @@
 		],
 		"pattern": "hoops",
 		"symbol": "tusks"
+	},
+	{
+		"id": 53,
+		"name": "The Pines",
+		"area": "Frankston",
+		"nickname": "Punishers",
+		"full_name": "The Pines Punishers",
+		"colors": [
+			"#15392B",
+			"#DDEFE0",
+			"#D95F40"
+		],
+		"pattern": "hoops",
+		"symbol": "pine"
+	},
+	{
+		"id": 54,
+		"name": "Brompton",
+		"area": "Casey",
+		"nickname": "Brave",
+		"full_name": "Brompton Brave",
+		"colors": [
+			"#691C3C",
+			"#F5C758",
+			"#586EAA"
+		],
+		"pattern": "chevron",
+		"symbol": "brave"
 	}
 ]
