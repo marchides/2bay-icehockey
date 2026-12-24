@@ -80,11 +80,17 @@ for a in arenas:
         i=a['index']*22+r*11
         strip=strips.crop((0,i,700,i+11))
         check(strip.crop((0,0,100,11)).tobytes()==strip.crop((600,0,700,11)).tobytes(),'seamless board period '+a['id'])
-# Local team catalog and game logic remain unmodified. This test is appropriate
-# for the isolated art-only branch; regular graphics can be changed separately.
+# Integrated campaign: preserve the original local data/physics and the separately
+# verified visual-polish assets. Routing changes are covered by test_runner.gd.
 original='b58ffeb3c6a9257fe8a194e0d75f254781c0eda4'
-for path in ['data/teams.json','data/players.json','data/league.json','data/music.json','src/autoload/game_data.gd','src/autoload/season_manager.gd','src/scenes/rink.gd','src/scenes/game.gd','src/scenes/player.gd']:
+for path in ['data/teams.json','data/players.json','data/league.json','data/music.json','src/autoload/season_manager.gd','src/scenes/player.gd','src/scenes/puck.gd','src/scenes/ice.gd']:
     b=subprocess.check_output(['git','show',f'{original}:{path}'],cwd=root)
     check((root/path).read_bytes()==b,'regular asset/data unchanged '+path)
+# All existing match data parsing/persistence and lineup methods are preserved byte-for-byte.
+baseline_game_data=subprocess.check_output(['git','show',f'{original}:src/autoload/game_data.gd'],cwd=root)
+check((root/'src/autoload/game_data.gd').read_bytes().startswith(baseline_game_data),'local catalogue and save implementation unchanged; campaign helpers appended')
+visual='210c93dbcd3590a544a3caf65e3e72bf4b588f14'
+for path in ['art/arena0.png','art/arena1.png','art/arena2.png','art/kits.png','art/crests.png','art/fans.png','art/strips.png','art/cover.png','art/fx.png','art/badge.png','art/type.png']:
+    check((root/path).read_bytes()==subprocess.check_output(['git','show',f'{visual}:{path}'],cwd=root),'regular visual-polish asset unchanged '+path)
 check(len(json.loads((root/'data/teams.json').read_text()))==55,'regular local catalogue 55')
 print(f'{counts} art/package checks passed — {len(frame_hashes)} distinct poses, {len(crest_hashes)} crests, {len(arena_hashes)} arenas.')
