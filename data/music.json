@@ -1,4 +1,9 @@
 {
 	"menu": "res://audio/menu.mp3",
-	"match_tracks": []
+	"match_tracks": [
+		"res://audio/match-2.mp3",
+		"res://audio/match-3.mp3",
+		"res://audio/match-4.mp3",
+		"res://audio/match-5.mp3"
+	]
 }

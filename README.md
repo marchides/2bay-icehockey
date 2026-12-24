@@ -164,7 +164,7 @@ Use arrow keys, WASD, mouse, or gamepad D-pad. Enter / gamepad A selects; Esc / 
 
 ### Background music
 
-The web opening credits wait for the imported menu track to load before fading in, with a loading indicator while the game starts. If the soundtrack is unavailable, the game continues rather than getting stuck. The supplied menu track loops continuously across all menus and stops at the beginning of a match. Match music is chosen randomly for each match (avoiding an immediate repeat when multiple tracks exist) and loops until the match ends or the player exits. Match music is currently silent until the remaining tracks are supplied. Music volume is independently adjustable in **Options**. Pausing ducks match music to 15% of its selected level and restores the level on resume. Browsers may require the first tap or keystroke before sound is audible.
+The web opening credits wait for the imported menu track to load before fading in, with a loading indicator while the game starts. If the soundtrack is unavailable, the game continues rather than getting stuck. The supplied menu track loops continuously across all menus and stops at the beginning of a match. Match music is chosen randomly for each match (avoiding an immediate repeat when multiple tracks exist) and loops until the match ends or the player exits. The four supplied match tracks are included in the playlist. Music volume is independently adjustable in **Options**. Pausing ducks match music to 15% of its selected level and restores the level on resume. Browsers may require the first tap or keystroke before sound is audible.
 
 ## Options and saved progress
 

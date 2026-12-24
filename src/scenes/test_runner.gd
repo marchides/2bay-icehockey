@@ -37,7 +37,7 @@ func run():
 	menu.handle(KEY_DOWN)
 	verify(menu.sel==0,"Brompton wraps back to Frankston")
 	menu.go("main")
-	# Music defaults, continuity, independent controls, empty playlist and ducking.
+	# Music defaults, continuity, four actual tracks, independent controls and ducking.
 	verify(AudioManager.music_context=="menu" and AudioManager.current_music_path=="res://audio/menu.mp3","menu track selected")
 	verify(AudioManager.music_player.stream is AudioStreamMP3 and AudioManager.music_player.stream.loop,"menu music loops")
 	verify(AudioManager.music_player.stream.get_length()>50.0,"attached menu track imported")
@@ -56,7 +56,19 @@ func run():
 	d.config.menu_music_volume=55
 	d.config.match_music_volume=20
 	AudioManager.enter_match()
-	verify(AudioManager.music_context=="match" and AudioManager.current_music_path=="","no match tracks: menu music stops")
+	verify(AudioManager.match_tracks.size()==4,"all four match tracks loaded")
+	verify(AudioManager.music_context=="match" and AudioManager.current_music_path in AudioManager.match_tracks,"match track selected instead of menu")
+	verify(AudioManager.music_player.stream is AudioStreamMP3 and AudioManager.music_player.stream.loop,"match track loops")
+	verify(is_equal_approx(AudioManager.music_player.volume_db,linear_to_db(0.2)),"default match gain 20 percent")
+	var seen_tracks={}
+	var previous_track=AudioManager.current_music_path
+	for n in range(64):
+		AudioManager.enter_match()
+		verify(AudioManager.current_music_path!=previous_track,"match selection avoids immediate repeats")
+		verify(AudioManager.music_player.stream is AudioStreamMP3 and AudioManager.music_player.stream.get_length()>120.0,"match stream has actual audio duration")
+		seen_tracks[AudioManager.current_music_path]=true
+		previous_track=AudioManager.current_music_path
+	verify(seen_tracks.size()==4,"all four match tracks selected over repeated games")
 	var normal_music_db=AudioManager.music_player.volume_db
 	AudioManager.set_match_paused(true)
 	verify(AudioManager.music_player.volume_db<normal_music_db-15.0,"paused match music is ducked considerably")
@@ -66,6 +78,9 @@ func run():
 	AudioManager.match_tracks.assign(["test-a","test-b"])
 	AudioManager.last_match_track="test-a"
 	verify(AudioManager.choose_match_track()=="test-b","multiple match tracks avoid immediate repeats")
+	AudioManager.match_tracks.clear()
+	AudioManager.enter_match()
+	verify(AudioManager.current_music_path=="" and AudioManager.music_player.stream==null,"empty playlist fails gracefully")
 	AudioManager.match_tracks.assign(pending_tracks)
 	AudioManager.last_match_track=""
 	AudioManager.enter_menu()
