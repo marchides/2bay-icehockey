@@ -230,7 +230,7 @@ func render(game):
 		"break":panel("INTERMISSION","END OF PERIOD "+str(game.period),"TAP NEXT TO CONTINUE" if InputManager.touch_mode else "ENTER TO CONTINUE")
 		"final":
 			var winner=GameData.match_club(int(game.score[1]>game.score[0]))
-			panel("FINAL",winner.full_name+" WIN","SAVE FAILED - RETRY TO CONTINUE" if GameData.infernal_match() and not game.infernal_saved else ("TAP NEXT TO CONTINUE" if InputManager.touch_mode else "ENTER TO CONTINUE"))
+			panel("FINAL",winner.full_name+" WIN","SAVE FAILED - RETRY TO CONTINUE" if (GameData.infernal_match() and not game.infernal_saved) or not game.season_saved else ("TAP NEXT TO CONTINUE" if InputManager.touch_mode else "ENTER TO CONTINUE"))
 			for i in 3:banner("%d   %s   %d"%[game.stats[0][i],["SHOTS","HITS","SAVES"][i],game.stats[1][i]],240,181+14*i,Pixel.snow)
 			banner("%d   PENALTIES   %d"%game.rules.penalty_count,240,223,Pixel.gold)
 			banner("%d   POWER PLAY GOALS   %d"%game.rules.power_goals,240,237,Pixel.gold)

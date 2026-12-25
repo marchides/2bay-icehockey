@@ -1,6 +1,7 @@
 extends Control
 const MENU=["Exhibition","Season","Quick Cup","Create a player","Options","How to play","Story mode","Quit"]
 const settings=["Difficulty","Period minutes","Season games","Finals clubs","Reduce shake","Reduce flashing","Sound","Menu music","Match music","Keyboard bindings","Skaters per side","Back"]
+const NAME_KEYS=["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","0","1","2","3","4","5","6","7","8","9","SPACE","-","'", "DEL","DONE","CANCEL"]
 const POS=["C","LW","RW","LD","RD","G"]
 const difficulty=["Rookie","Pro","Legend"]
 var page="main"
@@ -9,6 +10,7 @@ var area=0
 var offset=0
 var pending=[]
 var editing={}
+var old_name=""
 var slot=0
 var remap=false
 var keyset=0
@@ -79,12 +81,15 @@ func _input(e):
 		if e.position.y>=246 and page!="main":
 			var keys=[KEY_ESCAPE,KEY_UP,KEY_DOWN,KEY_LEFT,KEY_RIGHT,KEY_ENTER]
 			if page=="pick" and data.mode=="Season" and not pending.is_empty():keys[5]=KEY_R
+			if page=="edit" and sel==0 and e.position.x>=400:
+				open_name_entry();return
 			handle(keys[clampi(int(e.position.x/80),0,5)])
 			return
 		for b in buttons:
 			if b[0].has_point(e.position):
 				if sel!=b[1]:confirm=false
 				sel=b[1]
+				if page=="edit" and sel==0:open_name_entry();return
 				handle(KEY_ENTER)
 				return
 		if page=="guide":handle(KEY_ENTER)
@@ -135,12 +140,37 @@ func _input(e):
 			return
 		if k in [KEY_W,KEY_S,KEY_A,KEY_D]:k={KEY_W:KEY_UP,KEY_S:KEY_DOWN,KEY_A:KEY_LEFT,KEY_D:KEY_RIGHT}[k]
 	elif e is InputEventJoypadButton and e.pressed:
+		if page=="edit" and sel==0 and e.button_index==JOY_BUTTON_A:open_name_entry();return
 		k={JOY_BUTTON_A:KEY_ENTER,JOY_BUTTON_B:KEY_ESCAPE,JOY_BUTTON_X:KEY_TAB,JOY_BUTTON_Y:KEY_R,JOY_BUTTON_DPAD_LEFT:KEY_LEFT,JOY_BUTTON_DPAD_RIGHT:KEY_RIGHT,JOY_BUTTON_DPAD_UP:KEY_UP,JOY_BUTTON_DPAD_DOWN:KEY_DOWN}.get(e.button_index,0)
 	if k:handle(k)
+
+func open_name_entry():
+	old_name=editing.first_name
+	go("name_entry")
+
+func handle_name_entry(k):
+	if k==KEY_ESCAPE:
+		editing.first_name=old_name
+		go("edit",0)
+		return
+	if k==KEY_LEFT:sel=posmod(sel-1,NAME_KEYS.size())
+	elif k==KEY_RIGHT:sel=posmod(sel+1,NAME_KEYS.size())
+	elif k==KEY_UP:sel=clampi(sel-10,0,NAME_KEYS.size()-1)
+	elif k==KEY_DOWN:sel=clampi(sel+10,0,NAME_KEYS.size()-1)
+	elif k in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]:
+		match NAME_KEYS[sel]:
+			"DONE":go("edit",1)
+			"CANCEL":editing.first_name=old_name;go("edit",0)
+			"DEL":editing.first_name=editing.first_name.left(-1) if not editing.first_name.is_empty() else ""
+			_:
+				if editing.first_name.length()<16:editing.first_name+=" " if NAME_KEYS[sel]=="SPACE" else NAME_KEYS[sel]
 
 func handle(k):
 	dirty=true
 	hint=""
+	if page=="name_entry":
+		handle_name_entry(k)
+		return
 	if k==KEY_ESCAPE:
 		if page=="main":return
 		if page=="infernal_story":
@@ -169,7 +199,7 @@ func handle(k):
 	var dy=int(k==KEY_DOWN)-int(k==KEY_UP)
 	var dx=int(k==KEY_RIGHT)-int(k==KEY_LEFT)
 	var ok=k in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]
-	var count={"main":MENU.size(),"guide":1,"season":3,"pick":data.clubs.size(),"line":6,"table":3,"stand":data.clubs.size(),"options":12,"keys":11,"custom":20,"edit":5,"infernal_start":3,"infernal_hub":infernal_buttons().size(),"infernal_story":1}[page]
+	var count={"main":MENU.size(),"guide":1,"season":3,"pick":data.clubs.size(),"line":6,"table":3,"stand":data.clubs.size(),"options":12,"keys":11,"custom":20,"edit":(5 if data.custom[slot].is_empty() else 6),"infernal_start":3,"infernal_hub":infernal_buttons().size(),"infernal_story":1}[page]
 	if page=="stand":count=league.ranked(data.areas[area]).size()
 	if dy!=0:
 		sel=data.club_order[posmod(data.club_order.find(sel)+dy,count)] if page=="pick" else posmod(sel+dy,count)
@@ -318,7 +348,11 @@ func handle(k):
 				if editing.is_empty():editing={"first_name":"","number":9,"position":"C","team_id":27,"is_goalie":false}
 				go("edit")
 		"edit":
-			if ok and sel==4:
+			if ok and sel==5 and not data.custom[slot].is_empty():
+				if confirm:
+					data.custom[slot]={};data.save();go("custom",slot)
+				else:confirm=true;hint="Select Remove player again to confirm"
+			elif ok and sel==4:
 				editing.first_name=editing.first_name.strip_edges()
 				if editing.first_name=="":hint="Type a name first";return
 				editing.is_goalie=editing.position=="G"
@@ -330,7 +364,7 @@ func handle(k):
 				data.custom[slot]=editing.duplicate()
 				data.save()
 				go("custom",slot)
-			elif ok or k==KEY_TAB:sel=(sel+1)%5
+			elif ok or k==KEY_TAB:sel=(sel+1)%count
 			elif dx:
 				if sel==1:editing.number=posmod(int(editing.number)+dx,100)
 				if sel==2:editing.position=POS[posmod(POS.find(editing.position)+dx,6)]
@@ -534,11 +568,21 @@ func render():
 				var q=data.custom[i]
 				row(i,"%02d   "%[i+1]+("Empty" if q.is_empty() else "%-17s #%02d %s   %s"%[q.first_name,q.number,q.position,data.clubs[int(q.team_id)].name]),36,43+(i-offset)*18,408)
 			footer("Enter edit   Delete remove   Esc back")
+		"name_entry":
+			title("Player name")
+			Pixel.box(22,43,436,26,Pixel.navy)
+			Pixel.txt(editing.first_name+"_",240,52,Pixel.snow,2,true)
+			for i in 40:row(i,NAME_KEYS[i],22+(i%10)*44,77+int(i/10)*30,42,28)
+			row(40,"DONE",85,201,141,30)
+			row(41,"CANCEL",254,201,141,30)
+			footer("Choose letters. Done returns to player details.")
 		"edit":
 			title("Edit player")
 			Pixel.crest(int(editing.team_id),208,41,2)
-			for i in 5:row(i,["Name     "+editing.first_name+("_" if sel==0 else ""),"Number   "+str(int(editing.number)),"Position "+editing.position,"Club     "+data.clubs[int(editing.team_id)].name,"Save player"][i],94,115+i*24,292,22)
-			footer("Type name   Left/right change   Enter next   Esc cancel")
+			var existing=not data.custom[slot].is_empty()
+			for i in 5:row(i,["Name     "+editing.first_name+("_" if sel==0 else ""),"Number   "+str(int(editing.number)),"Position "+editing.position,"Club     "+data.clubs[int(editing.team_id)].name,"Save player"][i],94,(105 if existing else 115)+i*(23 if existing else 24),292,22)
+			if existing:row(5,"Remove player",94,220,292,22)
+			footer("Tap name to type   Left/right change   Back cancel" if InputManager.touch_mode else "Type name   Left/right change   Enter next   Esc cancel")
 	Pixel.show_on(self)
 
 func yes(v):return "On" if v else "Off"

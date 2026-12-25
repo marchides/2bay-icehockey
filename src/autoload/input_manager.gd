@@ -37,16 +37,24 @@ func _ready():
 	rebuild()
 
 func connect_pad(device,connected):
+	var changed=-1
 	if not connected:
 		var i=devices.find(device)
-		if i>=0:devices[i]=-1
+		if i>=0:
+			devices[i]=-1
+			changed=i
 	elif device not in devices:
 		for i in [2,3,0,1]:
-			if devices[i]<0:devices[i]=device;break
-	rebuild()
+			if devices[i]<0:
+				devices[i]=device
+				changed=i
+				break
+	# Connecting or removing someone else's controller must not release a
+	# keyboard player's held-shot, movement or fight controls.
+	if changed>=0:rebuild([changed])
 
-func rebuild():
-	for i in 4:
+func rebuild(slots=[0,1,2,3]):
+	for i in slots:
 		for j in ACTIONS.size():
 			var a=action(i,j)
 			if not InputMap.has_action(a):InputMap.add_action(a,0.2)

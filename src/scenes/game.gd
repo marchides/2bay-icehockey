@@ -39,6 +39,7 @@ var arena=0
 var pause_idx=0
 var infernal_token=""
 var infernal_saved=false
+var season_saved=true
 
 func _ready():
 	if not testing:AudioManager.enter_match()
@@ -402,7 +403,7 @@ func finish():
 		infernal_saved=InfernalManager.result(score[0],score[1],infernal_token)
 	elif GameData.mode!="Exhibition":
 		SeasonManager.record(score[0],score[1])
-		SeasonManager.advance()
+		season_saved=SeasonManager.advance()
 	AudioManager.play_whistle()
 
 func tick(dt,skip=false):
@@ -497,11 +498,17 @@ func _input(e):
 			var old=GameData.humans[idx]
 			var new_side=(0 if old<0 else -1) if GameData.infernal_match() else (old+2)%3-1
 			if GameData.infernal_match() and idx==0:return
-			if GameData.humans.count(new_side)>=2 and new_side>=0:new_side=1 if new_side==0 and GameData.humans.count(1)<2 else -1
+			if GameData.humans.count(new_side)>=2 and new_side>=0:
+				new_side=1 if not GameData.infernal_match() and new_side==0 and GameData.humans.count(1)<2 else -1
 			GameData.humans[idx]=new_side
 			assign()
 
 func leave():
+	# The completed fixture is already recorded in memory; retry the same
+	# snapshot rather than advance a second time or silently drop the result.
+	if finished and not season_saved:
+		season_saved=GameData.save()
+		if not season_saved:return
 	if GameData.infernal_match():
 		if finished and not infernal_saved:
 			infernal_saved=InfernalManager.result(score[0],score[1],infernal_token)

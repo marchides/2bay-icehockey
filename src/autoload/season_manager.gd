@@ -130,7 +130,8 @@ func advance():
 		simulate()
 	if not cup:
 		GameData.season={"fixtures":schedule.duplicate(true),"table":table.duplicate(true),"stage":stage,"managed":managed.duplicate(),"index":index,"start":round_start,"winner":champion,"size":size_limit}
-		GameData.save()
+		return GameData.save()
+	return true
 
 func whole(v,low,high):
 	return (v is int or v is float) and v>=low and v<=high and int(v)==v

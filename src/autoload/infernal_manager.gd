@@ -87,6 +87,10 @@ func valid_save(s):
 	if not s is Dictionary or s.get("version")!=VERSION:return false
 	if not whole(s.get("club_id"),0,GameData.CLUB_COUNT-1) or not whole(s.get("next_match"),0,MATCHES):return false
 	if not whole(s.get("attempt"),0,99999999) or not whole(s.get("losses"),0,99999999) or s.losses>s.attempt:return false
+	# Completed wins and losses cannot outnumber attempts. An active match also needs an unrecorded attempt.
+	if s.next_match+s.losses>s.attempt:return false
+	if s.get("stage")=="in_match" and s.next_match+s.losses>=s.attempt:return false
+	if s.get("stage")=="retry" and s.losses==0:return false
 	if not s.get("run_id") is String or s.run_id.is_empty() or s.run_id.length()>64:return false
 	if not s.get("stage") in ["intro","pre","ready","in_match","post","retry","complete"]:return false
 	if s.stage=="intro":return s.next_match==0 and s.attempt==0

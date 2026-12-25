@@ -13,6 +13,8 @@ var frame = Image.create(480,270,false,Image.FORMAT_RGBA8)
 var texture: ImageTexture
 
 func _ready():
+	# Keep the project name unchanged so existing user:// saves stay in place.
+	get_window().title = "Monty's 2 Bays Ice Hockey League"
 	for id in ["cover","arena0","arena1","arena2","crests","kits","fx","type","fans","strips"]:
 		var path = "res://art/"+id+".png"
 		var image = load(path).get_image()

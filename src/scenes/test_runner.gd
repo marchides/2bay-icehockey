@@ -37,6 +37,23 @@ func run():
 	menu.handle(KEY_DOWN)
 	verify(menu.sel==0,"Brompton wraps back to Frankston")
 	menu.go("main")
+	menu.editing={"first_name":"","number":9,"position":"C","team_id":53,"is_goalie":false}
+	menu.open_name_entry()
+	for index in [12,14,13,19,24]:
+		menu.sel=index
+		menu.handle(KEY_ENTER)
+	verify(menu.editing.first_name=="MONTY","touch/gamepad name keyboard enters letters")
+	menu.sel=39;menu.handle(KEY_ENTER)
+	verify(menu.editing.first_name=="MONT","name keyboard backspace")
+	menu.sel=41;menu.handle(KEY_ENTER)
+	verify(menu.page=="edit" and menu.editing.first_name=="","name keyboard cancel restores previous value")
+	menu.open_name_entry()
+	for i in 20:
+		menu.sel=0;menu.handle(KEY_ENTER)
+	verify(menu.editing.first_name.length()==16,"name keyboard respects 16 character limit")
+	menu.sel=40;menu.handle(KEY_ENTER)
+	verify(menu.page=="edit" and menu.sel==1,"name keyboard Done returns to edit")
+	menu.go("main")
 	# Music defaults, continuity, four actual tracks, independent controls and ducking.
 	verify(AudioManager.music_context=="menu" and AudioManager.current_music_path=="res://audio/menu.mp3","menu track selected")
 	verify(AudioManager.music_player.stream is AudioStreamMP3 and AudioManager.music_player.stream.loop,"menu music loops")
@@ -632,6 +649,35 @@ func check_infernal():
 	menu.render()
 	snap("infernal-match1")
 	menu.queue_free()
+	# Join through the actual key-event handler, including over-capacity controllers.
+	verify(c.begin_match(),"controller regression fixture starts")
+	var device_fixture=InputManager.devices.duplicate()
+	InputManager.devices=[-1,-1,12,13]
+	var joining=load("res://src/scenes/game.tscn").instantiate()
+	joining.testing=true
+	add_child(joining)
+	joining.phase="live"
+	for key in [KEY_F2,KEY_F3,KEY_F4]:
+		var e=InputEventKey.new()
+		e.keycode=key
+		e.pressed=true
+		joining.testing=false
+		joining._input(e)
+		joining.testing=true
+		verify(d.humans==[0,0,-1,-1],"campaign never assigns a human to fantasy opposition")
+	for key in [KEY_F2,KEY_F3]:
+		var e=InputEventKey.new()
+		e.keycode=key
+		e.pressed=true
+		joining.testing=false
+		joining._input(e)
+		joining.testing=true
+	verify(d.humans==[0,-1,0,-1],"third slot can join when home vacancy opens")
+	joining.queue_free()
+	InputManager.devices=device_fixture
+	await get_tree().process_frame
+	verify(c.start(53),"fresh test campaign after controller fixture")
+	clear_infernal_scenes()
 	# Real 60 Hz bot-v-bot matches of the existing game, not injected scores.
 	# Use deterministic seeds, one-minute periods, and full hockey rule loop;
 	# after each start, force the test controller lineup to CPU so the runner can
@@ -738,6 +784,9 @@ func check_infernal():
 	verify(not c.valid_save(c.checkpoint.merged({"next_match":17},true)),"reject out-of-range checkpoint")
 	verify(not c.valid_save(c.checkpoint.merged({"version":99},true)),"reject incompatible save version")
 	verify(not c.valid_save(c.checkpoint.merged({"club_id":55},true)),"reject non-local hero")
+	verify(not c.valid_save(c.checkpoint.merged({"stage":"post","next_match":16,"attempt":1,"losses":0},true)),"reject impossible campaign wins")
+	verify(not c.valid_save(c.checkpoint.merged({"stage":"in_match","next_match":3,"attempt":4,"losses":1},true)),"active match requires unrecorded attempt")
+	verify(not c.valid_save(c.checkpoint.merged({"stage":"retry","next_match":3,"attempt":4,"losses":0},true)),"retry requires loss")
 	verify(d.season==original_season and d.custom==original_custom and FileAccess.get_sha256(d.SAVE_PATH)==regular_save,"campaign never writes regular save")
 	verify(d.clubs.map(func(club):return club.id)==local_ids and d.club_order.size()==55,"campaign preserves all local data")
 	# Regular game cannot modify the independent checkpoint.
@@ -748,6 +797,22 @@ func check_infernal():
 	var regular=load("res://src/scenes/game.tscn").instantiate()
 	regular.testing=true
 	add_child(regular)
+	InputManager.touch_down[4]=true
+	InputManager.touch_taps[4]=true
+	InputManager.touch_vector=Vector2.RIGHT
+	regular.pad.fingers[1]=4
+	regular.testing=false
+	regular._notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	regular.testing=true
+	verify(regular.paused and InputManager.touch_down.is_empty() and InputManager.touch_taps.is_empty() and InputManager.touch_vector==Vector2.ZERO and regular.pad.fingers.is_empty(),"focus loss clears held touch")
+	regular.paused=false
+	var disconnected_device_fixture=InputManager.devices.duplicate()
+	Input.action_press(InputManager.action(0,4))
+	InputManager.devices=[-1,-1,99,-1]
+	InputManager.connect_pad(99,false)
+	verify(InputManager.pressed(0,4),"unrelated pad disconnect keeps keyboard shoot held")
+	Input.action_release(InputManager.action(0,4))
+	InputManager.devices=disconnected_device_fixture
 	regular.score=[1,0]
 	regular.finish()
 	verify(FileAccess.get_sha256(c.save_path)==campaign_hash and d.match_club(1).full_name==d.clubs[1].full_name,"regular mode leaves campaign save untouched")

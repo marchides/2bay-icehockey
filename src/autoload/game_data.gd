@@ -85,10 +85,15 @@ func _ready():
 func save():
 	var tmp=SAVE_PATH+".tmp"
 	var f=FileAccess.open(tmp,FileAccess.WRITE)
-	if f==null:push_error("Cannot write save");return
+	if f==null:push_error("Cannot write save");return false
 	f.store_string(JSON.stringify({"season":season,"config":config,"custom":custom,"difficulty":difficulty,"muted":muted,"bindings":bindings}))
+	f.flush()
+	var err=f.get_error()
 	f.close()
-	if DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp),ProjectSettings.globalize_path(SAVE_PATH))!=OK:push_error("Cannot replace save")
+	if err!=OK or DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp),ProjectSettings.globalize_path(SAVE_PATH))!=OK:
+		push_error("Cannot replace save")
+		return false
+	return true
 
 func lineup(id,period):
 	var team=rosters[id]

@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>2 Bays Ice Hockey League</title>
+		<title>Monty's 2 Bays Ice Hockey League</title>
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -127,6 +127,11 @@ body {
  background:linear-gradient(to right,#4df2ed var(--load,0%),#132944 var(--load,0%));
 }
 </style>
+<div id="closed-game" hidden style="position:fixed;inset:0;background:#09162f;color:#efffff;z-index:100;text-align:center;align-content:center;font:18px system-ui,sans-serif">
+ <h1>Game closed</h1>
+ <p>Return to the rink whenever you're ready.</p>
+ <button id="play-again" type="button" style="font:inherit;background:#4df2ed;color:#09162f;border:0;padding:12px 24px;cursor:pointer">Play again</button>
+</div>
 <div id="opening" class="wait">
  <div class="credit"><canvas width="400" height="200" aria-hidden="true"></canvas><span>Middle Corral Presents</span></div>
  <div class="credit"><canvas width="400" height="200" aria-hidden="true"></canvas><span>A Montaigne Kubasek Game</span></div>
@@ -233,7 +238,7 @@ const hockeyIntro = (() => {
 
 <script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":33681360,"index.wasm":43699190},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":33689792,"index.wasm":43699190},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -323,6 +328,14 @@ const engine = new Engine(GODOT_CONFIG);
 	} else {
 		setStatusMode('progress');
 		engine.startGame({
+            'onExit': function () {
+                hockeyIntro.fail();
+                const closed = document.getElementById('closed-game');
+                const again = document.getElementById('play-again');
+                closed.hidden = false;
+                again.addEventListener('click', () => window.location.reload(), {once:true});
+                again.focus();
+            },
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) {
 					statusProgress.value = current;
