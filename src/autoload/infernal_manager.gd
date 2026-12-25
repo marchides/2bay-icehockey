@@ -27,6 +27,48 @@ var active_match=-1
 var active_club=-1
 var active_token=""
 var return_to_hub=false
+# Story jumps are a temporary practice campaign. The real checkpoint and its
+# current fixture identity are restored when the player leaves practice.
+var practice_mode=false
+var practice_original={}
+
+func start_practice(club,point,entry):
+	if not ready_to_play() or not whole(club,0,GameData.CLUB_COUNT-1) or not whole(point,0,MATCHES+1):return false
+	var next={"version":VERSION,"run_id":"practice-"+str(Time.get_ticks_usec()),"club_id":int(club),"next_match":0,"stage":"intro","attempt":0,"losses":0}
+	if point==MATCHES+1:
+		next.next_match=MATCHES;next.attempt=MATCHES;next.stage="complete"
+	elif point>0:
+		if entry not in ["pre","ready","post","retry"]:return false
+		next.next_match=int(point)-1;next.attempt=next.next_match;next.stage=entry
+		if entry=="post":next.next_match+=1;next.attempt+=1
+		elif entry=="retry":next.losses=1;next.attempt+=1
+	if not valid_save(next):return false
+	if not practice_mode:
+		practice_original={"checkpoint":checkpoint.duplicate(true),"save_error":save_error,"active_match":active_match,"active_club":active_club,"active_token":active_token,"sides":GameData.sides.duplicate(),"humans":GameData.humans.duplicate()}
+	practice_mode=true
+	checkpoint=next
+	save_error=""
+	active_match=-1
+	active_club=-1
+	active_token=""
+	return_to_hub=false
+	GameData.mode=MODE
+	return true
+
+func end_practice():
+	if not practice_mode:return
+	checkpoint=practice_original.checkpoint
+	save_error=practice_original.save_error
+	active_match=practice_original.active_match
+	active_club=practice_original.active_club
+	active_token=practice_original.active_token
+	GameData.sides=practice_original.sides
+	GameData.humans=practice_original.humans
+	GameData.mode="Exhibition"
+	practice_mode=false
+	practice_original={}
+	return_to_hub=false
+
 
 func _ready():
 	if "res://src/scenes/test_runner.tscn" in OS.get_cmdline_args():save_path="user://bays_infernal_test_v1.json"
@@ -100,6 +142,7 @@ func valid_save(s):
 	return s.next_match<MATCHES and s.attempt>=s.next_match
 
 func reload_checkpoint():
+	if practice_mode:end_practice()
 	checkpoint={}
 	save_error=""
 	if not FileAccess.file_exists(save_path):return
@@ -114,6 +157,10 @@ func save_state(next):
 	if not valid_save(next):
 		save_error="Invalid campaign checkpoint"
 		return false
+	if practice_mode:
+		checkpoint=next
+		save_error=""
+		return true
 	var tmp=save_path+".tmp"
 	var file=FileAccess.open(tmp,FileAccess.WRITE)
 	if file==null:save_error="Campaign save unavailable. Try again.";return false
@@ -129,6 +176,7 @@ func save_state(next):
 	return true
 
 func start(club_id):
+	if practice_mode:end_practice()
 	if not ready_to_play() or not whole(club_id,0,GameData.CLUB_COUNT-1):return false
 	var id=str(Time.get_unix_time_from_system())+"-"+str(Time.get_ticks_usec())+"-"+str(randi())
 	var next={"version":VERSION,"run_id":id,"club_id":int(club_id),"next_match":0,"stage":"intro","attempt":0,"losses":0}

@@ -32,6 +32,11 @@ const TITLE_ENTRANCE_DURATION=1.22
 var title_entrance_time=TITLE_ENTRANCE_DURATION
 var title_entrance_wait=false
 var title_entrance_web_state=""
+var god_jump_point=-1
+var god_jump_entry="pre"
+const GOD_LABELS=["Super skating (+20%)","Power shots (+18%)","Elite passing / puck control","Maximum checking","Super goalie","Infinite stamina"]
+const GOD_STORY_ENTRIES=["pre","ready","post","retry"]
+
 
 
 func _ready():
@@ -224,12 +229,25 @@ func handle(k):
 	if page=="name_entry":
 		handle_name_entry(k)
 		return
+	if k==KEY_G and page=="main":
+		finish_title_entrance()
+		god_jump_point=-1
+		go("god")
+		return
 	if k==KEY_ESCAPE:
+		if page=="god":go("main");return
+		if page=="god_story":god_jump_point=-1;go("god",7);return
+		if page=="god_entry":go("god_story",god_jump_point);return
+		if page=="pick" and god_jump_point>=0:
+			data.mode="Exhibition"
+			go("god_entry" if god_jump_point in range(1,17) else "god_story",0 if god_jump_point in range(1,17) else god_jump_point)
+			return
 		if page=="main":return
 		if page=="infernal_story":
 			go("infernal_hub")
 			return
 		if page=="infernal_hub":
+			InfernalManager.end_practice()
 			data.mode="Exhibition"
 			go("main",6)
 			return
@@ -254,13 +272,37 @@ func handle(k):
 	var dy=int(k==KEY_DOWN)-int(k==KEY_UP)
 	var dx=int(k==KEY_RIGHT)-int(k==KEY_LEFT)
 	var ok=k in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]
-	var count={"main":MENU.size(),"guide":1,"season":3,"pick":data.clubs.size(),"line":6,"table":3,"stand":data.clubs.size(),"options":13,"keys":11,"player_controls":6,"control_source":InputManager.options_for(control_slot).size(),"custom":20,"edit":(5 if data.custom[slot].is_empty() else 6),"infernal_start":3,"infernal_hub":infernal_buttons().size(),"infernal_story":1}[page]
+	var count={"main":MENU.size(),"guide":1,"season":3,"pick":data.clubs.size(),"line":6,"table":3,"stand":data.clubs.size(),"options":13,"keys":11,"player_controls":6,"control_source":InputManager.options_for(control_slot).size(),"custom":20,"edit":(5 if data.custom[slot].is_empty() else 6),"infernal_start":3,"infernal_hub":infernal_buttons().size(),"infernal_story":1,"god":10,"god_story":19,"god_entry":5}[page]
 	if page=="stand":count=league.ranked(data.areas[area]).size()
 	if dy!=0:
 		sel=data.club_order[posmod(data.club_order.find(sel)+dy,count)] if page=="pick" else posmod(sel+dy,count)
 		confirm=false
 		return
 	match page:
+		"god":
+			if not ok:return
+			if sel<6:
+				var key=data.GOD_BUFFS[sel]
+				data.god_buffs[key]=not data.god_buffs[key]
+			elif sel==6:data.god_set_all(not data.god_all_enabled())
+			elif sel==7:
+				god_jump_point=-1
+				go("god_story")
+			elif sel==8:data.god_set_all(false)
+			else:go("main")
+		"god_story":
+			if not ok:return
+			if sel==18:god_jump_point=-1;go("god",7);return
+			god_jump_point=sel
+			if sel==0 or sel==17:
+				god_jump_entry="pre"
+				open_god_club_picker()
+			else:go("god_entry")
+		"god_entry":
+			if not ok:return
+			if sel==4:go("god_story",god_jump_point);return
+			god_jump_entry=GOD_STORY_ENTRIES[sel]
+			open_god_club_picker()
 		"main":
 			if not ok:return
 			pending.clear()
@@ -305,6 +347,7 @@ func handle(k):
 			elif sel==1 and stage in ["ready","in_match","retry"]:
 				start_story([InfernalManager.PRE[InfernalManager.match_index()]],true)
 			else:
+				InfernalManager.end_practice()
 				data.mode="Exhibition"
 				go("main",6)
 		"infernal_story":
@@ -333,6 +376,14 @@ func handle(k):
 			if data.mode=="Season" and k==KEY_R and pending.size()>0:
 				league.start(pending);go("table");return
 			if not ok:return
+			if god_jump_point>=0:
+				if InfernalManager.start_practice(sel,god_jump_point,god_jump_entry):
+					god_jump_point=-1
+					if InfernalManager.stage()=="ready":go("infernal_hub")
+					elif InfernalManager.complete():start_story(["37","38","39"],true)
+					else:start_story(InfernalManager.scenes_for_stage())
+				else:hint="Practice jump unavailable"
+				return
 			if data.mode==InfernalManager.MODE:
 				if InfernalManager.start(sel):start_story(InfernalManager.scenes_for_stage())
 				else:hint=InfernalManager.save_error
@@ -532,6 +583,17 @@ func render_title_menu():
 		Pixel.box(8,249,184,12,Pixel.ink)
 		Pixel.txt("Set in Melbourne's south east",100,251,Pixel.muted,1,true)
 
+func open_god_club_picker():
+	pending.clear()
+	data.mode=InfernalManager.MODE
+	go("pick",data.sides[0])
+
+func god_story_name(point):
+	if point==0:return "Opening: the invitation"
+	if point==17:return "Ending: victory and homecoming"
+	if point==18:return "Back"
+	return "%02d   %s"%[point,InfernalManager.opponent(point-1).get("full_name","Unavailable")]
+
 func render():
 	dirty=false
 	buttons.clear()
@@ -543,6 +605,30 @@ func render():
 	match page:
 		"main":
 			render_title_menu()
+		"god":
+			title("God Mode")
+			Pixel.txt("P1 TEAM BOOSTS / EXHIBITION & STORY PRACTICE",240,39,Pixel.gold,1,true)
+			for i in 6:
+				row(i,GOD_LABELS[i]+"   ["+yes(data.god_buffs[data.GOD_BUFFS[i]])+"]",48,51+i*18,384,17)
+			row(6,"Toggle all boosts",48,159,384,17)
+			row(7,"Jump to any story stage",48,177,384,17)
+			row(8,"Reset all boosts",48,195,384,17)
+			row(9,"Back to title",48,213,384,17)
+			Pixel.txt("SESSION ONLY / NORMAL SEASON & CAMPAIGN UNCHANGED",240,235,Pixel.muted,1,true)
+			footer("Enter toggle / choose   Esc back")
+		"god_story":
+			title("God Mode / Story jump")
+			Pixel.txt("PRACTICE ONLY - YOUR SAVED CAMPAIGN IS SAFE",240,40,Pixel.gold,1,true)
+			offset=clampi(sel-4,0,9)
+			for i in range(offset,offset+10):row(i,god_story_name(i),40,52+(i-offset)*18,400,17)
+			footer("Choose opponent or story scene   Esc back")
+		"god_entry":
+			title("God Mode / Jump point")
+			Pixel.txt(god_story_name(god_jump_point),240,53,Pixel.gold,1,true)
+			var choices=["Pre-match story","Play match now","Victory scene / realm transition","Loss and retry scene","Back"]
+			for i in choices.size():row(i,choices[i],68,82+i*28,344,24)
+			Pixel.txt("PRACTICE ONLY - NO SAVE WRITES",240,229,Pixel.muted,1,true)
+			footer("Select point then choose your club")
 		"guide":
 			if help_page==1:
 				title("Match rules")
@@ -581,7 +667,7 @@ func render():
 			for i in 3:row(i,["Continue season","New season","Back"][i],124,102+24*i,232,22)
 			footer("Select up to four clubs for a new season")
 		"pick":
-			title("Story / Club" if data.mode==InfernalManager.MODE else data.mode+" / "+(["Home","Away"][pending.size()] if data.mode=="Exhibition" else "Clubs"))
+			title("God Mode / Club" if god_jump_point>=0 else "Story / Club" if data.mode==InfernalManager.MODE else data.mode+" / "+(["Home","Away"][pending.size()] if data.mode=="Exhibition" else "Clubs"))
 			offset=clampi(data.club_order.find(sel)-5,0,maxi(0,data.club_order.size()-11))
 			for i in range(offset,mini(data.club_order.size(),offset+11)):
 				var id=data.club_order[i]
@@ -726,7 +812,7 @@ func infernal_buttons():
 
 func render_infernal_hub():
 	var c=InfernalManager
-	title("The Infernal Cup")
+	title("Infernal Cup / Practice" if c.practice_mode else "The Infernal Cup")
 	if c.checkpoint.is_empty():
 		Pixel.txt("No active campaign",240,75,Pixel.gold,2,true)
 		row(0,"Main menu",135,177,210,22)
@@ -808,7 +894,7 @@ func render_infernal_story():
 	Pixel.box(0,0,480,22,Color("0a1528"))
 	Pixel.box(0,20,480,2,Pixel.gold)
 	Pixel.txt(scene.title,12,7,Pixel.gold)
-	Pixel.txt("INFERNAL CUP",468-72,7,Pixel.muted)
+	Pixel.txt("PRACTICE" if InfernalManager.practice_mode else "INFERNAL CUP",468-72,7,Pixel.muted)
 	Pixel.box(0,178,480,92,Color("07142c"))
 	Pixel.box(0,178,480,2,Pixel.cyan)
 	var line=scene.lines[story_line_index]

@@ -37,14 +37,15 @@ func reset(t,i,entry):
 	aim=0.0
 	human=-1
 func tick(dt):
+	if data.get("god_stamina",false):stamina=1.0
 	for k in ["stun","check","burst","cooldown","swing","decision","broken"]:set(k,maxf(0,get(k)-dt))
 func skate(v,dt,turbo,fever):
 	if stun>0:
 		vel=vel.move_toward(Vector2.ZERO,275*dt)
 	else:
-		var speeding=turbo and stamina>0.02 and v.length()>0.2
-		stamina=clampf(stamina+dt*(-0.41 if speeding else (0.0 if turbo else 0.24)),0,1)
-		var speed=(76+data.stats.speed*0.53)*(1.36 if speeding else 1.0)*(1.19 if fever else 1.0)
+		var speeding=turbo and (stamina>0.02 or data.get("god_stamina",false)) and v.length()>0.2
+		stamina=1.0 if data.get("god_stamina",false) else clampf(stamina+dt*(-0.41 if speeding else (0.0 if turbo else 0.24)),0,1)
+		var speed=(76+data.stats.speed*0.53)*(1.36 if speeding else 1.0)*(1.19 if fever else 1.0)*(1.20 if data.get("god_speed",false) else 1.0)
 		if v.length()>0.15:
 			face=v.normalized()
 			aim=face.y

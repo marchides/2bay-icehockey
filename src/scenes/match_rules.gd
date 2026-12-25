@@ -55,7 +55,9 @@ func add_reserve(t):
 	entry.first_name="Reserve"
 	entry.last_name=name
 	entry.position="C"
-	for k in entry.stats:entry.stats[k]=maxi(50,int(entry.stats[k])-7)
+	for k in entry.stats:
+		var buff={"speed":"god_speed","shot":"god_shot","passing":"god_skill","puck_control":"god_skill","checking":"god_checking"}.get(k,"")
+		if not entry.get(buff,false):entry.stats[k]=maxi(50,int(entry.stats[k])-7)
 	team.append(entry)
 
 func banned(t,entry):

@@ -16,6 +16,23 @@ var season = {}
 var muted = false
 var bindings = []
 var control_slots = []
+# Deliberate local-only cheats, never written to the settings or season save.
+const GOD_BUFFS=["speed","shot","skill","checking","goalie","stamina"]
+var god_buffs={"speed":false,"shot":false,"skill":false,"checking":false,"goalie":false,"stamina":false}
+
+func god_set_all(enabled):
+	for key in GOD_BUFFS:god_buffs[key]=enabled
+
+func god_all_enabled():
+	return GOD_BUFFS.all(func(key):return god_buffs[key])
+
+func god_active():
+	return GOD_BUFFS.any(func(key):return god_buffs[key])
+
+func god_team(t):
+	# No cheating ordinary league results or the real Infernal Cup checkpoint.
+	return god_active() and t==humans[0] and (mode=="Exhibition" or (mode==InfernalManager.MODE and InfernalManager.practice_mode and t==0))
+
 
 func read_json(path):
 	var f = FileAccess.open(path,FileAccess.READ)
@@ -118,6 +135,23 @@ func infernal_match():return mode==InfernalManager.MODE and InfernalManager.acti
 func match_club(t):
 	return InfernalManager.opponent(InfernalManager.active_match) if infernal_match() and t==1 else clubs[sides[t]]
 func match_lineup(t,period):
-	return InfernalManager.roster(InfernalManager.active_match,period) if infernal_match() and t==1 else lineup(sides[t],period)
+	if infernal_match() and t==1:return InfernalManager.roster(InfernalManager.active_match,period)
+	var original=lineup(sides[t],period)
+	if not god_team(t):return original
+	# Buff a detached fixture roster, never the club's base players or custom records.
+	var boosted=original.duplicate(true)
+	for entry in boosted:
+		if entry.is_goalie:
+			if god_buffs.goalie:
+				entry.stats.reflexes=99
+				entry.stats.positioning=99
+				entry.god_goalie=true
+		else:
+			if god_buffs.speed:entry.stats.speed=99;entry.god_speed=true
+			if god_buffs.shot:entry.stats.shot=99;entry.god_shot=true
+			if god_buffs.skill:entry.stats.passing=99;entry.stats.puck_control=99;entry.god_skill=true
+			if god_buffs.checking:entry.stats.checking=99;entry.god_checking=true
+			if god_buffs.stamina:entry.god_stamina=true
+	return boosted
 func match_id(t):
 	return CLUB_COUNT+InfernalManager.active_match if infernal_match() and t==1 else sides[t]

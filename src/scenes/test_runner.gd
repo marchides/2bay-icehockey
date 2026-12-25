@@ -379,6 +379,7 @@ func run():
 		verify(g.finished and g.score[0]!=g.score[1],"bot match")
 		for t in 2:verify(g.stats[t][2]<=g.stats[1-t][0],"saves bounded by shots")
 		g.queue_free()
+	check_god_mode()
 	await check_infernal()
 	print("CHECKS ",checks," failures ",errors)
 	get_tree().quit(1 if errors else 0)
@@ -680,6 +681,115 @@ func clear_infernal_scenes():
 		verify(c.finish_story(stage),"campaign stage advances after story")
 		count+=1
 	verify(count<5,"story sequence terminates")
+
+func check_god_mode():
+	var d=GameData
+	var c=InfernalManager
+	var old_mode=d.mode
+	var old_sides=d.sides.duplicate()
+	var old_humans=d.humans.duplicate()
+	var old_path=c.save_path
+	var old_checkpoint=c.checkpoint.duplicate(true)
+	var old_error=c.save_error
+	var old_active=[c.active_match,c.active_club,c.active_token]
+	var real_save_hash=FileAccess.get_sha256(d.SAVE_PATH)
+	c.save_path="user://bays_god_practice_test.json"
+	c.reload_checkpoint()
+	verify(c.start(27),"create synthetic normal campaign before God Mode")
+	var saved_hash=FileAccess.get_sha256(c.save_path)
+	var saved_checkpoint=c.checkpoint.duplicate(true)
+	d.mode="Exhibition"
+	d.sides=[1,24]
+	d.humans=[0,-1,-1,-1]
+	d.god_set_all(false)
+	var original=d.rosters[1].duplicate(true)
+	var base=d.match_lineup(0,1).duplicate(true)
+	var other=d.match_lineup(1,1).duplicate(true)
+	# Each switch works in isolation; the unaffected roster remains exact.
+	for key in d.GOD_BUFFS:
+		d.god_set_all(false)
+		d.god_buffs[key]=true
+		var team=d.match_lineup(0,1)
+		var skater=team[1]
+		var expected_flags={"speed":"god_speed","shot":"god_shot","skill":"god_skill","checking":"god_checking","goalie":"god_goalie","stamina":"god_stamina"}
+		for flag_key in d.GOD_BUFFS:
+			var row=team[0] if flag_key=="goalie" else skater
+			verify(bool(row.get(expected_flags[flag_key],false))==(key==flag_key),"God buffs independently applied: "+key+" / "+flag_key)
+		verify(d.rosters[1]==original and d.match_lineup(1,1)==other,"isolated boosts preserve base and opponent roster")
+	d.god_set_all(true)
+	var boosted=d.match_lineup(0,1)
+	verify(boosted[0].stats.reflexes==99 and boosted[0].stats.positioning==99 and boosted[0].god_goalie,"boosted goalie")
+	verify(boosted[1].stats=={"speed":99,"shot":99,"passing":99,"checking":99,"puck_control":99},"all five skater stats are 99")
+	var skater_script=load("res://src/scenes/player.gd")
+	var a=skater_script.new()
+	var b=skater_script.new()
+	a.reset(0,1,boosted[1])
+	b.reset(0,1,base[1])
+	a.stamina=.01
+	b.stamina=.01
+	a.skate(Vector2.RIGHT,.1,true,false)
+	b.skate(Vector2.RIGHT,.1,true,false)
+	verify(a.stamina==1.0 and b.stamina<.02,"endless stamina measured on actual skate")
+	a.vel=Vector2.ZERO;b.vel=Vector2.ZERO
+	for i in 40:
+		a.skate(Vector2.RIGHT,1.0/60.0,true,false)
+		b.skate(Vector2.RIGHT,1.0/60.0,false,false)
+	verify(a.vel.length()>b.vel.length(),"boosted team reaches higher sustained skating speed")
+	var game=load("res://src/scenes/game.gd").new()
+	game.testing=true
+	game.rules.setup()
+	verify(game.rules.squads[0][6].stats.speed==99 and game.rules.squads[0][6].god_stamina,"reserve inherits selected boosts")
+	game.free()
+	d.humans=[1,-1,-1,-1]
+	verify(d.match_lineup(0,1)==base and d.match_lineup(1,1)[1].god_speed,"P1 away receives boosts only on its team")
+	d.humans=[0,-1,-1,-1]
+	for ordinary in ["Season","Quick Cup",InfernalManager.MODE]:
+		d.mode=ordinary
+		verify(not d.god_team(0) and d.match_lineup(0,1)==base,"ordinary competitive progress unaffected")
+	d.mode="Exhibition"
+	var menu=load("res://src/scenes/main_menu.tscn").instantiate()
+	add_child(menu)
+	var k=InputEventKey.new()
+	k.keycode=KEY_G;k.pressed=true
+	menu._input(k)
+	verify(menu.page=="god","G on title opens hidden menu")
+	menu.sel=8;menu.handle(KEY_ENTER)
+	verify(not d.god_active(),"menu reset clears boosts")
+	menu.sel=6;menu.handle(KEY_ENTER)
+	verify(d.god_all_enabled(),"menu all boosts")
+	menu.sel=7;menu.handle(KEY_ENTER)
+	menu.sel=16;menu.handle(KEY_ENTER)
+	verify(menu.page=="god_entry","select any story opponent")
+	menu.sel=1;menu.handle(KEY_ENTER)
+	verify(menu.page=="pick","choose club for story practice")
+	menu.sel=53;menu.handle(KEY_ENTER)
+	verify(menu.page=="infernal_hub" and c.practice_mode and c.club_id()==53 and c.match_index()==15 and c.stage()=="ready","jump directly to the final opponent")
+	verify(c.begin_match() and d.match_lineup(0,1)[1].god_speed and not d.match_lineup(1,1)[1].get("god_speed",false),"practice match only buffs local chosen club")
+	var token=c.active_token
+	verify(c.result(4,1,token) and c.stage()=="post" and c.match_index()==16,"practice final victory advances in memory")
+	verify(not c.result(4,1,token),"duplicate practice result rejected")
+	verify(c.finish_story("post") and c.complete(),"practice final ending is viewable")
+	menu.handle(KEY_ESCAPE)
+	verify(menu.page=="main" and not c.practice_mode and c.checkpoint==saved_checkpoint,"leaving practice restores real checkpoint")
+	menu.free()
+	for point in range(1,17):
+		for entry in ["pre","ready","post","retry"]:
+			verify(c.start_practice(27,point,entry) and c.stage()==entry and c.match_index()==point-1+int(entry=="post"),"all campaign points selectable")
+			verify(c.valid_save(c.checkpoint),"practice keeps existing checkpoint invariants")
+			if entry!="ready":verify(not c.scenes_for_stage().is_empty(),"jump has authored scene")
+			verify(FileAccess.get_sha256(c.save_path)==saved_hash,"practice never writes original checkpoint")
+	verify(c.start_practice(27,0,"pre") and c.stage()=="intro","opening jump")
+	verify(c.start_practice(27,17,"pre") and c.complete(),"ending jump")
+	verify(not c.start_practice(27,18,"pre") and c.opponent(16).is_empty(),"secret alien team remains locked")
+	c.end_practice()
+	verify(c.checkpoint==saved_checkpoint and FileAccess.get_sha256(c.save_path)==saved_hash,"real campaign bytes unchanged")
+	verify(FileAccess.get_sha256(d.SAVE_PATH)==real_save_hash,"regular league and settings save unchanged")
+	c.save_path=old_path
+	c.checkpoint=old_checkpoint
+	c.save_error=old_error
+	c.active_match=old_active[0];c.active_club=old_active[1];c.active_token=old_active[2]
+	d.mode=old_mode;d.sides=old_sides;d.humans=old_humans
+	d.god_set_all(false)
 
 func check_infernal():
 	var c=InfernalManager

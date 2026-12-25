@@ -126,7 +126,7 @@ func shoot(p,power,one=false):
 		y=146.0 if goalie==null else 146+(10 if goalie.pos.y<=146 else -10)+randf_range(-1,1)*(10-GameData.difficulty*2)
 	var direction=(Vector2(Ice.MID+Ice.GOAL*p.dir,y)-p.pos).normalized()
 	puck.pos=p.pos+direction*minf(6,absf(Ice.MID+Ice.GOAL*p.dir-p.pos.x)-1)
-	puck.release(p,direction*(222+p.data.stats.shot*0.8+power*150)*(1.17 if fever==p.team else 1.0))
+	puck.release(p,direction*(222+p.data.stats.shot*0.8+power*150)*(1.17 if fever==p.team else 1.0)*(1.18 if p.data.get("god_shot",false) else 1.0))
 	puck.shot_team=p.team
 	stats[p.team][0]+=1
 	p.swing=.21
@@ -175,7 +175,7 @@ func human(p,dt):
 		p.vel=Vector2(p.dir*104,150*(signf(v.y) if absf(v.y)>.2 else (1 if p.pos.y<=146 else -1)))
 		p.burst=.16
 		p.cooldown=.78
-		p.stamina-=.16
+		if not p.data.get("god_stamina",false):p.stamina-=.16
 		spray(p.pos,0,5)
 	if puck.owner==p:
 		if InputManager.pressed(i,4) or InputManager.tap(i,4):p.charge=minf(1,p.charge+dt*1.8)
@@ -231,7 +231,7 @@ func keeper(p,dt):
 	var gap=absf(puck.pos.x-p.pos.x)
 	var y=clampf((puck.pos.y-146)*.63,-12,12)
 	var dest=Vector2(Ice.MID-p.dir*(Ice.KEEPER+minf(5,gap*.04)),146+y)
-	p.pos=p.pos.move_toward(dest,dt*(43+p.data.stats.positioning*.48))
+	p.pos=p.pos.move_toward(dest,dt*(43+p.data.stats.positioning*.48)*(1.20 if p.data.get("god_goalie",false) else 1.0))
 	if p.cooldown>0 or gap>12 or p.pos.distance_to(puck.pos)>11.85:return
 	if puck.owner!=null and (puck.owner.team==p.team or puck.owner.burst>0):return
 	if puck.vel.x*p.dir>0 and puck.owner==null:return
@@ -239,7 +239,7 @@ func keeper(p,dt):
 	var chance=.795+p.data.stats.reflexes*.002
 	if puck.shot_team>=0 and puck.passer!=null and puck.passer.human>=0:
 		chance-=clampf((puck.vel.length()-310)/800,0,.16)
-	if puck.vel.length()>230 and randf()>chance:return
+	if puck.vel.length()>230 and not p.data.get("god_goalie",false) and randf()>chance:return
 	var saved=puck.shot_team==1-p.team
 	if saved:stats[p.team][2]+=1
 	p.swing=.25
