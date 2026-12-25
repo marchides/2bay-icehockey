@@ -30,6 +30,8 @@ var return_to_hub=false
 # Story jumps are a temporary practice campaign. The real checkpoint and its
 # current fixture identity are restored when the player leaves practice.
 var practice_mode=false
+var practice_origin=0
+var practice_loss_origin=0
 var practice_original={}
 
 func start_practice(club,point,entry):
@@ -46,6 +48,8 @@ func start_practice(club,point,entry):
 	if not practice_mode:
 		practice_original={"checkpoint":checkpoint.duplicate(true),"save_error":save_error,"active_match":active_match,"active_club":active_club,"active_token":active_token,"sides":GameData.sides.duplicate(),"humans":GameData.humans.duplicate()}
 	practice_mode=true
+	practice_origin=next.next_match
+	practice_loss_origin=next.losses
 	checkpoint=next
 	save_error=""
 	active_match=-1
@@ -66,6 +70,8 @@ func end_practice():
 	GameData.humans=practice_original.humans
 	GameData.mode="Exhibition"
 	practice_mode=false
+	practice_origin=0
+	practice_loss_origin=0
 	practice_original={}
 	return_to_hub=false
 

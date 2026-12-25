@@ -740,6 +740,11 @@ func check_god_mode():
 	game.testing=true
 	game.rules.setup()
 	verify(game.rules.squads[0][6].stats.speed==99 and game.rules.squads[0][6].god_stamina,"reserve inherits selected boosts")
+	a.reset(0,1,boosted[1]);b.reset(0,1,base[1]);a.human=0;b.human=0
+	game.puck.carry(a);game.shoot(a,.5)
+	var shot_speed=game.puck.vel.length()
+	game.puck.carry(b);game.shoot(b,.5)
+	verify(shot_speed>game.puck.vel.length()*1.18,"actual boosted shot is faster than the ordinary shot")
 	game.free()
 	d.humans=[1,-1,-1,-1]
 	verify(d.match_lineup(0,1)==base and d.match_lineup(1,1)[1].god_speed,"P1 away receives boosts only on its team")
@@ -765,6 +770,7 @@ func check_god_mode():
 	verify(menu.page=="pick","choose club for story practice")
 	menu.sel=53;menu.handle(KEY_ENTER)
 	verify(menu.page=="infernal_hub" and c.practice_mode and c.club_id()==53 and c.match_index()==15 and c.stage()=="ready","jump directly to the final opponent")
+	verify(c.practice_origin==15 and c.practice_loss_origin==0,"skipped opponents counted separately from practice victories")
 	verify(c.begin_match() and d.match_lineup(0,1)[1].god_speed and not d.match_lineup(1,1)[1].get("god_speed",false),"practice match only buffs local chosen club")
 	var token=c.active_token
 	verify(c.result(4,1,token) and c.stage()=="post" and c.match_index()==16,"practice final victory advances in memory")

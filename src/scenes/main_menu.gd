@@ -609,7 +609,9 @@ func render():
 			title("God Mode")
 			Pixel.txt("P1 TEAM BOOSTS / EXHIBITION & STORY PRACTICE",240,39,Pixel.gold,1,true)
 			for i in 6:
-				row(i,GOD_LABELS[i]+"   ["+yes(data.god_buffs[data.GOD_BUFFS[i]])+"]",48,51+i*18,384,17)
+				var enabled=data.god_buffs[data.GOD_BUFFS[i]]
+				row(i,GOD_LABELS[i],48,51+i*18,384,17)
+				Pixel.txt("ON" if enabled else "OFF",407,55+i*18,Pixel.ink if sel==i else Pixel.gold if enabled else Pixel.muted,1,true)
 			row(6,"Toggle all boosts",48,159,384,17)
 			row(7,"Jump to any story stage",48,177,384,17)
 			row(8,"Reset all boosts",48,195,384,17)
@@ -825,22 +827,23 @@ func render_infernal_hub():
 	Pixel.box(31,45,418,82,Color("10233e"))
 	Pixel.crest(c.club_id(),53,52,2)
 	Pixel.infernal_crest(index,362,52,2)
-	Pixel.txt("CAMPAIGN COMPLETE" if c.complete() else "MATCH %02d / 16"%(index+1),240,50,Pixel.gold,1,true)
+	Pixel.txt(("PRACTICE COMPLETE" if c.practice_mode else "CAMPAIGN COMPLETE") if c.complete() else "MATCH %02d / 16"%(index+1),240,50,Pixel.gold,1,true)
 	Pixel.txt(data.clubs[c.club_id()].full_name,240,66,Pixel.snow,1,true)
-	Pixel.txt("VICTORIOUS" if c.complete() else "VS",240,82,Pixel.cyan,1,true)
+	Pixel.txt(("ENDING" if c.practice_mode else "VICTORIOUS") if c.complete() else "VS",240,82,Pixel.cyan,1,true)
 	Pixel.txt(opponent.full_name,240,98,Pixel.gold,1,true)
-	Pixel.txt(opponent.area if not c.complete() else "THE CUP IS YOURS",240,113,Pixel.muted,1,true)
+	Pixel.txt(opponent.area if not c.complete() else ("VIEW THE FINALE" if c.practice_mode else "THE CUP IS YOURS"),240,113,Pixel.muted,1,true)
 	if not c.complete():Pixel.txt(opponent.style,240,129,Pixel.muted,1,true)
 	for i in 16:
 		var x=48+i*24
-		var col=Pixel.gold if i<cleared else (Pixel.cyan if i==cleared else Color("37546d"))
+		var skipped=c.practice_mode and i<c.practice_origin
+		var col=Color("7a7899") if skipped else Pixel.gold if i<cleared else (Pixel.cyan if i==cleared else Color("37546d"))
 		Pixel.box(x,137,21,9,col)
-		Pixel.box(x+1,138,19,7,Color("294a5b") if i>=cleared else Color("9b6c37"))
+		Pixel.box(x+1,138,19,7,Color("454463") if skipped else Color("294a5b") if i>=cleared else Color("9b6c37"))
 		Pixel.txt(str(i+1),x+10,138,Pixel.snow,1,true)
-	var status="%d / 16 WON   /   %d LOSSES"%[cleared,c.checkpoint.losses]
+	var status="%d SKIPPED / %d WON / %d LOSSES"%[c.practice_origin,cleared-c.practice_origin,c.checkpoint.losses-c.practice_loss_origin] if c.practice_mode else "%d / 16 WON   /   %d LOSSES"%[cleared,c.checkpoint.losses]
 	Pixel.txt(status,240,151,Pixel.muted,1,true)
 	for i in infernal_buttons().size():row(i,infernal_buttons()[i],112,165+i*24,256,21)
-	footer("No changes to your local league" if c.save_error.is_empty() else c.save_error)
+	footer(("Practice only - real save unchanged" if c.practice_mode else "No changes to your local league") if c.save_error.is_empty() else c.save_error)
 
 func start_story(queue,replay=false):
 	if queue.is_empty():
