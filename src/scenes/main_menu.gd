@@ -28,6 +28,11 @@ var story_line_index=0
 var story_page_index=0
 var story_expected=""
 var story_replay=false
+const TITLE_ENTRANCE_DURATION=1.22
+var title_entrance_time=TITLE_ENTRANCE_DURATION
+var title_entrance_wait=false
+var title_entrance_web_state=""
+
 
 func _ready():
 	Input.joy_connection_changed.connect(pad_changed)
@@ -41,6 +46,12 @@ func _ready():
 	elif league.return_to_table:
 		league.return_to_table=false
 		page="table"
+	if page=="main" and not Pixel.title_entrance_seen:
+		Pixel.title_entrance_seen=true
+		if not title_motion_reduced():
+			title_entrance_time=0.0
+			title_entrance_wait=OS.has_feature("web") and JavaScriptBridge.get_interface("window").hockeyTitleWait==true
+	publish_title_entrance()
 	render()
 
 func pad_changed(_id,_connected):
@@ -50,6 +61,7 @@ func pad_changed(_id,_connected):
 func _draw():draw_texture(Pixel.texture,Vector2.ZERO)
 
 func go(where,index=0):
+	if where!="main":finish_title_entrance()
 	page=where
 	sel=index
 	offset=0
@@ -59,7 +71,42 @@ func go(where,index=0):
 	dirty=true
 
 var web_state=""
+func title_motion_reduced():
+	if bool(data.config.get("reduce_flashing",false)) or bool(data.config.get("reduce_shake",false)):return true
+	return OS.has_feature("web") and JavaScriptBridge.get_interface("window").hockeyTitleReducedMotion==true
+
+func publish_title_entrance():
+	if not OS.has_feature("web"):return
+	var state="waiting" if title_entrance_wait else "revealing" if title_entrance_time<TITLE_ENTRANCE_DURATION else "ready"
+	if title_entrance_web_state==state:return
+	title_entrance_web_state=state
+	JavaScriptBridge.get_interface("window").hockeyTitleEntrance=state
+
+func finish_title_entrance():
+	if title_entrance_time>=TITLE_ENTRANCE_DURATION and not title_entrance_wait:return
+	title_entrance_time=TITLE_ENTRANCE_DURATION
+	title_entrance_wait=false
+	publish_title_entrance()
+	dirty=true
+
+func title_ease(t:float)->float:
+	var q=clampf(t,0.0,1.0)
+	return 1.0-pow(1.0-q,3.0)
+
+func title_band_width(t:float,band:int)->int:
+	return clampi(roundi(480.0*title_ease((t-band*0.025)/0.82)),0,480)
+
 func _process(_dt):
+	if page=="main" and title_entrance_time<TITLE_ENTRANCE_DURATION:
+		if title_entrance_wait:
+			if JavaScriptBridge.get_interface("window").hockeyTitleWait!=true:
+				title_entrance_wait=false
+				publish_title_entrance()
+		else:
+			title_entrance_time=minf(TITLE_ENTRANCE_DURATION,title_entrance_time+_dt)
+			publish_title_entrance()
+			dirty=true
+
 	if OS.has_feature("web"):
 		var current_state = (page)
 		if current_state!=web_state:
@@ -69,6 +116,12 @@ func _process(_dt):
 
 func _input(e):
 	if not data.error.is_empty():return
+	if page=="main" and title_entrance_time<TITLE_ENTRANCE_DURATION:
+		if title_entrance_wait:return
+		# A real input skips the entrance, then acts on the fully rendered menu.
+		if (e is InputEventKey or e is InputEventJoypadButton or e is InputEventMouseButton or e is InputEventScreenTouch) and e.pressed:
+			finish_title_entrance()
+			render()
 	if page=="infernal_story":
 		if e is InputEventScreenTouch and e.pressed:
 			handle(KEY_ESCAPE if e.position.y>=246 and e.position.x<80 else KEY_ENTER)
@@ -448,6 +501,37 @@ func versus(ids):
 		Pixel.txt(data.clubs[ids[i]].full_name,x,78,Pixel.snow,1,true)
 	Pixel.txt("VS",240,54,Pixel.gold,1,true)
 
+func render_title_menu():
+	var t=title_entrance_time
+	var full=t>=TITLE_ENTRANCE_DURATION
+	if full:
+		Pixel.sprite("cover_rivalry",0,0)
+	else:
+		Pixel.box(0,0,480,270,Color("080f26"))
+		# Six staggered ice shutters reveal the actual artwork without any strobe.
+		for band in 6:
+			var width=title_band_width(t,band)
+			var y=band*45
+			if width>0:Pixel.sprite("cover_rivalry",0,y,0,y,width,45)
+			if width>0 and width<480:
+				Pixel.box(width-1,y,1,45,Color("4aadc0"))
+				if width<478:Pixel.box(width,y,2,45,Color("203b65"))
+	# The previously authored pixel title is now a separately moving layer.
+	var logo_x=8 if full else roundi(8-230*(1.0-title_ease((t-0.14)/0.48)))
+	var cut=maxi(0,-logo_x)
+	if cut<221:Pixel.sprite("cover_logo",maxi(0,logo_x),4,cut,0,221-cut,86)
+	if full or t>=0.58:Pixel.txt("MONTY'S",16,8,Pixel.gold)
+	if full or t>=0.42:
+		var visible_rows=MENU.size() if full else clampi(1+int((t-0.45)/0.06),0,MENU.size())
+		Pixel.box(16,90,159,mini(149,5+visible_rows*18),Color("08172c"))
+		Pixel.box(16,90,159,1,Color("427a95"))
+	for i in MENU.size():
+		if full or t>=0.45+i*0.06:row(i,MENU[i],19,94+i*18,153,17)
+	if full or t>=1.0:
+		# Keep the puck and both sticks clear of the location caption.
+		Pixel.box(8,249,184,12,Pixel.ink)
+		Pixel.txt("Set in Melbourne's south east",100,251,Pixel.muted,1,true)
+
 func render():
 	dirty=false
 	buttons.clear()
@@ -458,13 +542,7 @@ func render():
 		return
 	match page:
 		"main":
-			Pixel.sprite("cover",0,0)
-			var location="Set in Melbourne's south east"
-			Pixel.box(249,249,184,12,Pixel.ink)
-			Pixel.txt(location,341,251,Color("a2c7e1"),1,true)
-			Pixel.box(16,90,159,149,Color("08172c"))
-			Pixel.box(16,90,159,1,Color("427a95"))
-			for i in MENU.size():row(i,MENU[i],19,94+i*18,153,17)
+			render_title_menu()
 		"guide":
 			if help_page==1:
 				title("Match rules")

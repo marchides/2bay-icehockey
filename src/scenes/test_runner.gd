@@ -26,6 +26,36 @@ func run():
 		verify(d.lineup(id,1).size()==6 and d.lineup(id,1)[0].is_goalie,"new club six-player lineup")
 	var menu=load("res://src/scenes/main_menu.tscn").instantiate()
 	add_child(menu)
+	verify(Pixel.images.cover_rivalry.get_size()==Vector2i(480,270) and Pixel.images.cover_logo.get_size()==Vector2i(221,86),"new title artwork is loaded at native pixel dimensions")
+	for band in 6:
+		verify(menu.title_band_width(0.0,band)==0 and menu.title_band_width(menu.TITLE_ENTRANCE_DURATION,band)==480,"title shutters start closed and finish open")
+		var last=0
+		for step in 30:
+			var width=menu.title_band_width(step/29.0*menu.TITLE_ENTRANCE_DURATION,band)
+			verify(width>=last and width<=480,"title shutter is monotonic without flashing")
+			last=width
+	menu.title_entrance_time=0.0
+	menu.render()
+	verify(menu.buttons.is_empty(),"title reveal has not drawn menu rows yet")
+	var click=InputEventMouseButton.new()
+	click.button_index=MOUSE_BUTTON_LEFT
+	click.pressed=true
+	click.position=Vector2(40,102)
+	menu._input(click)
+	verify(menu.page=="pick" and menu.title_entrance_time==menu.TITLE_ENTRANCE_DURATION,"early click skips reveal and activates actual row")
+	menu.go("main")
+	menu.render()
+	verify(menu.buttons.size()==menu.MENU.size() and menu.title_entrance_time==menu.TITLE_ENTRANCE_DURATION,"return to title is immediate and all rows remain available")
+	var old_shake=d.config.reduce_shake
+	var old_seen=Pixel.title_entrance_seen
+	d.config.reduce_shake=true
+	Pixel.title_entrance_seen=false
+	var reduced_menu=load("res://src/scenes/main_menu.tscn").instantiate()
+	add_child(reduced_menu)
+	verify(reduced_menu.title_entrance_time==reduced_menu.TITLE_ENTRANCE_DURATION and reduced_menu.buttons.size()==reduced_menu.MENU.size(),"reduce shake skips title entrance")
+	reduced_menu.free()
+	d.config.reduce_shake=old_shake
+	Pixel.title_entrance_seen=old_seen
 	menu.go("pick",6)
 	menu.handle(KEY_DOWN)
 	verify(menu.sel==53,"Pines follows Skye in picker")

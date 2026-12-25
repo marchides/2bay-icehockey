@@ -139,12 +139,14 @@ body {
 <script>
 const hockeyIntro = (() => {
  const opening = document.getElementById('opening');
+ window.hockeyTitleWait=true;
  const [studio,author] = opening.querySelectorAll('.credit');
  const sheet = new Image();
  sheet.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAkAAAAAHCAYAAADgWPLLAAAABHNCSVQICAgIfAhkiAAAAAFzUkdCAK7OHOkAAAJzSURBVGiB7VvJbsQwCHWq3vr/n5qzexqJIpb3bLJI5UmjSTDGLHZiw8wxEpxzzp/jODI+yYv0OeecY4zx4ZN9dBuqj25jdL8blr3DsNmySbZbMiw50ZiRrFX+zK4VoPH0+Fh9ED9ksUHj5fFnY0dzPptXiJzIlwh/pg/qzyr/s/ZeQbf00bRGo/ECWAs240X6nHNOyWf1teR4sll6pBfDvwrPV9r+TB/Ubs/fqDxW/8guSx90vFX+7B7tj9JZOZlerPysn25DrnVfaYt1PTbmSZX/PTvu1qfq+dRoNOrwVSVIL/xsYf8cx2Flf6Q8hBbRR3AKfBJIhmIUngzRzMlT8lbG+7xo5Ue267j3KRsDE1svQ/TGNXcVpK3SFx5d4u511Gg0/uK7SpB8GDILW/NG/a98WFin1mi81VR29jBEs2fWmBY9igUjx9Pf22hktqzOD6a/N5fQ+Ymc2nfm5Kr/dVvVZuOpFzLrT2S+XWVHtOFD6Z6cRqPxMjAlkehEjspmM0kIT0WphS3ZoLK9kgF6n42FxgVN3a/qZ/Gxtlj9I7tQGqovQ2flZPqtlloie615txNPS+au37JvxDb23rMFbYvGQXRvNBr3IC2BMelw69uDPAFZLzAmkxRlGypPWowca2MTlekq9PNky3LjbsbiiVOr92Ni/UF0/e+n7uzlW1m+qvD1m8psp5GlPZ2yVybjDn0bjUaMtAR294KVD5GVTZD3DxRmfE270gdR6l6eLNl/uyAbUIufLSUg+ltyVuKCxiHiq4ilZVcUA8Q/uk1j5YVvzR+9vqKxvBLbiv925hVSYmJ1jPSJxrP6sqjwZ6PR2McvW8lc244CIukAAAAASUVORK5CYII=';
  let ready, skip, done=false, skipped=false, started=false;
  const menu = new Promise(r=>ready=r), bypass = new Promise(r=>skip=r);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ window.hockeyTitleReducedMotion=reduced;
  const sleep = ms => new Promise(r=>setTimeout(r,ms));
  const fade = (el,a,b,ms) => el.animate([{opacity:a},{opacity:b}],{
    duration:reduced?100:ms,easing:'ease-in-out',fill:'forwards'
@@ -179,7 +181,7 @@ const hockeyIntro = (() => {
    }
  }
  function finish(){
-   done=true;opening.remove();
+   done=true;opening.remove();window.hockeyTitleWait=false;
    window.removeEventListener('keydown',block,true);
    window.removeEventListener('keyup',block,true);
  }
@@ -238,7 +240,7 @@ const hockeyIntro = (() => {
 
 <script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":33705344,"index.wasm":43699190},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":33896752,"index.wasm":43699190},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
