@@ -44,7 +44,7 @@ var season_saved=true
 func _ready():
 	if not testing:AudioManager.enter_match()
 	rules.setup()
-	if not testing and InputManager.touch_mode:
+	if not testing and InputManager.touch_enabled():
 		get_window().content_scale_aspect=Window.CONTENT_SCALE_ASPECT_EXPAND
 	arena=int(InfernalManager.active_match/4) if GameData.infernal_match() else GameData.areas.find(GameData.clubs[GameData.sides[0]].area)
 	infernal_token=InfernalManager.active_token if GameData.infernal_match() else ""
@@ -465,21 +465,28 @@ func _notification(what):
 func _exit_tree():
 	if not testing:
 		pad.clear()
-		if InputManager.touch_mode:get_window().content_scale_aspect=Window.CONTENT_SCALE_ASPECT_KEEP
+		if InputManager.touch_enabled():get_window().content_scale_aspect=Window.CONTENT_SCALE_ASPECT_KEEP
 
 func _input(e):
 	if testing:return
 	if e is InputEventScreenTouch or e is InputEventScreenDrag:
-		pad.handle(self,e)
+		if InputManager.touch_enabled():pad.handle(self,e)
 		return
 	if e is InputEventKey and e.echo:return
 	var key=e.keycode if e is InputEventKey and e.pressed else 0
 	if e is InputEventJoypadButton and e.pressed:
-		if e.button_index==JOY_BUTTON_A and not paused and phase in ["goal","replay","break","attempt"]:
+		var slot=InputManager.devices.find(e.device)
+		if slot<0:return
+		if GameData.humans[slot]<0:
+			if e.button_index!=JOY_BUTTON_START or paused or finished:return
+			key=KEY_F1+slot
+		elif e.button_index==JOY_BUTTON_A and not paused and phase in ["goal","replay","break","attempt"]:
 			tick(0,true)
 			return
-		key={JOY_BUTTON_START:KEY_ESCAPE,JOY_BUTTON_A:KEY_ENTER,JOY_BUTTON_DPAD_UP:KEY_UP,JOY_BUTTON_DPAD_DOWN:KEY_DOWN}.get(e.button_index,0)
-	if key==KEY_ESCAPE and not finished:paused=!paused;pause_idx=0;return
+		else:key={JOY_BUTTON_START:KEY_ESCAPE,JOY_BUTTON_A:KEY_ENTER,JOY_BUTTON_DPAD_UP:KEY_UP,JOY_BUTTON_DPAD_DOWN:KEY_DOWN}.get(e.button_index,0)
+	if key==KEY_ESCAPE and not finished:
+		if paused and GameData.infernal_match() and not InputManager.available(0):return
+		paused=!paused;pause_idx=0;return
 	if not paused and period!=5:
 		for user in 4:
 			if e.is_action_pressed(InputManager.action(user,10)):
@@ -490,8 +497,9 @@ func _input(e):
 		if key in [KEY_UP,KEY_DOWN,KEY_W,KEY_S]:pause_idx=1-pause_idx
 		if key in [KEY_ENTER,KEY_SPACE]:
 			if pause_idx==1:leave()
-			else:paused=false
+			elif not GameData.infernal_match() or InputManager.available(0):paused=false
 	elif finished and timer<0 and key in [KEY_ENTER,KEY_SPACE,KEY_ESCAPE]:leave()
+	elif e is InputEventKey and key in [KEY_ENTER,KEY_KP_ENTER] and phase in ["goal","replay","break","attempt"]:tick(0,true)
 	elif key in [KEY_F1,KEY_F2,KEY_F3,KEY_F4] and period!=5 and phase not in ["offer","fight","verdict"]:
 		var idx=key-KEY_F1
 		if InputManager.available(idx):
@@ -522,11 +530,17 @@ func _physics_process(dt):
 	if testing:return
 	for p in players:
 		if p.human>=0 and not InputManager.available(p.human):
-			GameData.humans[p.human]=-1
+			if not (GameData.infernal_match() and p.human==0):GameData.humans[p.human]=-1
+			else:paused=true
 			p.human=-1
 			p.charge=0
-	var skip=Input.is_action_just_pressed("ui_accept")
-	for i in 4:skip=skip or InputManager.tap(i,4)
+	# Reconnect a campaign P1 to a free existing home skater; the assigned
+	# home seat was retained on disconnect. Other users can rejoin via Start/F keys.
+	if GameData.infernal_match() and period!=5 and GameData.humans[0]==0 and InputManager.available(0) and not players.any(func(p):return p.human==0):
+		for p in players:
+			if p.team==0 and p.slot>0 and p.human<0:p.human=0;break
+	var skip=false
+	for i in 4:skip=skip or (GameData.humans[i]>=0 and InputManager.tap(i,4))
 	tick(dt,skip)
 	InputManager.touch_taps.clear()
 
@@ -546,9 +560,9 @@ func _process(_dt):
 func _draw():
 	var offset=Vector2.ZERO
 	if slow>0 and not paused and not GameData.config.reduce_shake:offset=Vector2(round(sin(elapsed*120)*2),0)
-	if InputManager.touch_mode:
+	if InputManager.touch_enabled():
 		pad.layout(get_viewport_rect().size)
 		pad.background(self)
 		offset+=pad.origin
 	draw_texture(Pixel.texture,offset)
-	if InputManager.touch_mode:pad.paint(self)
+	if InputManager.touch_enabled():pad.paint(self)

@@ -159,7 +159,7 @@ func events(g):
 				var user=r.controls[i]
 				var who="P"+str(user+1) if user>=0 else "CPU"
 				names.append(who+"  #"+str(int(r.fighters[i].data.number))+" "+r.fighters[i].data.last_name.left(11))
-			var hint="TAP OPT OUT TO DECLINE" if InputManager.touch_mode else "EITHER SIDE: SHOOT TO OPT OUT"
+			var hint="TAP OPT OUT TO DECLINE" if InputManager.touch_enabled() else "EITHER SIDE: SHOOT TO OPT OUT"
 			card("DROP THE GLOVES?",names[0]+"   VS   "+names[1],hint+"   %.1f"%maxf(0,g.timer),Pixel.gold)
 			Pixel.box(69,180,roundi(342*g.timer/r.OFFER),3,Pixel.gold)
 		"declined":card("WALKED AWAY","NO FIGHT","CENTRE ICE FACEOFF",Pixel.cyan)

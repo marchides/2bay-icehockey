@@ -145,7 +145,7 @@ func draw_markers(game):
 		var group=markers.filter(func(m):return m.side==side)
 		var bottom=225
 		var top=68
-		if InputManager.touch_mode:
+		if InputManager.touch_enabled():
 			var pad=game.pad
 			if pad.screen.y>0 and pad.screen.y<415:
 				if side<0 and pad.stick.x+pad.radius>pad.origin.x:
@@ -208,10 +208,10 @@ func render(game):
 	for p in game.players:
 		if p.human>=0:Pixel.txt("P%d #%02d %s"%[p.human+1,p.data.number,p.data.last_name.left(10)],6+120*p.human,258,colors[p.human])
 	if game.paused:
-		if InputManager.touch_mode:
+		if InputManager.touch_enabled():
 			panel("TIME OUT","","")
 		else:
-			panel("TIME OUT",["RESUME","EXIT MATCH"][game.pause_idx],"UP / DOWN    ENTER TO SELECT")
+			panel("TIME OUT",["RESUME","EXIT MATCH"][game.pause_idx],"RECONNECT PLAYER 1 TO RESUME" if GameData.infernal_match() and not InputManager.available(0) else "UP / DOWN    ENTER TO SELECT")
 		for t in 2:
 			var x=122+t*236
 			for j in game.rules.box[t].size():
@@ -223,14 +223,14 @@ func render(game):
 		"drop":banner("PUCK DROP" if game.period!=4 else "SUDDEN DEATH",240,98,Pixel.snow)
 		"offer","fight","declined","penalty","verdict":rules_view.events(game)
 		"goal":
-			panel("GOAL!",GameData.match_club(game.last_goal).full_name,"TAP NEXT TO SKIP" if InputManager.touch_mode else "SHOOT TO SKIP REPLAY")
+			panel("GOAL!",GameData.match_club(game.last_goal).full_name,"TAP NEXT TO SKIP" if InputManager.touch_enabled() else "SHOOT TO SKIP REPLAY")
 			if not GameData.config.reduce_flashing and game.timer>.73:Pixel.box(0,20,480,3,Pixel.gold)
-		"replay":banner("REPLAY   /   TAP NEXT" if InputManager.touch_mode else "REPLAY   /   SHOOT TO SKIP",240,221,Pixel.cyan)
+		"replay":banner("REPLAY   /   TAP NEXT" if InputManager.touch_enabled() else "REPLAY   /   SHOOT TO SKIP",240,221,Pixel.cyan)
 		"attempt":banner("GOAL!" if game.attempts[(game.turn-1)%2][-1] else "DENIED",240,93,Pixel.gold)
-		"break":panel("INTERMISSION","END OF PERIOD "+str(game.period),"TAP NEXT TO CONTINUE" if InputManager.touch_mode else "ENTER TO CONTINUE")
+		"break":panel("INTERMISSION","END OF PERIOD "+str(game.period),"TAP NEXT TO CONTINUE" if InputManager.touch_enabled() else "ENTER TO CONTINUE")
 		"final":
 			var winner=GameData.match_club(int(game.score[1]>game.score[0]))
-			panel("FINAL",winner.full_name+" WIN","SAVE FAILED - RETRY TO CONTINUE" if (GameData.infernal_match() and not game.infernal_saved) or not game.season_saved else ("TAP NEXT TO CONTINUE" if InputManager.touch_mode else "ENTER TO CONTINUE"))
+			panel("FINAL",winner.full_name+" WIN","SAVE FAILED - RETRY TO CONTINUE" if (GameData.infernal_match() and not game.infernal_saved) or not game.season_saved else ("TAP NEXT TO CONTINUE" if InputManager.touch_enabled() else "ENTER TO CONTINUE"))
 			for i in 3:banner("%d   %s   %d"%[game.stats[0][i],["SHOTS","HITS","SAVES"][i],game.stats[1][i]],240,181+14*i,Pixel.snow)
 			banner("%d   PENALTIES   %d"%game.rules.penalty_count,240,223,Pixel.gold)
 			banner("%d   POWER PLAY GOALS   %d"%game.rules.power_goals,240,237,Pixel.gold)

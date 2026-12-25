@@ -76,12 +76,14 @@ Install Godot Engine 4.4.1 separately, import `project.godot` in Godot's Project
 | **Season** | Manage one to four clubs through a 55-club competition, standings and knockout finals. Unmanaged fixtures are simulated automatically. |
 | **Quick Cup** | Choose a club and compete in a 16-team single-elimination tournament. The other clubs are randomly selected; the cup is temporary and does not overwrite your saved season. |
 | **Create a Player** | Create up to 20 players, choose a name, number, position (C, LW, RW, LD, RD or G) and club. Each club can have up to three custom skaters and one custom goalie. |
-| **Options** | Configure difficulty, period duration, season length, finals size, accessibility effects, audio and keyboard bindings. |
+| **Options** | Configure difficulty, period duration, season length, finals size, accessibility effects, audio, keyboard bindings and player devices. |
 | **How to Play** | In-game controls and gameplay tips. |
 
 ### Local multiplayer
 
-There are four player slots: two keyboard control layouts and additional gamepad slots. Assign players to either team on the lineup screen, with up to two humans on each side. Unassigned skaters are controlled by CPU AI. Players can also join or change sides during a match with F1–F4. This is local/couch multiplayer, not internet matchmaking.
+There are four independently configurable local player slots. In **Options → Player controls**, select a player row to choose Keyboard 1, Keyboard 2, Gamepad 1–4, or Off (P2–P4); Touch is available for P1 on touchscreen devices. Gamepads are numbered in connection order and a device can belong to only one slot. Choosing a device already assigned swaps those two assignments where possible; browsing the chooser makes no changes. Defaults are keyboard 1 and 2 plus the first two gamepads on desktop, or touch P1 on mobile. Assignments persist with the existing save; reconnecting a controller does not release another player's held controls.
+
+Use the lineup screen to assign players to either team, with up to two humans on each side. Unassigned skaters are CPU-controlled. F1–F4 cycle local slots during a match; Start on an assigned but not participating gamepad joins, and Start on a participating gamepad pauses. Campaign opponents must remain CPU-controlled. This is local/couch multiplayer on one device, not two-device networking or internet matchmaking.
 
 ### Season and finals
 
@@ -132,11 +134,11 @@ The 39 story scenes are authored in `data/infernal_story.json` with three furthe
 - F1–F4 cycle available local player slots during a match.
 - Enter or the gamepad A button advances applicable replay, intermission or results screens.
 
-Both keyboard layouts can be rebound under **Options → Keyboard bindings**.
+Both keyboard layouts can be rebound under **Options → Keyboard bindings** and assigned to any slot under **Options → Player controls**.
 
 ### Touch controls
 
-Tap a club to select it and use the bottom navigation strip to change area or scroll the list. Put P1 on the side you want to play, then tap **Drop the puck**. The left stick controls movement and aim. On the right, hold **Shoot** and release, or tap **Pass**, **Hit**, **Deke** or **Swap**. Hold **Turbo** while skating. Use **Pull** or **Back** to change goalies, **II** to pause and **Next** to advance. Touch input controls P1 and supports simultaneous fingers. The buttons change to **Opt Out** during a challenge and **Punch**, **Guard** and **Dodge** during a fight.
+Touch is the default P1 device on a touchscreen; choose it again in Player controls if you switched to a gamepad. Tap a club to select it and use the bottom navigation strip to change area or scroll the list. Put P1 on the side you want to play, then tap **Drop the puck**. The left stick controls movement and aim. On the right, hold **Shoot** and release, or tap **Pass**, **Hit**, **Deke** or **Swap**. Hold **Turbo** while skating. Use **Pull** or **Back** to change goalies, **II** to pause and **Next** to advance. Touch input controls P1 and supports simultaneous fingers. The buttons change to **Opt Out** during a challenge and **Punch**, **Guard** and **Dodge** during a fight.
 
 ### Menu navigation
 

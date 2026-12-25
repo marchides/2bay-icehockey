@@ -1,6 +1,6 @@
 extends Control
 const MENU=["Exhibition","Season","Quick Cup","Create a player","Options","How to play","Story mode","Quit"]
-const settings=["Difficulty","Period minutes","Season games","Finals clubs","Reduce shake","Reduce flashing","Sound","Menu music","Match music","Keyboard bindings","Skaters per side","Back"]
+const settings=["Difficulty","Period minutes","Season games","Finals clubs","Reduce shake","Reduce flashing","Sound","Menu music","Match music","Keyboard bindings","Skaters per side","Player controls","Back"]
 const NAME_KEYS=["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","0","1","2","3","4","5","6","7","8","9","SPACE","-","'", "DEL","DONE","CANCEL"]
 const POS=["C","LW","RW","LD","RD","G"]
 const difficulty=["Rookie","Pro","Legend"]
@@ -14,6 +14,7 @@ var old_name=""
 var slot=0
 var remap=false
 var keyset=0
+var control_slot=0
 var buttons=[]
 var hint=""
 var dirty=true
@@ -43,8 +44,7 @@ func _ready():
 	render()
 
 func pad_changed(_id,_connected):
-	for i in [2,3]:
-		if not InputManager.available(i):GameData.humans[i]=-1
+	# Device preferences and side selections survive hotplug.
 	dirty=true
 
 func _draw():draw_texture(Pixel.texture,Vector2.ZERO)
@@ -191,6 +191,8 @@ func handle(k):
 		if page=="edit":go("custom",slot)
 		elif page=="guide":go("main",5)
 		elif page=="keys":go("options",9)
+		elif page=="player_controls":go("options",11)
+		elif page=="control_source":go("player_controls",control_slot)
 		elif page=="line" and data.mode!="Exhibition":go("table")
 		elif page=="line":pending.clear();go("pick",data.sides[0])
 		elif page=="stand":go("table")
@@ -199,7 +201,7 @@ func handle(k):
 	var dy=int(k==KEY_DOWN)-int(k==KEY_UP)
 	var dx=int(k==KEY_RIGHT)-int(k==KEY_LEFT)
 	var ok=k in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]
-	var count={"main":MENU.size(),"guide":1,"season":3,"pick":data.clubs.size(),"line":6,"table":3,"stand":data.clubs.size(),"options":12,"keys":11,"custom":20,"edit":(5 if data.custom[slot].is_empty() else 6),"infernal_start":3,"infernal_hub":infernal_buttons().size(),"infernal_story":1}[page]
+	var count={"main":MENU.size(),"guide":1,"season":3,"pick":data.clubs.size(),"line":6,"table":3,"stand":data.clubs.size(),"options":13,"keys":11,"player_controls":6,"control_source":InputManager.options_for(control_slot).size(),"custom":20,"edit":(5 if data.custom[slot].is_empty() else 6),"infernal_start":3,"infernal_hub":infernal_buttons().size(),"infernal_story":1}[page]
 	if page=="stand":count=league.ranked(data.areas[area]).size()
 	if dy!=0:
 		sel=data.club_order[posmod(data.club_order.find(sel)+dy,count)] if page=="pick" else posmod(sel+dy,count)
@@ -243,6 +245,7 @@ func handle(k):
 			if sel==0:
 				if stage=="complete":start_story(["37","38","39"],true)
 				elif stage in ["ready","in_match"]:
+					if not InputManager.available(0):hint="Connect Player 1 device or change Options";return
 					if InfernalManager.begin_match():get_tree().change_scene_to_file("res://src/scenes/game.tscn")
 					else:hint=InfernalManager.save_error
 				else:start_story(InfernalManager.scenes_for_stage())
@@ -308,7 +311,10 @@ func handle(k):
 		"line":
 			if not ok and not dx:return
 			if sel==5:
-				if ok:get_tree().change_scene_to_file("res://src/scenes/game.tscn")
+				if ok:
+					for i in 4:
+						if data.humans[i]>=0 and not InputManager.available(i):hint="Connect assigned player device or switch it off";return
+					get_tree().change_scene_to_file("res://src/scenes/game.tscn")
 			elif sel==4:data.difficulty=posmod(data.difficulty+(dx if dx else 1),3);data.save()
 			elif InputManager.available(sel):
 				var next=data.humans[sel]
@@ -316,7 +322,8 @@ func handle(k):
 					next=posmod(next+1+(dx if dx else 1),3)-1
 					if next==-1 or data.humans.count(next)<2:break
 				data.humans[sel]=next
-			else:hint="Connect a gamepad first"
+			elif data.humans[sel]>=0:data.humans[sel]=-1
+			else:hint="Connect a device or change Player Controls"
 		"options":
 			if not ok and dx==0:return
 			var v=dx if dx else 1
@@ -333,8 +340,26 @@ func handle(k):
 				8:c.match_music_volume=clampi(int(c.match_music_volume)+v*5,0,100);AudioManager.refresh_music_volume()
 				9:go("keys")
 				10:c.skaters=3 if c.skaters==5 else 5
-				11:go("main")
+				11:go("player_controls")
+				12:go("main")
 			data.save()
+		"player_controls":
+			if not ok:return
+			if sel==5:go("options",11)
+			elif sel==4:
+				InputManager.reset_sources()
+				if not data.save():hint="Could not save device assignment"
+			else:
+				control_slot=sel
+				go("control_source",InputManager.options_for(control_slot).find(InputManager.source(control_slot)))
+		"control_source":
+			if dx:sel=posmod(sel+dx,count)
+			elif ok:
+				var chosen=InputManager.options_for(control_slot)[sel]
+				if InputManager.set_source(control_slot,chosen):
+					go("player_controls",control_slot)
+					if not data.save():hint="Could not save device assignment"
+				else:hint="Cannot assign that device"
 		"keys":
 			if dx:keyset=1-keyset
 			if ok:remap=true
@@ -516,8 +541,7 @@ func render():
 			title("Lineup  /  %dv%d"%[data.config.skaters,data.config.skaters])
 			versus(data.sides)
 			for i in 4:
-				var device="Keys "+str(i+1) if i<2 else ("Gamepad" if InputManager.available(i) else "No pad")
-				if i==0 and InputManager.touch_mode:device="Touch"
+				var device=InputManager.source_label(i)
 				row(i,"P%d   %-10s   %s"%[i+1,device,["Off","Home","Away"][data.humans[i]+1]],99,99+21*i,282,20)
 			row(4,"Difficulty      "+difficulty[data.difficulty],99,183,282,20)
 			row(5,"Drop the puck",99,209,282,22)
@@ -552,15 +576,33 @@ func render():
 				footer("Left/right Area   Up/down scroll   Esc back")
 		"options","keys":
 			var c=data.config
-			var values=[difficulty[data.difficulty],c.period_minutes,c.season_length,c.finals_size,yes(c.reduce_shake),yes(c.reduce_flashing),yes(not data.muted),str(c.menu_music_volume)+"%",str(c.match_music_volume)+"%","Enter",str(c.skaters)+" v "+str(c.skaters),""]
+			var values=[difficulty[data.difficulty],c.period_minutes,c.season_length,c.finals_size,yes(c.reduce_shake),yes(c.reduce_flashing),yes(not data.muted),str(c.menu_music_volume)+"%",str(c.match_music_volume)+"%","Enter",str(c.skaters)+" v "+str(c.skaters),"Enter",""]
 			if page=="options":
 				title("Options")
-				for i in settings.size():row(i,"%-24s %s"%[settings[i],values[i]],86,40+i*17,309,17)
+				for i in settings.size():row(i,"%-24s %s"%[settings[i],values[i]],86,40+i*15,309,15)
 				footer("Left/right adjust   Enter select   Esc back")
 			else:
 				title("Keyboard "+str(keyset+1))
 				for i in InputManager.ACTIONS.size():row(i,"%-20s %s"%[InputManager.ACTIONS[i],OS.get_keycode_string(int(data.bindings[keyset][i]))],90,43+i*18,300,18)
 				footer("Press new key or Esc to cancel" if remap else "Left/right keyboard   Enter rebind   Esc back")
+		"player_controls":
+			title("Player controls")
+			Pixel.txt("Assign a keyboard or gamepad to each player.",240,46,Pixel.muted,1,true)
+			Pixel.txt("Gamepads are numbered in connection order.",240,58,Pixel.muted,1,true)
+			for i in 4:
+				row(i,"P%d    %s   >"%[i+1,InputManager.source_label(i)],42,77+i*26,396,24)
+			row(4,"Reset default assignments",42,182,396,24)
+			row(5,"Back",42,208,396,24)
+			footer("Select a player to choose its device")
+		"control_source":
+			title("Player %d device"%[control_slot+1])
+			var choices=InputManager.options_for(control_slot)
+			for i in choices.size():
+				var source=choices[i]
+				var owner=data.control_slots.find(source) if source!="off" else -1
+				var tag="   [CURRENT]" if owner==control_slot else ("   [P%d]"%[owner+1] if owner>=0 else "")
+				row(i,InputManager.device_label(source)+tag,42,45+i*24,396,22)
+			footer("Choose device. Assigned devices swap on selection.")
 		"custom":
 			title("Custom players")
 			offset=clampi(sel-5,0,9)

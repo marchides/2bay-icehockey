@@ -54,6 +54,45 @@ func run():
 	menu.sel=40;menu.handle(KEY_ENTER)
 	verify(menu.page=="edit" and menu.sel==1,"name keyboard Done returns to edit")
 	menu.go("main")
+	var saved_controls=d.control_slots.duplicate()
+	var saved_ports=InputManager.ports.duplicate()
+	InputManager.ports=[-1,-1,-1,-1]
+	InputManager.reset_sources()
+	verify(InputManager.source(0)=="keys1" and InputManager.source(1)=="keys2","old desktop controller defaults")
+	InputManager.connect_pad(42,true);InputManager.connect_pad(43,true)
+	verify(InputManager.devices==[-1,-1,42,43],"first two pads map to existing P3/P4 defaults")
+	menu.go("options",11);menu.handle(KEY_ENTER)
+	verify(menu.page=="player_controls","Player Controls reachable in Options")
+	menu.handle(KEY_ENTER)
+	verify(menu.page=="control_source","device chooser opens")
+	menu.sel=InputManager.options_for(0).find("pad1");menu.handle(KEY_ENTER)
+	verify(InputManager.source(0)=="pad1" and InputManager.devices[0]==42,"P1 can select the first gamepad")
+	verify(InputManager.source(1)=="keys2" and InputManager.source(2)=="keys1","device assignments swap uniquely")
+	verify(d.read_json(d.SAVE_PATH).control_slots==d.control_slots,"control preferences persisted")
+	var pad_shoot=InputEventJoypadButton.new()
+	pad_shoot.device=42;pad_shoot.button_index=JOY_BUTTON_A;pad_shoot.pressed=true
+	verify(InputMap.event_is_action(pad_shoot,InputManager.action(0,4)),"P1 gamepad shoot event mapped")
+	verify(not InputMap.event_is_action(pad_shoot,InputManager.action(1,4)) and not InputMap.event_is_action(pad_shoot,InputManager.action(3,4)),"gamepad only maps to its assigned slot")
+	var old_key=InputEventKey.new()
+	old_key.keycode=KEY_SPACE;old_key.pressed=true
+	verify(not InputMap.event_is_action(old_key,InputManager.action(0,4)) and InputMap.event_is_action(old_key,InputManager.action(2,4)),"keyboard follows swapped assignment")
+	Input.action_press(InputManager.action(2,4))
+	InputManager.connect_pad(43,false)
+	verify(InputManager.pressed(2,4) and InputManager.devices[0]==42,"unrelated pad removal leaves P1 and keyboard intact")
+	Input.action_release(InputManager.action(2,4))
+	InputManager.connect_pad(42,false)
+	verify(not InputManager.available(0) and InputManager.source(0)=="pad1","disconnected preference survives")
+	InputManager.connect_pad(42,true)
+	verify(InputManager.available(0) and InputManager.devices[0]==42,"assigned pad reconnects")
+	verify(InputManager.validated_slots(["keys1","keys1","off","off"])==InputManager.default_slots(),"duplicate save assignments safely default")
+	verify(InputManager.validated_slots(["off","keys2","pad1","pad2"])==InputManager.default_slots(),"invalid P1 off defaults")
+	menu.sel=4;menu.handle(KEY_ENTER)
+	verify(d.control_slots==InputManager.default_slots(),"reset assignments")
+	d.control_slots=saved_controls
+	InputManager.ports=saved_ports
+	InputManager.sync_devices([0,1,2,3])
+	d.save()
+	menu.go("main")
 	# Music defaults, continuity, four actual tracks, independent controls and ducking.
 	verify(AudioManager.music_context=="menu" and AudioManager.current_music_path=="res://audio/menu.mp3","menu track selected")
 	verify(AudioManager.music_player.stream is AudioStreamMP3 and AudioManager.music_player.stream.loop,"menu music loops")
@@ -515,6 +554,10 @@ func check_rules():
 	g.tick(2.1)
 	verify(g.phase=="fight" and r.bout_count==1,"no opt out starts bout")
 	g.tick(.4)
+	var original_touch_mode=InputManager.touch_mode
+	var original_slots=GameData.control_slots.duplicate()
+	InputManager.touch_mode=true
+	InputManager.set_source(0,"touch")
 	InputManager.touch_taps[4]=true
 	g.tick(.01)
 	InputManager.clear_touch()
@@ -590,6 +633,9 @@ func check_rules():
 	verify(g.phase=="declined","touch opt out")
 	pad.clear()
 	g.queue_free()
+	InputManager.touch_mode=original_touch_mode
+	GameData.control_slots=original_slots
+	InputManager.sync_devices([0,1,2,3])
 
 func clear_infernal_scenes():
 	var c=InfernalManager

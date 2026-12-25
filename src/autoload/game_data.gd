@@ -15,6 +15,7 @@ var error = ""
 var season = {}
 var muted = false
 var bindings = []
+var control_slots = []
 
 func read_json(path):
 	var f = FileAccess.open(path,FileAccess.READ)
@@ -63,6 +64,7 @@ func _ready():
 			for key in ["reduce_flashing","reduce_shake"]:
 				if saved.config.get(key) is bool:config[key]=saved.config[key]
 		if saved.get("bindings") is Array:bindings=saved.bindings
+		if saved.get("control_slots") is Array:control_slots=saved.control_slots
 		if saved.get("custom") is Array:
 			for i in mini(20,saved.custom.size()):
 				var p=saved.custom[i]
@@ -86,7 +88,7 @@ func save():
 	var tmp=SAVE_PATH+".tmp"
 	var f=FileAccess.open(tmp,FileAccess.WRITE)
 	if f==null:push_error("Cannot write save");return false
-	f.store_string(JSON.stringify({"season":season,"config":config,"custom":custom,"difficulty":difficulty,"muted":muted,"bindings":bindings}))
+	f.store_string(JSON.stringify({"season":season,"config":config,"custom":custom,"difficulty":difficulty,"muted":muted,"bindings":bindings,"control_slots":control_slots}))
 	f.flush()
 	var err=f.get_error()
 	f.close()
