@@ -343,3 +343,6 @@ All clubs, players and league identities in the game are fictional; the place na
 ### Legacy standalone HTML edition
 
 `legacy/index.html` is the independent Peninsula Cup single-player 3v3 edition, served at the local site's root. It is not the Godot arcade export (`arcade/`). Its P1 controller selector supports standard gamepads; it does not provide multi-device multiplayer. Keep releases and save data separate.
+
+### Hidden God Mode
+Press **G** on the main title screen. Enter toggles super skating (+20% speed after the rating boost), power shots (+18% shot speed), elite passing and puck control, maximum checking, super goalie, and infinite stamina for Player 1's team. An all-boosts switch and Reset are available. These session-only boosts work in Exhibition and God Mode story practice, not normal Season, Quick Cup or saved Infernal Cup progress. Choose **Jump to any story stage**, then any of the 16 opponents (pre-match, match, victory or retry), opening or ending, and any local club. Practice uses an in-memory campaign; leaving it restores the real campaign unchanged. The Alien Abductors stay locked.
