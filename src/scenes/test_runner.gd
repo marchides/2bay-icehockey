@@ -379,6 +379,7 @@ func run():
 		verify(g.finished and g.score[0]!=g.score[1],"bot match")
 		for t in 2:verify(g.stats[t][2]<=g.stats[1-t][0],"saves bounded by shots")
 		g.queue_free()
+	check_regional_rinks()
 	check_god_mode()
 	await check_infernal()
 	print("CHECKS ",checks," failures ",errors)
@@ -400,7 +401,7 @@ func check_camera():
 	var c=g.camera
 	verify(Ice.WIDTH>Ice.VIEW and c.offset()==Ice.NEUTRAL,"face-off starts centred")
 	verify(Pixel.frame.get_width()==Ice.VIEW,"screen remains fixed")
-	for arena in 3:
+	for arena in GameData.RINK_NAMES.size():
 		verify(Pixel.images["arena"+str(arena)].get_width()==Ice.WIDTH,"arena covers both ends")
 	verify(Pixel.images.kits.get_size()==Vector2i(20*32,GameData.clubs.size()*64),"all skater and keeper poses")
 	var palettes=[]
@@ -1007,3 +1008,40 @@ func check_infernal():
 	c.active_club=-1
 	c.active_token=""
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(c.save_path))
+
+func check_regional_rinks():
+	var d=GameData
+	var original_sides=d.sides.duplicate()
+	var original_humans=d.humans.duplicate()
+	var original_mode=d.mode
+	var totals=[0,0,0,0]
+	for club in d.clubs:
+		var rink=d.home_rink(int(club.id))
+		verify(rink>=0 and rink<4,"all clubs resolve to a regional home rink")
+		totals[rink]+=1
+		if club.area=="Frankston":verify(rink==0,"Frankston's eight clubs share its rink")
+		elif club.area=="Casey":verify(rink==2,"Casey's clubs share Cranbourne Rink")
+		else:verify(rink in [1,3],"Peninsula clubs have their own two rinks")
+	verify(totals==[8,24,12,11],"regional rink distribution")
+	verify(d.home_rink(-1)==0 and d.home_rink(55)==0,"invalid rink lookup stays in bounds")
+	verify(Pixel.images.fans.get_size()==Vector2i(Ice.WIDTH,4*96),"four independent animated crowd banks")
+	var prior=[]
+	for i in 4:
+		var image=Pixel.images["arena"+str(i)]
+		verify(image.get_size()==Vector2i(Ice.WIDTH,270),"every regional rink shares match geometry")
+		verify(not image.get_data() in prior,"regional arena art is distinct")
+		prior.append(image.get_data())
+		d.mode="Exhibition"
+		d.sides=[[1,24],[24,43],[43,37],[37,1]][i]
+		d.humans=[-1,-1,-1,-1]
+		var g=load("res://src/scenes/game.tscn").instantiate()
+		g.testing=true
+		add_child(g)
+		verify(g.arena==i,"home club selects the expected venue "+d.RINK_NAMES[i])
+		g.phase="live"
+		g.view.render(g)
+		snap("regional-rink-"+str(i))
+		g.free()
+	d.sides=original_sides
+	d.humans=original_humans
+	d.mode=original_mode

@@ -46,7 +46,7 @@ func _ready():
 	rules.setup()
 	if not testing and InputManager.touch_enabled():
 		get_window().content_scale_aspect=Window.CONTENT_SCALE_ASPECT_EXPAND
-	arena=int(InfernalManager.active_match/4) if GameData.infernal_match() else GameData.areas.find(GameData.clubs[GameData.sides[0]].area)
+	arena=int(InfernalManager.active_match/4) if GameData.infernal_match() else GameData.home_rink(int(GameData.sides[0]))
 	infernal_token=InfernalManager.active_token if GameData.infernal_match() else ""
 	begin_period()
 	if not testing:view.render(self)

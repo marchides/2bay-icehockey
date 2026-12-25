@@ -9,12 +9,25 @@ const int=n=>Math.floor(rand()*n),pick=a=>a[int(a.length)];
 function sheet(w,h){W=w;H=h;buf=Buffer.alloc(w*h*4);dx=dy=0}
 function save(name){execFileSync('magick',['-size',W+'x'+H,'-depth','8','rgba:-','-strip','PNG32:art/'+name+'.png'],{input:buf})}
 function mix(a,b,k){let v=0;for(let n of [16,8,0])v|=Math.round(((a>>n)&255)*(1-k)+((b>>n)&255)*k)<<n;return v}
-function p(x,y,c){x=Math.round(x)+dx;y=Math.round(y)+dy;if(x<0||x>=W||y<0||y>=H||(W===WIDTH&&H===288&&(y<dy||y>=dy+24)))return;buf.writeUInt32BE(c*256+255,4*(x+y*W))}
+function p(x,y,c){x=Math.round(x)+dx;y=Math.round(y)+dy;if(x<0||x>=W||y<0||y>=H||(W===WIDTH&&H===384&&(y<dy||y>=dy+24)))return;buf.writeUInt32BE(c*256+255,4*(x+y*W))}
 function box(x,y,w,h,c){for(let i=0;i<w;i++)for(let j=0;j<h;j++)p(x+i,y+j,c)}
 function line(x,y,a,b,c){let n=Math.max(Math.abs(a-x),Math.abs(b-y),1);for(let i=0;i<=n;i++)p(x+(a-x)*i/n,y+(b-y)*i/n,c)}
 function oval(x,y,w,h,c,fill=true){for(let i=-w;i<=w;i++){let r=Math.round(h*Math.sqrt(1-i*i/(w*w)));if(fill)box(x+i,y-r,1,r*2+1,c);else {p(x+i,y-r,c);p(x+i,y+r,c)}}if(!fill)for(let j=-h;j<=h;j++){let r=Math.round(w*Math.sqrt(1-j*j/(h*h)));p(x-r,y+j,c);p(x+r,y+j,c)}}
 const dark=0x071228,white=0xf7ffff,steel=0x7892ac,ink=0x0d223e;
-const stands=[[0x104679,0x26d6ee,0xeda22f],[0x552049,0xff7765,0x5dbede],[0x174050,0x43d6ae,0xffc659]];
+const stands=[[0x104679,0x26d6ee,0xeda22f],[0x65334d,0xeab472,0xe77973],[0x174d38,0x43d6ae,0xffc659],[0x415d77,0xf5a276,0xeee2aa]];
+const rinkNames=["FRANKSTON RINK","MORNINGTON RINK","CRANBOURNE RINK","SORRENTO RINK"];
+// Retro 3x5 signage lettering, native pixels; high contrast against the fascias.
+const signage={A:[2,5,7,5,5],B:[6,5,6,5,6],C:[3,4,4,4,3],E:[7,4,6,4,7],F:[7,4,6,4,4],G:[3,4,5,5,3],I:[7,2,2,2,7],K:[5,5,6,5,5],M:[5,7,7,5,5],N:[5,7,7,7,5],O:[2,5,5,5,2],R:[6,5,6,5,5],S:[3,4,2,1,6],T:[7,2,2,2,2],U:[5,5,5,5,7],V:[5,5,5,5,2],W:[5,5,7,7,5],Y:[5,5,2,2,2]," ":[0,0,0,0,0]};
+function signText(text,cx,y,color,scale=1){let x=cx-Math.floor((text.length*4-1)*scale/2);for(const ch of text){const g=signage[ch];if(!g)throw Error("Missing sign letter "+ch);g.forEach((bits,j)=>{for(let i=0;i<3;i++)if(bits&(4>>i))box(x+i*scale,y+j*scale,scale,scale,color)});x+=4*scale}}
+function landmark(a,x,y,c1,c2){
+ // Distinct local motifs on the concourse: pier, vineyard hills, equestrian rails, coastal arches.
+ if(a===0){line(x-9,y+4,x+10,y+4,c1);line(x-8,y+1,x+10,y+1,c1);for(let k=-8;k<=8;k+=4)line(x+k,y+1,x+k,y+7,c2);for(let k=-9;k<9;k+=6)line(x+k,y+8,x+k+3,y+8,c1);}
+ else if(a===1){for(let k=0;k<4;k++){line(x-10,y+7-k*2,x-1,y+2-k*.4,c1);line(x,y+2-k*.4,x+10,y+7-k*2,c2);}box(x-2,y+1,4,3,c2)}
+ else if(a===2){for(let k=-10;k<=10;k+=5)box(x+k,y+1,2,8,c1);for(let k=0;k<2;k++)box(x-10,y+3+k*4,21,1,c2)}
+ else {for(let k=-8;k<=8;k+=8){line(x+k-3,y+8,x+k-3,y+3,c1);line(x+k-3,y+3,x+k,y,c2);line(x+k,y,x+k+3,y+3,c2);line(x+k+3,y+3,x+k+3,y+8,c1)}}
+}
+function venueSign(a,x,y){const [base,accent,third]=stands[a];box(x-43,y,87,8,dark);box(x-42,y+1,85,6,base);box(x-43,y,87,1,accent);box(x-43,y+7,87,1,third);signText(rinkNames[a],x,y+1,white)}
+
 const faces=[0xffc89a,0xdf946b,0x995b45,0xffdfbc,0xb87550];
 function crowd(a,f){
  seed=7216+a;const [base,accent,third]=stands[a];
@@ -43,7 +56,7 @@ function crowd(a,f){
    if(fan===0||fan===3){let z=y+((t==0||t==1)?0:3);line(x+6,y+6,x+7,z,shirt);box(x+7,z,1,2,skin);if(!fan){box(x,z,1,6,shirt);p(x,z,skin);box(x,z-2,8,2,accent);box(x+2,z-2,2,2,white);box(x+6,z-2,2,2,white)}}
   }
  }
- for(let x of [[72,222,447,598],[114,248,424,558],[82,231,441,590]][a]){
+ for(let x of [[72,222,447,598],[114,248,424,558],[82,231,441,590],[97,244,424,574]][a]){
   for(let y=0;y<24;y++){let n=4+(y>>3);box(x-n,y,n*2,1,y%4===1?0x56708e:0x19294a);if(y%8===3){p(x-n+1,y,0xffc564);p(x+n-2,y,0xffc564)}}
   line(x-7,0,x-10,22,0x83a8bd);line(x+5,0,x+8,22,0x83a8bd);
  }
@@ -77,6 +90,9 @@ function crowd(a,f){
   box(x,y,12,6,dark);box(x+1,y+1,10,4,third);
   box(x+2,y+2,2,2,base);box(x+5,y+2,2,2,base);box(x+8,y+2,2,2,base);
  }
+ // Venue fascias are visible in centre ice and at either scrolling end.
+ for(const x of [144,MID,WIDTH-144])venueSign(a,x,0);
+ for(const x of [35,WIDTH-36]){box(x-12,1,25,10,dark);box(x-11,2,23,8,base);landmark(a,x,1,accent,third)}
  box(0,22,WIDTH,2,dark);box(0,21,WIDTH,1,0x738da7);
  for(let x=0;x<WIDTH;x+=24){box(x,16,1,7,0x829eb7);line(x+3,20,x+5,18,0x86a2bd)}
 }
@@ -98,7 +114,7 @@ function rink(a){
   if(int(3)===1)box(x-2,z-4,5,2,mix(c,white,.2));
   if(int(4)===0){line(x+dir*2,z+2,x+dir*2,z-2,c);p(x+dir*2,z-3,0xffce9e)}
  }
- const ice=[0xeefaff,0xf4f8ff,0xeafafd][a],edge=[0xaecde3,0xc0d0ee,0xacd8e1][a];
+ const ice=[0xeefaff,0xfaf3ed,0xeafafd,0xebf4fb][a],edge=[0xaecde3,0xe0cbd0,0xacd8d0,0xb9c2e5][a];
  const inside=(x,y)=>Math.hypot(Math.max(0,43-x,x-(WIDTH-43)),Math.max(0,84-y,y-209))-26;
  for(let x=0;x<WIDTH;x++)for(let y=42;y<=253;y++){
   let d=inside(x,y);if(d>12)continue;
@@ -186,6 +202,10 @@ function rink(a){
     if(inside(u,v)<-1&&int(6)>0){let k=(v*WIDTH+u)*4;let old=buf.readUIntBE(k,3);p(u,v,mix(old,bright?white:0x73a2c8,bright?.24:.06))}
    }
  }
+ // Venue-specific centre-ice wordmark and subtle decorative concourse motifs
+ // remain presentation-only; goal and zone paint geometry is unchanged.
+ signText(rinkNames[a],MID,196,mix(edge,base,.35),2);
+ for(const x of [MID-89,MID+89])landmark(a,x,197,mix(edge,base,.30),mix(edge,accent,.18));
  // Recessed goals with a net, painted steel posts and an ice shadow.
  for(let x of [42,WIDTH-42]){
   let s=x===42?-1:1;
@@ -223,10 +243,18 @@ function rink(a){
  for(let y of [43,238]){
    box(40,y-1,WIDTH-80,13,ink);box(40,y-1,WIDTH-80,1,mix(accent,steel,.45));box(40,y+11,WIDTH-80,1,0xc7d7e4)
  }
+ // Unique venue-specific kick-plate livery outside the playable ice.
+ for(const y of [54,236]){
+   box(40,y,WIDTH-80,2,base);
+   for(let x=42;x<WIDTH-41;x+=14+a*4){box(x,y,7,1,accent);if(a===3)box(x+7,y+1,6,1,third)}
+ }
  save('arena'+a)
 }
-for(let a=0;a<3;a++)rink(a);
-sheet(WIDTH,24*12);for(let a=0;a<3;a++)for(let i=0;i<4;i++){dy=(a*4+i)*24;crowd(a,i)}save('fans');
+for(let a=0;a<4;a++)rink(a);
+sheet(WIDTH,24*16);for(let a=0;a<4;a++)for(let i=0;i<4;i++){dy=(a*4+i)*24;crowd(a,i)}save('fans');
+// This focused regeneration preserves existing cover, branding, kits, and all fantasy art.
+if(process.argv.includes('--regional-rinks-only'))process.exit(0);
+
 // Lowercase dot-matrix sign strip. Seven periods allow a seamless scroll over the full boards.
 const glyph={m:['11011','10101','10101','10101','10101'],i:['1','0','1','1','1','1','1'],d:['0001','0001','0111','1001','1001','1001','0111'],l:['10','10','10','10','10','10','01'],e:['0110','1001','1111','1000','0111'],r:['1011','1100','1000','1000','1000'],o:['0110','1001','1001','1001','0110'],a:['1110','0001','0111','1001','0111'],u:['1001','1001','1001','1001','0111'],p:['1110','1001','1001','1001','1110','1000','1000'],c:['0111','1000','1000','1000','0111'],k:['1000','1000','1001','1010','1100','1010','1001'],'.':['1']};
 sheet(700,22);

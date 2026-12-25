@@ -17,7 +17,7 @@ var title_entrance_seen=false
 func _ready():
 	# Keep the project name unchanged so existing user:// saves stay in place.
 	get_window().title = "Monty's 2 Bays Ice Hockey League"
-	for id in ["cover","cover_rivalry","cover_logo","arena0","arena1","arena2","crests","kits","fx","type","fans","strips"]:
+	for id in ["cover","cover_rivalry","cover_logo","arena0","arena1","arena2","arena3","crests","kits","fx","type","fans","strips"]:
 		var path = "res://art/"+id+".png"
 		var image = load(path).get_image()
 		if image.is_compressed(): image.decompress()

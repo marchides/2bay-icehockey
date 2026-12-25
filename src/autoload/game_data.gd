@@ -114,6 +114,23 @@ func save():
 		return false
 	return true
 
+# Keep the competition areas unchanged: the Mornington Peninsula uses two
+# home rinks rather than splitting the league table or the club identifiers.
+const RINK_NAMES=["Frankston Rink","Mornington Rink","Cranbourne Rink","Sorrento Rink"]
+const SOUTHERN_PENINSULA=[
+	"Blairgowrie","Boneo","Cape Schanck","Capel Sound","Fingal",
+	"Portsea","Rosebud","Rye","Sorrento","St Andrews Beach","Tootgarook"
+]
+func home_rink(club_id:int)->int:
+	if club_id<0 or club_id>=clubs.size():return 0
+	var club=clubs[club_id]
+	match str(club.area):
+		"Frankston":return 0
+		"Casey":return 2
+		"Mornington Peninsula":return 3 if club.name in SOUTHERN_PENINSULA else 1
+	return 0
+
+
 func lineup(id,period):
 	var team=rosters[id]
 	var result=[team[0]]
