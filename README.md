@@ -337,3 +337,7 @@ Run from the repository root with Node.js and ImageMagick (`magick`) available. 
 Original fictional game setting, artwork and game content. The project uses [Godot Engine](https://godotengine.org/), distributed under the MIT licence. See [CREDITS.md](CREDITS.md) for project and engine attribution.
 
 All clubs, players and league identities in the game are fictional; the place names refer to real locations across Melbourne's south east. Branding in the game does not imply official affiliation with a real sports league. No separate game source-code licence has been specified in the repository.
+
+### Legacy standalone HTML edition
+
+`legacy/index.html` is the independent Peninsula Cup single-player 3v3 edition, served at the local site's root. It is not the Godot arcade export (`arcade/`). Its P1 controller selector supports standard gamepads; it does not provide multi-device multiplayer. Keep releases and save data separate.
