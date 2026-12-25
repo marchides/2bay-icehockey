@@ -382,6 +382,7 @@ func run():
 	check_regional_rinks()
 	check_god_mode()
 	await check_infernal()
+	await check_network_codec()
 	print("CHECKS ",checks," failures ",errors)
 	get_tree().quit(1 if errors else 0)
 
@@ -1051,3 +1052,83 @@ func check_regional_rinks():
 	d.sides=original_sides
 	d.humans=original_humans
 	d.mode=original_mode
+
+
+func check_network_codec():
+	var d=GameData
+	var original_save=FileAccess.get_sha256(d.SAVE_PATH)
+	var source=new_match(5)
+	var mirror=new_match(5)
+	var codec=source.net_codec
+	var raw=JSON.stringify(codec.encode(source))
+	verify(raw.length()<65536 and codec.apply(mirror,JSON.parse_string(raw)),"network snapshot round trip")
+	var normal_arena=source.arena
+	for venue in 4:
+		source.arena=venue
+		verify(codec.apply(mirror,JSON.parse_string(JSON.stringify(codec.encode(source)))) and mirror.arena==venue,"network regional rink "+str(venue))
+		mirror.view.render(mirror)
+	source.arena=4
+	verify(not codec.apply(mirror,JSON.parse_string(JSON.stringify(codec.encode(source)))) and mirror.arena==3,"invalid network rink rejected")
+	source.arena=normal_arena
+	# God Mode is single-device practice only; keep the user's toggles but do not apply network buffs.
+	var boosts=d.god_buffs.duplicate()
+	d.god_set_all(true)
+	NetMatch.playing=true
+	verify(not d.god_team(0) and not d.god_team(1),"network exhibition disables God Mode boosts")
+	NetMatch.playing=false
+	verify(d.god_team(0) and d.god_all_enabled(),"session boosts remain available offline after network match")
+	d.god_buffs=boosts
+	verify(mirror.players.size()==source.players.size() and mirror.players[1].human==source.players[1].human,"network render identity")
+	var bad=JSON.parse_string(raw)
+	bad.players[0][2]=999
+	verify(not codec.apply(mirror,bad) and mirror.players[0].human==-1,"malformed render state rejected without mutation")
+	source.phase="live"
+	source.rules.toggle_goalie(source,0)
+	verify(codec.apply(mirror,JSON.parse_string(JSON.stringify(codec.encode(source)))) and mirror.rules.pulled[0],"network empty net")
+	source.rules.toggle_goalie(source,0)
+	d.humans=[-1,-1,-1,-1]
+	source.assign()
+	source.rules.offer(source,source.players[1],source.players[7])
+	verify(codec.apply(mirror,JSON.parse_string(JSON.stringify(codec.encode(source)))) and mirror.rules.fighters.size()==2,"network fight offer")
+	mirror.view.render(mirror)
+	source.tick(2.1)
+	verify(codec.apply(mirror,JSON.parse_string(JSON.stringify(codec.encode(source)))) and mirror.phase=="fight","network fight display")
+	mirror.view.render(mirror)
+	source.tick(8.2)
+	verify(codec.apply(mirror,JSON.parse_string(JSON.stringify(codec.encode(source)))) and mirror.phase=="verdict","network fight verdict")
+	mirror.view.render(mirror)
+	source.queue_free()
+	await get_tree().process_frame
+	source=new_match(5)
+	source.start_attempt()
+	verify(codec.apply(mirror,JSON.parse_string(JSON.stringify(codec.encode(source)))) and mirror.period==5 and mirror.players.size()==2,"network shootout drop")
+	source.phase="live";source.attempt(true)
+	verify(codec.apply(mirror,JSON.parse_string(JSON.stringify(codec.encode(source)))) and mirror.phase=="attempt" and mirror.attempts[0]==[1],"network shootout result")
+	mirror.view.render(mirror)
+	source.queue_free()
+	await get_tree().process_frame
+	source=new_match(5)
+	d.humans=[-1,-1,-1,-1]
+	source.assign()
+	d.config.period_minutes=1
+	d.difficulty=1
+	source.begin_period()
+	seed(229)
+	var frames=0
+	var phase_set=[]
+	var all_valid=true
+	while not source.finished and frames<48000:
+		source.tick(1.0/60)
+		frames+=1
+		if frames%30==0 or source.phase not in phase_set or source.finished:
+			var novel=source.phase not in phase_set
+			if novel:phase_set.append(source.phase)
+			var encoded=JSON.stringify(codec.encode(source))
+			if encoded.length()>65536 or not codec.apply(mirror,JSON.parse_string(encoded)):
+				all_valid=false;print("NETWORK CODEC REJECT ",source.phase," at ",frames);break
+			if novel:mirror.view.render(mirror)
+	verify(all_valid and source.finished and mirror.finished and source.score==mirror.score,"full match render snapshots and final score match")
+	print("NET CODEC FULL MATCH ",frames," frames ",phase_set," score ",source.score)
+	verify(FileAccess.get_sha256(d.SAVE_PATH)==original_save,"network exhibition snapshots do not save season or settings")
+	source.queue_free();mirror.queue_free()
+	await get_tree().process_frame

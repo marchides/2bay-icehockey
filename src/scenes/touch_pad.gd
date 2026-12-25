@@ -44,6 +44,7 @@ func layout(size):
 	keys[QUIT]=[origin+Vector2(297,164),27]
 
 func visible(g):
+	if NetMatch.playing and NetMatch.status=="error":return [QUIT]
 	if g.paused:return [GO,QUIT]
 	if g.finished or g.phase in ["goal","replay","break","attempt"]:return [4]
 	if g.phase=="offer":return [PAUSE,4]
@@ -83,10 +84,10 @@ func handle(g,event):
 			if not Rect2(centre-Vector2(51,18),Vector2(102,36)).has_point(point):continue
 		elif point.distance_to(centre)>keys[a][1]+3:continue
 		match a:
-			PAUSE:g.paused=true;g.pause_idx=0
-			GO:g.paused=false
+			PAUSE:g.touch_pause()
+			GO:g.touch_resume()
 			QUIT:g.leave()
-			GOALIE:g.rules.toggle_goalie(g,GameData.humans[0])
+			GOALIE:g.touch_goalie()
 			_:
 				if g.finished:
 					if g.timer<0:g.leave()
@@ -111,7 +112,7 @@ func background(g):
 		g.draw_rect(Rect2(0,y,screen.x,2),Pixel.cyan)
 		g.draw_rect(Rect2(0,y+79,screen.x,1),Pixel.blue)
 		for p in g.players:
-			if p.human!=0:continue
+			if p.human!=g.local_player_slot():continue
 			var name="#%02d  %s"%[int(p.data.number),p.data.last_name.to_upper()]
 			label(g,Vector2(screen.x/2,y+29),name,Pixel.snow,18)
 			g.draw_rect(Rect2(screen.x/2-75,y+50,150,5),Pixel.blue)
@@ -140,7 +141,7 @@ func paint(g):
 			label(g,pos,text,Pixel.ink if a==GO else Pixel.snow,12)
 			continue
 		if a==GOALIE:
-			var t=GameData.humans[0]
+			var t=GameData.humans[g.local_player_slot()]
 			if t<0:continue
 			if g.rules.pulled[t]:text="BACK"
 		if g.phase=="fight":text=FIGHT.get(a,text)

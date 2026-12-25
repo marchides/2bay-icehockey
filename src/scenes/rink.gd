@@ -207,6 +207,10 @@ func render(game):
 	for i in [120,240,360]:Pixel.box(i,256,1,12,Color("324d66"))
 	for p in game.players:
 		if p.human>=0:Pixel.txt("P%d #%02d %s"%[p.human+1,p.data.number,p.data.last_name.left(10)],6+120*p.human,258,colors[p.human])
+	if NetMatch.playing and NetMatch.status=="error":
+		panel("LINK LOST",NetMatch.message.left(42).to_upper(),"" if InputManager.touch_enabled() else "ENTER TO RETURN")
+		Pixel.show_on(game)
+		return
 	if game.paused:
 		if InputManager.touch_enabled():
 			panel("TIME OUT","","")

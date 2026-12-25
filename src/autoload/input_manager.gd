@@ -154,9 +154,16 @@ func rebuild(slots=[0,1,2,3]):
 					InputMap.action_add_event(a,axis)
 
 func action(i,j):return "bays%d_%s"%[i,ACTIONS[j]]
-func pressed(i,j):return (i==0 and touch_enabled() and touch_down.has(j)) or Input.is_action_pressed(action(i,j))
-func tap(i,j):return (i==0 and touch_enabled() and touch_taps.has(j)) or Input.is_action_just_pressed(action(i,j))
+func pressed(i,j):
+	if NetMatch.input_for_remote(i):return NetMatch.remote_fresh() and j in NetMatch.remote_down
+	return (i==0 and touch_enabled() and touch_down.has(j)) or Input.is_action_pressed(action(i,j))
+func tap(i,j):
+	if NetMatch.input_for_remote(i):return NetMatch.remote_fresh() and j in NetMatch.remote_taps
+	return (i==0 and touch_enabled() and touch_taps.has(j)) or Input.is_action_just_pressed(action(i,j))
 func move(i):
+	if NetMatch.input_for_remote(i):return NetMatch.remote_move if NetMatch.remote_fresh() else Vector2.ZERO
 	if i==0 and touch_enabled() and touch_vector!=Vector2.ZERO:return touch_vector
 	return Input.get_vector(action(i,2),action(i,3),action(i,0),action(i,1),0.22)
-func available(i):return source(i).begins_with("keys") or (i==0 and touch_enabled()) or devices[i]>=0
+func available(i):
+	if NetMatch.input_for_remote(i):return NetMatch.connected
+	return source(i).begins_with("keys") or (i==0 and touch_enabled()) or devices[i]>=0

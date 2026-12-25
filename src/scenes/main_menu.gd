@@ -1,5 +1,5 @@
 extends Control
-const MENU=["Exhibition","Season","Quick Cup","Create a player","Options","How to play","Story mode","Quit"]
+const MENU=["Exhibition","Season","Quick Cup","Create a player","Options","How to play","Story mode","Multiplayer","Quit"]
 const settings=["Difficulty","Period minutes","Season games","Finals clubs","Reduce shake","Reduce flashing","Sound","Menu music","Match music","Keyboard bindings","Skaters per side","Player controls","Back"]
 const NAME_KEYS=["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","0","1","2","3","4","5","6","7","8","9","SPACE","-","'", "DEL","DONE","CANCEL"]
 const POS=["C","LW","RW","LD","RD","G"]
@@ -317,7 +317,8 @@ func handle(k):
 				6:
 					data.mode=InfernalManager.MODE
 					go("infernal_start")
-				7:get_tree().quit()
+				7:get_tree().change_scene_to_file("res://src/scenes/network_menu.tscn")
+				8:get_tree().quit()
 		"infernal_start":
 			if not ok:return
 			if sel==2:
@@ -574,10 +575,10 @@ func render_title_menu():
 	if full or t>=0.58:Pixel.txt("MONTY'S",16,8,Pixel.gold)
 	if full or t>=0.42:
 		var visible_rows=MENU.size() if full else clampi(1+int((t-0.45)/0.06),0,MENU.size())
-		Pixel.box(16,90,159,mini(149,5+visible_rows*18),Color("08172c"))
+		Pixel.box(16,90,159,mini(157,5+visible_rows*17),Color("08172c"))
 		Pixel.box(16,90,159,1,Color("427a95"))
 	for i in MENU.size():
-		if full or t>=0.45+i*0.06:row(i,MENU[i],19,94+i*18,153,17)
+		if full or t>=0.45+i*0.06:row(i,MENU[i],19,94+i*17,153,16)
 	if full or t>=1.0:
 		# Keep the puck and both sticks clear of the location caption.
 		Pixel.box(8,249,184,12,Pixel.ink)

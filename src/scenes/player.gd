@@ -19,6 +19,7 @@ var stride=0.0
 var aim=0.0
 var decision=0.0
 var broken=0.0
+var network_pose=-1
 func reset(t,i,entry):
 	team=t
 	dir=1-2*t
@@ -58,6 +59,7 @@ func constrain():
 	pos=center+(pos-center).limit_length(22)
 	if absf(pos.y-146)<23:pos.x=clampf(pos.x,48,Ice.WIDTH-48)
 func frame():
+	if network_pose>=0:return network_pose
 	if slot==0:return 8 if swing>0 else (9 if check>0 else 7)
 	if stun>0:return 6
 	if swing>0:return 4

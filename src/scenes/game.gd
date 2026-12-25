@@ -4,6 +4,8 @@ const Skater=preload("res://src/scenes/player.gd")
 const Disc=preload("res://src/scenes/puck.gd")
 const View=preload("res://src/scenes/rink.gd")
 var view=View.new()
+var net_codec=preload("res://src/scenes/net_state.gd").new()
+var net_applied=-1
 var camera=Ice.new()
 var rules=preload("res://src/scenes/match_rules.gd").new()
 var pad=preload("res://src/scenes/touch_pad.gd").new()
@@ -460,15 +462,63 @@ func tick(dt,skip=false):
 			if timer<=0 or skip:next_attempt()
 
 func _notification(what):
-	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and not testing and not finished:paused=true
+	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and not testing and not finished:
+		if NetMatch.guest():
+			pad.clear()
+			if NetMatch.connected:NetMatch.queue_local(NetMatch.PAUSE_REQUEST)
+		else:paused=true
 
 func _exit_tree():
 	if not testing:
 		pad.clear()
 		if InputManager.touch_enabled():get_window().content_scale_aspect=Window.CONTENT_SCALE_ASPECT_KEEP
 
+func local_player_slot():return 1 if NetMatch.guest() else 0
+
+func touch_pause():
+	if NetMatch.guest():
+		NetMatch.queue_local(NetMatch.PAUSE_REQUEST);pad.clear()
+	else:paused=true;pause_idx=0
+
+func touch_resume():
+	if NetMatch.guest():NetMatch.queue_local(NetMatch.RESUME_REQUEST)
+	elif not NetMatch.playing or NetMatch.connected:paused=false
+
+func touch_goalie():
+	if NetMatch.guest():NetMatch.queue_local(10)
+	else:rules.toggle_goalie(self,GameData.humans[0])
+
+func guest_input(e):
+	if NetMatch.status=="error" and e is InputEventScreenTouch and e.pressed:leave();return
+	if e is InputEventScreenTouch or e is InputEventScreenDrag:
+		if InputManager.touch_enabled():pad.handle(self,e)
+		return
+	var key=0
+	if e is InputEventKey and e.pressed and not e.echo:key=e.keycode
+	elif e is InputEventJoypadButton and e.pressed and InputManager.devices[0]==e.device:
+		key={JOY_BUTTON_START:KEY_ESCAPE,JOY_BUTTON_A:KEY_ENTER,JOY_BUTTON_DPAD_UP:KEY_UP,JOY_BUTTON_DPAD_DOWN:KEY_DOWN}.get(e.button_index,0)
+	if e.is_action_pressed(InputManager.action(0,10)):NetMatch.queue_local(10)
+	if NetMatch.status=="error":
+		if key in [KEY_ENTER,KEY_ESCAPE,KEY_SPACE]:leave()
+		return
+	if finished:
+		if key in [KEY_ENTER,KEY_ESCAPE,KEY_SPACE]:leave()
+		return
+	if key==KEY_ESCAPE:NetMatch.queue_local(NetMatch.RESUME_REQUEST if paused else NetMatch.PAUSE_REQUEST);return
+	if paused:
+		if key in [KEY_UP,KEY_DOWN,KEY_W,KEY_S]:pause_idx=1-pause_idx
+		if key in [KEY_ENTER,KEY_SPACE]:
+			if pause_idx==1:leave()
+			else:NetMatch.queue_local(NetMatch.RESUME_REQUEST)
+	elif key in [KEY_ENTER,KEY_KP_ENTER] and phase in ["goal","replay","break","attempt"]:NetMatch.queue_local(12)
+
 func _input(e):
 	if testing:return
+	if NetMatch.guest():guest_input(e);return
+	if NetMatch.playing and NetMatch.status=="error":
+		if e is InputEventKey and e.pressed and e.keycode in [KEY_ENTER,KEY_ESCAPE,KEY_SPACE]:leave()
+		elif e is InputEventScreenTouch and e.pressed:leave()
+		return
 	if e is InputEventScreenTouch or e is InputEventScreenDrag:
 		if InputManager.touch_enabled():pad.handle(self,e)
 		return
@@ -476,7 +526,7 @@ func _input(e):
 	var key=e.keycode if e is InputEventKey and e.pressed else 0
 	if e is InputEventJoypadButton and e.pressed:
 		var slot=InputManager.devices.find(e.device)
-		if slot<0:return
+		if slot<0 or (NetMatch.host() and slot!=0):return
 		if GameData.humans[slot]<0:
 			if e.button_index!=JOY_BUTTON_START or paused or finished:return
 			key=KEY_F1+slot
@@ -488,7 +538,7 @@ func _input(e):
 		if paused and GameData.infernal_match() and not InputManager.available(0):return
 		paused=!paused;pause_idx=0;return
 	if not paused and period!=5:
-		for user in 4:
+		for user in (1 if NetMatch.host() else 4):
 			if e.is_action_pressed(InputManager.action(user,10)):
 				rules.toggle_goalie(self,GameData.humans[user])
 				return
@@ -500,7 +550,7 @@ func _input(e):
 			elif not GameData.infernal_match() or InputManager.available(0):paused=false
 	elif finished and timer<0 and key in [KEY_ENTER,KEY_SPACE,KEY_ESCAPE]:leave()
 	elif e is InputEventKey and key in [KEY_ENTER,KEY_KP_ENTER] and phase in ["goal","replay","break","attempt"]:tick(0,true)
-	elif key in [KEY_F1,KEY_F2,KEY_F3,KEY_F4] and period!=5 and phase not in ["offer","fight","verdict"]:
+	elif not NetMatch.playing and key in [KEY_F1,KEY_F2,KEY_F3,KEY_F4] and period!=5 and phase not in ["offer","fight","verdict"]:
 		var idx=key-KEY_F1
 		if InputManager.available(idx):
 			var old=GameData.humans[idx]
@@ -512,6 +562,10 @@ func _input(e):
 			assign()
 
 func leave():
+	if NetMatch.playing:
+		NetMatch.close_room()
+		get_tree().change_scene_to_file("res://src/scenes/network_menu.tscn")
+		return
 	# The completed fixture is already recorded in memory; retry the same
 	# snapshot rather than advance a second time or silently drop the result.
 	if finished and not season_saved:
@@ -528,6 +582,38 @@ func leave():
 
 func _physics_process(dt):
 	if testing:return
+	if NetMatch.guest():
+		if NetMatch.status=="error":
+			if not paused:paused=true
+			return
+		if NetMatch.state_seq>net_applied and not NetMatch.latest.is_empty():
+			if not net_codec.apply(self,NetMatch.latest):NetMatch.fail("Invalid match update");return
+			net_applied=NetMatch.state_seq
+		NetMatch.send_input(dt)
+		InputManager.touch_taps.clear()
+		return
+	if NetMatch.host():
+		if NetMatch.status=="error":
+			if not paused:paused=true
+			return
+		if not NetMatch.remote_fresh():
+			for player in players:
+				if player.human==1:player.charge=0
+			if not paused:paused=true
+		else:
+			# Consume both edges; a pause wins if they arrive in one tick.
+			var request_pause=NetMatch.take_remote(NetMatch.PAUSE_REQUEST)
+			var request_resume=NetMatch.take_remote(NetMatch.RESUME_REQUEST)
+			if not finished and request_pause:
+				for player in players:
+					if player.human==1:player.charge=0
+				NetMatch.remote_move=Vector2.ZERO
+				NetMatch.remote_down.clear()
+				NetMatch.remote_taps.clear()
+				if not paused:paused=true;pause_idx=0
+			elif not finished and request_resume and paused:
+				paused=false;pause_idx=0
+		if NetMatch.remote_fresh() and NetMatch.take_remote(10):rules.toggle_goalie(self,GameData.humans[1])
 	for p in players:
 		if p.human>=0 and not InputManager.available(p.human):
 			if not (GameData.infernal_match() and p.human==0):GameData.humans[p.human]=-1
@@ -539,9 +625,12 @@ func _physics_process(dt):
 	if GameData.infernal_match() and period!=5 and GameData.humans[0]==0 and InputManager.available(0) and not players.any(func(p):return p.human==0):
 		for p in players:
 			if p.team==0 and p.slot>0 and p.human<0:p.human=0;break
-	var skip=false
+	var skip=NetMatch.host() and NetMatch.take_remote(12)
 	for i in 4:skip=skip or (GameData.humans[i]>=0 and InputManager.tap(i,4))
 	tick(dt,skip)
+	if NetMatch.host():
+		NetMatch.remote_taps.clear()
+		NetMatch.send_snapshot(dt,self)
 	InputManager.touch_taps.clear()
 
 var web_state=""

@@ -31,7 +31,7 @@ func god_active():
 
 func god_team(t):
 	# No cheating ordinary league results or the real Infernal Cup checkpoint.
-	return god_active() and t==humans[0] and (mode=="Exhibition" or (mode==InfernalManager.MODE and InfernalManager.practice_mode and t==0))
+	return not NetMatch.playing and god_active() and t==humans[0] and (mode=="Exhibition" or (mode==InfernalManager.MODE and InfernalManager.practice_mode and t==0))
 
 
 func read_json(path):

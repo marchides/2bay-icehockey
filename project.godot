@@ -24,6 +24,7 @@ AudioManager="*res://src/autoload/audio_manager.gd"
 InputManager="*res://src/autoload/input_manager.gd"
 SeasonManager="*res://src/autoload/season_manager.gd"
 InfernalManager="*res://src/autoload/infernal_manager.gd"
+NetMatch="*res://src/autoload/net_match.gd"
 
 [display]
 
