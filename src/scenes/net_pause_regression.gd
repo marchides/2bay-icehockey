@@ -75,6 +75,43 @@ func run():
 	NetMatch.handle({"type":"input","seq":5,"move":[1,0],"down":[4],"taps":[13,11,4]})
 	physics(h)
 	verify(h.paused and p.charge==0 and NetMatch.remote_move==Vector2.ZERO and NetMatch.remote_down.is_empty(),"pause wins coalesced conflicting intents and neutralises input")
+	# P1 touchscreen host loses focus before releasing either finger. A
+	# neutral movement vector alone is insufficient: the skater stores charge.
+	InputManager.touch_mode=true
+	InputManager.reset_sources()
+	h.assign()
+	var local=h.players.filter(func(x):return x.human==0)[0]
+	h.testing=false
+	h.touch_resume()
+	h.phase="live"
+	h.puck.carry(local)
+	local.charge=0
+	local.vel=Vector2.ZERO
+	h.pad.fingers[0]=0
+	h.pad.fingers[1]=4
+	InputManager.touch_vector=Vector2.RIGHT
+	InputManager.touch_down[4]=true
+	InputManager.touch_taps[4]=true
+	h.human(local,.25)
+	verify(local.charge>.3 and local.vel.x>0,"mobile host can charge while skating")
+	var shots=h.stats[local.team][0]
+	h._notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	verify(h.paused and InputManager.move(0)==Vector2.ZERO and not InputManager.pressed(0,4) and h.pad.fingers.is_empty(),"host focus loss neutralises both fingers")
+	verify(local.charge==0,"host focus loss cancels pending shot")
+	h.touch_resume()
+	var velocity_before=local.vel.length()
+	h.human(local,1.0/60)
+	verify(not h.paused and h.puck.owner==local and h.stats[local.team][0]==shots and local.charge==0,"Explicit resume must not fire a ghost shot")
+	verify(local.vel.length()<velocity_before,"host resumes with neutral input and normal deceleration")
+	# After resuming, a deliberately held new shot must still work.
+	h.puck.carry(local)
+	InputManager.touch_down[4]=true
+	h.human(local,.25)
+	verify(local.charge>.3,"new deliberate shot charges")
+	InputManager.touch_down.erase(4)
+	h.human(local,1.0/60)
+	verify(h.stats[local.team][0]==shots+1,"new deliberate release shoots exactly once")
+	h.testing=true
 	NetMatch.close_room()
 	h.queue_free()
 	g.queue_free()

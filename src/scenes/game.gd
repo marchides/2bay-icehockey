@@ -23,6 +23,11 @@ var paused=false:
 		if not testing:
 			AudioManager.set_match_paused(value)
 			pad.clear()
+			# A paused input is cancelled, not released into a shot on resume.
+			# Guests render the host's snapshot; only authority changes charge.
+			if value and not NetMatch.guest():
+				for player in players:
+					if player.human>=0:player.charge=0
 var fever=-1
 var streak=[0,0]
 var tape=[]
@@ -462,7 +467,7 @@ func tick(dt,skip=false):
 			if timer<=0 or skip:next_attempt()
 
 func _notification(what):
-	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and not testing and not finished:
+	if (what==NOTIFICATION_APPLICATION_FOCUS_OUT or (OS.has_feature("web") and what==NOTIFICATION_WM_WINDOW_FOCUS_OUT)) and not testing and not finished:
 		if NetMatch.guest():
 			pad.clear()
 			if NetMatch.connected:NetMatch.queue_local(NetMatch.PAUSE_REQUEST)
