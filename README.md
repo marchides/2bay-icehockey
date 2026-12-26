@@ -1,5 +1,7 @@
 # 2 Bays Ice Hockey League — Arcade Edition
 
+> **Source backup only — multiplayer v2 touch-picker (26 December 2026).** This branch preserves the exact source and customized web shell from tested local commit `e92a8951dc7d12fffd3b1060e8ec62d388ede85e`. Its regenerated 34 MB `arcade/index.pck` is intentionally omitted because the GitHub upload transport could not carry it. The checked-in shell will not run until a fresh matching PCK is exported and installed. Do not deploy this branch as an existing browser build. The previous complete export remains in `review/multiplayer-v2-dec26`, and live/main are unchanged. See the build instructions below. Protocol 2 still requires coordinated clients and relay; physical phone testing remains outstanding.
+
 **Set in Melbourne's south east.**
 
 *Middle Corral Presents — A Montaigne Kubasek Game.*
@@ -35,16 +37,16 @@ Regular fixtures select the home club’s regional venue: **Frankston Rink** (al
 
 All 55 clubs have their own colours and crests. The home badge appears under the ice at centre. Home sweaters carry the team colours and visiting teams wear light sweaters with club trim.
 
-The complete browser export is committed in `arcade/`. It includes the opening credits and the latest pixel-art rinks, animated crowds, scrolling rink-side **middleroad.au** and **paddock.au** branding, uniforms and crests.
+The customized browser shell is preserved in `arcade/`, but this source-backup branch deliberately omits the PCK. Rebuild with the matching Godot Web export templates before following the server instructions below.
 
 1. Clone the repository:
 
    ```sh
-   git clone https://github.com/marchides/2bay-icehockey.git
+   git clone -b review/multiplayer-v2-source-dec26 https://github.com/marchides/2bay-icehockey.git
    cd 2bay-icehockey
    ```
 
-2. From the repository root, start a local HTTP server:
+2. Rebuild the matching Web export, install the resulting PCK alongside the preserved shell (update the loader sizes if required), and then start a local HTTP server from the repository root:
 
    ```sh
    python3 -m http.server 3939 --bind 127.0.0.1
@@ -289,6 +291,29 @@ The number of checks varies with simulated match length. The headless runner cov
 - Independent touch contacts, mobile opt-out and goalie toggles
 - Three completed CPU-versus-CPU matches with bounded puck and save statistics
 
+### Rebuild the arcade pack for this source backup
+
+Use Godot 4.4.1 and its matching Web export templates. The following recreates the pack while preserving the customized opening shell and shared WASM/runtime assets:
+
+```sh
+godot --headless --path . --import
+godot --headless --path . --export-pack Web arcade/index.pck
+python3 - <<'PYTHON'
+from pathlib import Path
+import re
+p = Path('arcade/index.html')
+s, n = re.subn(r'("index.pck"\s*:\s*)\d+', lambda m: m[1] + str(Path('arcade/index.pck').stat().st_size), p.read_text())
+assert n == 1
+p.write_text(s)
+PYTHON
+sha256sum arcade/index.html arcade/index.pck
+godot --headless --path . res://src/scenes/test_runner.tscn
+godot --headless --path . res://src/scenes/net_pause_regression.tscn
+python3 tools/room-relay/test_relay.py
+```
+
+The tested local export had PCK SHA-256 `27c7df574873af5978235bec1503600b94fd28e069a33dfa170467ba58ff7b59` (34,111,472 bytes), HTML SHA-256 `852f3056a82e9a7b5790614c84c10d4c33e6b6d4a1c918d8e386b0531366af84`. Build output hashes may vary by engine/environment; retest a rebuilt export with the corresponding relay before use. The source revision passed 8,449 game checks, 16 pause checks, 41 relay checks and an actual two-browser mobile-emulated touch-only match setup, movement, pause/resume, disconnect and host focus-loss regression. Physical Android/iPhone networking is not yet verified.
+
 ### Rebuild a standard Web export
 
 Install the matching Web export templates in Godot. Run:
@@ -312,7 +337,7 @@ Run from the repository root with Node.js and ImageMagick (`magick`) available. 
 
 ```text
 2bay-icehockey/
-├── arcade/                Complete runnable browser export
+├── arcade/                Web shell and common runtime assets; PCK intentionally omitted
 ├── art/                   Pixel-art sprites, arenas, crests and bitmap type
 ├── audio/                 Supplied music tracks
 ├── data/

@@ -383,6 +383,7 @@ func run():
 	check_god_mode()
 	await check_infernal()
 	await check_network_codec()
+	await check_network_clubs()
 	print("CHECKS ",checks," failures ",errors)
 	get_tree().quit(1 if errors else 0)
 
@@ -1131,4 +1132,78 @@ func check_network_codec():
 	print("NET CODEC FULL MATCH ",frames," frames ",phase_set," score ",source.score)
 	verify(FileAccess.get_sha256(d.SAVE_PATH)==original_save,"network exhibition snapshots do not save season or settings")
 	source.queue_free();mirror.queue_free()
+	await get_tree().process_frame
+
+
+func picker_touch(menu,x,y):
+	var event=InputEventScreenTouch.new()
+	event.pressed=true
+	event.position=Vector2(x,y)
+	menu._input(event)
+
+func check_network_clubs():
+	var d=GameData
+	var original_sides=d.sides.duplicate()
+	var original_save=FileAccess.get_sha256(d.SAVE_PATH)
+	d.sides=[27,1]
+	var menu=load("res://src/scenes/network_menu.tscn").instantiate()
+	add_child(menu)
+	menu.go("host")
+	picker_touch(menu,240,70)
+	verify(menu.page=="clubs" and menu.home==27 and menu.away==1,"touch enters home club selection without assignment")
+	picker_touch(menu,240,231)
+	verify(menu.page=="clubs" and menu.club_page_offset()==35 and menu.home==27 and menu.away==1,"touch next browses without assignment")
+	picker_touch(menu,390,231)
+	verify(menu.page=="host" and menu.selected==0 and menu.home==27 and menu.away==1,"touch back cancels browsing")
+	picker_touch(menu,240,70)
+	picker_touch(menu,240,231)
+	verify(menu.club_page_offset()==35,"Sorrento page reachable by touch")
+	var sorrento=d.club_order[38]
+	picker_touch(menu,240,42+3*24+10)
+	verify(menu.page=="host" and menu.home==sorrento and menu.away==1,"touch commits Sorrento only")
+	picker_touch(menu,240,107)
+	verify(menu.club_page_offset()==0,"away opens first page")
+	picker_touch(menu,90,231)
+	verify(menu.club_page_offset()==0 and menu.away==1,"first page previous disabled")
+	var visible=[]
+	for n in 8:
+		for b in menu.buttons:
+			if b[1]>=0:visible.append(b[1])
+		picker_touch(menu,240,231)
+	verify(visible==range(55),"every club appears exactly once across pages")
+	verify(menu.club_page_offset()==49 and menu.selected==49 and menu.away==1,"last page next disabled and no assignment")
+	picker_touch(menu,240,42+5*24+10)
+	verify(menu.page=="host" and menu.away==54 and menu.home==sorrento,"touch selects Brompton on short final page")
+	menu.go("host",1)
+	menu.handle(KEY_ENTER)
+	var key=InputEventKey.new()
+	key.pressed=true
+	key.keycode=KEY_DOWN
+	menu._input(key)
+	verify(menu.selected==0 and menu.club_page_offset()==0,"keyboard wraps last to first")
+	var joy=InputEventJoypadButton.new()
+	joy.pressed=true
+	joy.button_index=JOY_BUTTON_DPAD_UP
+	menu._input(joy)
+	verify(menu.selected==54 and menu.club_page_offset()==49,"controller wraps first to last")
+	joy.button_index=JOY_BUTTON_B
+	menu._input(joy)
+	verify(menu.page=="host" and menu.away==54,"controller Back cancels")
+	menu.handle(KEY_ENTER)
+	key.keycode=KEY_UP
+	menu._input(key)
+	key.keycode=KEY_ENTER
+	menu._input(key)
+	verify(menu.away==d.club_order[53] and menu.home==sorrento,"keyboard selection commits highlighted club")
+	menu.go("host",0)
+	menu.handle(KEY_ENTER)
+	var mouse=InputEventMouseButton.new()
+	mouse.pressed=true
+	mouse.button_index=MOUSE_BUTTON_LEFT
+	mouse.position=Vector2(390,231)
+	menu._input(mouse)
+	verify(menu.page=="host" and menu.home==sorrento,"desktop click Back preserves club")
+	verify(d.sides==[27,1] and FileAccess.get_sha256(d.SAVE_PATH)==original_save,"club browsing never modifies global or saved selections")
+	d.sides=original_sides
+	menu.queue_free()
 	await get_tree().process_frame

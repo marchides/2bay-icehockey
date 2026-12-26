@@ -1,5 +1,9 @@
 extends Control
 const CODE_KEYS="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+const CLUB_PAGE_SIZE=7
+const CLUB_PREV=-1
+const CLUB_NEXT=-2
+const CLUB_BACK=-3
 var page="main"
 var selected=0
 var home=27
@@ -45,6 +49,30 @@ func row(id,label,x,y,w,h=22):
 	Pixel.box(x,y,3,h-2,Pixel.gold if on else Pixel.muted)
 	Pixel.txt(label,x+9,y+int((h-8)/2),Pixel.ink if on else Pixel.snow)
 
+func club_page_offset():
+	return int(selected/CLUB_PAGE_SIZE)*CLUB_PAGE_SIZE
+
+func club_nav(id,label,x,y,w,enabled):
+	row(id,label,x,y,w,27)
+	if not enabled:
+		buttons.pop_back()
+		Pixel.box(x+1,y+1,w-2,23,Color("14283d"))
+		Pixel.txt(label,x+9,y+9,Pixel.muted)
+
+func tap_row(id):
+	if page=="clubs":
+		if id==CLUB_BACK:
+			back()
+			return
+		if id==CLUB_PREV or id==CLUB_NEXT:
+			var candidate=club_page_offset()+(-CLUB_PAGE_SIZE if id==CLUB_PREV else CLUB_PAGE_SIZE)
+			if candidate>=0 and candidate<GameData.club_order.size():
+				selected=candidate
+				render()
+			return
+	selected=id
+	handle(KEY_ENTER)
+
 func render():
 	if not is_inside_tree():return
 	buttons.clear()
@@ -66,10 +94,16 @@ func render():
 			row(3,"Create private room",95,171,290,28)
 			row(4,"Back",95,203,290,28)
 		"clubs":
-			var offset=clampi(selected-5,0,GameData.club_order.size()-9)
-			for i in range(offset,mini(offset+9,GameData.club_order.size())):
+			var offset=club_page_offset()
+			var total=GameData.club_order.size()
+			var end=mini(offset+CLUB_PAGE_SIZE,total)
+			Pixel.txt(("HOME" if club_slot==0 else "AWAY")+"  "+str(offset+1)+"-"+str(end)+"/"+str(total),310,15,Pixel.muted)
+			for i in range(offset,end):
 				var c=GameData.clubs[GameData.club_order[i]]
-				row(i,c.full_name,20,42+(i-offset)*22,440,21)
+				row(i,c.full_name,20,42+(i-offset)*24,440,24)
+			club_nav(CLUB_PREV,"PREV" if offset>0 else "FIRST PAGE",20,218,140,offset>0)
+			club_nav(CLUB_NEXT,"NEXT" if end<total else "LAST PAGE",170,218,140,end<total)
+			club_nav(CLUB_BACK,"BACK",320,218,140,true)
 		"join":
 			Pixel.box(42,44,396,25,Pixel.navy)
 			Pixel.txt(room_input+"_",240,51,Pixel.gold,2,true)
@@ -89,7 +123,7 @@ func render():
 				row(1,"Cancel / leave room",92,191,296,28)
 			else:row(0,"Cancel / leave room",92,191,296,28)
 	Pixel.box(0,246,480,24,Pixel.navy)
-	Pixel.txt(notice if not notice.is_empty() else ("ENTER SELECT   ESC BACK" if page!="join" else "TYPE OR TAP THE SIX-CHARACTER CODE"),240,255,Pixel.gold if not notice.is_empty() else Pixel.muted,1,true)
+	Pixel.txt(notice if not notice.is_empty() else ("TAP CLUB TO SELECT   PREV/NEXT TO BROWSE" if page=="clubs" else ("ENTER SELECT   ESC BACK" if page!="join" else "TYPE OR TAP THE SIX-CHARACTER CODE")),240,255,Pixel.gold if not notice.is_empty() else Pixel.muted,1,true)
 	Pixel.show_on(self)
 
 func count():
@@ -151,12 +185,12 @@ func handle(k):
 func _input(e):
 	if e is InputEventScreenTouch and e.pressed:
 		for b in buttons:
-			if b[0].has_point(e.position):selected=b[1];handle(KEY_ENTER);return
+			if b[0].has_point(e.position):tap_row(b[1]);return
 	elif e is InputEventMouseButton and e.pressed:
 		if e.button_index==2:back();return
 		if e.button_index==1:
 			for b in buttons:
-				if b[0].has_point(e.position):selected=b[1];handle(KEY_ENTER);return
+				if b[0].has_point(e.position):tap_row(b[1]);return
 	elif e is InputEventKey and e.pressed and not e.echo:
 		if page=="join" and e.unicode>0:
 			var c=char(e.unicode).to_upper()
