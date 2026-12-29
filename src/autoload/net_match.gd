@@ -167,6 +167,8 @@ func begin(d):
 
 func host():return playing and role=="host"
 func guest():return playing and role=="guest"
+# Each device plays one skater: the host's P1 or the guest's P2.
+func local_slot():return 1 if guest() else 0
 func input_for_remote(n):return host() and n==1
 
 func remote_fresh():return connected and now()-last_received<0.5

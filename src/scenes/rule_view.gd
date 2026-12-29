@@ -31,10 +31,17 @@ func stamp(rows,x,y,scale,flip,palette):
 
 func official(g):
 	var x=clampi(roundi(Ice.MID+(g.puck.pos.x-Ice.MID)*.73),105,Ice.WIDTH-105)
+	if g.phase=="goal":
+		# Beside the net, arm out: it counts.
+		x=70 if g.puck.pos.x<Ice.MID else Ice.WIDTH-70
 	var y=71+roundi(2*sin(g.elapsed*3))
 	var palette={"k":Pixel.ink,"K":Pixel.ink,"d":Pixel.blue,"s":Color("f3b080"),"o":Pixel.coral,"w":Pixel.snow}
 	Pixel.box(x-7,y,14,2,Color("a3c8df"))
 	stamp(REF,x-5,y-16,1,false,palette)
+	if g.phase=="goal":
+		var way=-1 if x<Ice.MID else 1
+		Pixel.box(x+(3 if way>0 else -9),y-7,8,3,Pixel.ink)
+		Pixel.box(x+(3 if way>0 else -9),y-6,7,1,Pixel.snow)
 	if g.phase in ["penalty","verdict","offer"]:
 		Pixel.box(x+4,y-20,3,12,Pixel.ink)
 		Pixel.box(x+5,y-17,1,8,Pixel.snow)
@@ -165,5 +172,5 @@ func events(g):
 		"declined":card("WALKED AWAY","NO FIGHT","CENTRE ICE FACEOFF",Pixel.cyan)
 		"fight":fight_screen(g)
 		"verdict":
-			card("FIGHTING",r.describe(r.fighters[r.loser])+" INJURED  /  OUT FOR MATCH","BOTH SKATERS  /  30 SEC IN THE BOX",Pixel.coral)
+			card("FIGHTING",r.describe(r.fighters[r.loser])+" INJURED  /  OUT FOR MATCH","BOTH SKATERS  /  30 SEC IN THE BOX" if r.extra_foul=="" else "30 SEC EACH  /  PLUS 20 FOR "+r.extra_foul,Pixel.coral)
 		"penalty":card(r.reason,r.offender,"20 SEC MINOR  /  PENALTY BOX",Pixel.coral)

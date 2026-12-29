@@ -1,6 +1,6 @@
 # 2 Bays Ice Hockey League — Arcade Edition
 
-> **Source backup only — multiplayer v2 touch-picker (26 December 2026).** This branch preserves the exact source and customized web shell from tested local commit `e92a8951dc7d12fffd3b1060e8ec62d388ede85e`. Its regenerated 34 MB `arcade/index.pck` is intentionally omitted because the GitHub upload transport could not carry it. The checked-in shell will not run until a fresh matching PCK is exported and installed. Do not deploy this branch as an existing browser build. The previous complete export remains in `review/multiplayer-v2-dec26`, and live/main are unchanged. See the build instructions below. Protocol 2 still requires coordinated clients and relay; physical phone testing remains outstanding.
+> **Polish build for review (29 December 2026).** This branch builds on the multiplayer v2 touch-picker source and includes a complete, matching browser export in `arcade/`. Live and main are unchanged. Two-device play still uses protocol 2 and the same relay. Physical phone, gamepad and real-browser testing is outstanding.
 
 **Set in Melbourne's south east.**
 
@@ -37,16 +37,16 @@ Regular fixtures select the home club’s regional venue: **Frankston Rink** (al
 
 All 55 clubs have their own colours and crests. The home badge appears under the ice at centre. Home sweaters carry the team colours and visiting teams wear light sweaters with club trim.
 
-The customized browser shell is preserved in `arcade/`, but this source-backup branch deliberately omits the PCK. Rebuild with the matching Godot Web export templates before following the server instructions below.
+The complete browser build is in `arcade/`, with its customized opening shell.
 
 1. Clone the repository:
 
    ```sh
-   git clone -b review/multiplayer-v2-source-dec26 https://github.com/marchides/2bay-icehockey.git
+   git clone -b claude/polish-ice-hockey-q184lt https://github.com/marchides/2bay-icehockey.git
    cd 2bay-icehockey
    ```
 
-2. Rebuild the matching Web export, install the resulting PCK alongside the preserved shell (update the loader sizes if required), and then start a local HTTP server from the repository root:
+2. Start a local HTTP server from the repository root:
 
    ```sh
    python3 -m http.server 3939 --bind 127.0.0.1
@@ -55,6 +55,8 @@ The customized browser shell is preserved in `arcade/`, but this source-backup b
 3. Open [http://localhost:3939/arcade/](http://localhost:3939/arcade/) in a WebGL 2-capable browser.
 
 Do not open the HTML file directly using a `file://` URL. Keep the HTML, JavaScript, WASM, PCK and related files together in `arcade/`.
+
+The picture fills the window. Whole-number scaling is kept when it wastes little of the screen, so pixels stay square on common desktop sizes.
 
 ### Play on your home network
 
@@ -80,12 +82,12 @@ Install Godot Engine 4.4.1 separately, import `project.godot` in Godot's Project
 | **Season** | Manage one to four clubs through a 55-club competition, standings and knockout finals. Unmanaged fixtures are simulated automatically. |
 | **Quick Cup** | Choose a club and compete in a 16-team single-elimination tournament. The other clubs are randomly selected; the cup is temporary and does not overwrite your saved season. |
 | **Create a Player** | Create up to 20 players, choose a name, number, position (C, LW, RW, LD, RD or G) and club. Each club can have up to three custom skaters and one custom goalie. |
-| **Options** | Configure difficulty, period duration, season length, finals size, accessibility effects, audio, keyboard bindings and player devices. |
+| **Options** | Configure difficulty, period duration, season length, finals size, screen and accessibility effects, vibration, audio, keyboard bindings and player devices. |
 | **How to Play** | In-game controls and gameplay tips. |
 
 ### Local multiplayer
 
-There are four independently configurable local player slots. In **Options → Player controls**, select a player row to choose Keyboard 1, Keyboard 2, Gamepad 1–4, or Off (P2–P4); Touch is available for P1 on touchscreen devices. Gamepads are numbered in connection order and a device can belong to only one slot. Choosing a device already assigned swaps those two assignments where possible; browsing the chooser makes no changes. Defaults are keyboard 1 and 2 plus the first two gamepads on desktop, or touch P1 on mobile. Assignments persist with the existing save; reconnecting a controller does not release another player's held controls.
+There are four independently configurable local player slots. In **Options → Player controls**, select a player row to choose Keyboard 1, Keyboard 2, Gamepad 1–4, or Off (P2–P4); Touch is available for P1 on touchscreen devices. Gamepads are numbered in connection order and a device can belong to only one slot. Choosing a device already assigned swaps those two assignments where possible; browsing the chooser makes no changes. Defaults are keyboard 1 and 2 plus the first two gamepads on desktop, or touch P1 on mobile. Assignments persist with the existing save; reconnecting a controller does not release another player's held controls. While the assignments are still the defaults, pressing A or Start on a gamepad in the menus makes it P1, and a laptop with a touchscreen starts on the keyboard and changes to touch when the screen is touched during a match.
 
 Use the lineup screen to assign players to either team, with up to two humans on each side. Unassigned skaters are CPU-controlled. F1–F4 cycle local slots during a match; Start on an assigned but not participating gamepad joins, and Start on a participating gamepad pauses. Campaign opponents must remain CPU-controlled. This is local/couch multiplayer on one device, not two-device networking or internet matchmaking.
 
@@ -136,17 +138,18 @@ The 39 story scenes are authored in `data/infernal_story.json` with three furthe
 - Hold shoot as a pass arrives to attempt a one-timer.
 - Deke to evade a body check. Release turbo to recover stamina.
 - F1–F4 cycle available local player slots during a match.
+- The ring under a skater shows who you control. With the puck, a second ring marks who a pass would reach; without it, the ring marks who Swap would pick.
 - Enter or the gamepad A button advances applicable replay, intermission or results screens.
 
 Both keyboard layouts can be rebound under **Options → Keyboard bindings** and assigned to any slot under **Options → Player controls**.
 
 ### Touch controls
 
-Touch is the default P1 device on a touchscreen; choose it again in Player controls if you switched to a gamepad. Tap a club to select it and use the bottom navigation strip to change area or scroll the list. Put P1 on the side you want to play, then tap **Drop the puck**. The left stick controls movement and aim. On the right, hold **Shoot** and release, or tap **Pass**, **Hit**, **Deke** or **Swap**. Hold **Turbo** while skating. Use **Pull** or **Back** to change goalies, **II** to pause and **Next** to advance. Touch input controls P1 and supports simultaneous fingers. The buttons change to **Opt Out** during a challenge and **Punch**, **Guard** and **Dodge** during a fight.
+Touch is the default P1 device on phones and tablets; choose it again in Player controls if you switched to a gamepad. Tap a club to select it and use the bottom navigation strip to change area or scroll the list. Put P1 on the side you want to play, then tap **Drop the puck**. The left stick controls movement and aim. On the right, hold **Shoot** and release, or tap **Pass**, **Hit**, **Deke** or **Swap**. Hold **Turbo** while skating. Use **Pull** or **Back** to change goalies, **II** to pause and **Next** to advance. Touch input controls P1 and supports simultaneous fingers. Buttons that do nothing at that moment are dimmed, and the ring around **Shoot** fills as the shot charges. The buttons change to **Opt Out** during a challenge and **Punch**, **Guard** and **Dodge** during a fight.
 
 ### Menu navigation
 
-Use arrow keys, WASD, mouse, or gamepad D-pad. Enter / gamepad A selects; Esc / gamepad B goes back. In the club browser, use left/right for the area, A–Z to jump to club names and Tab / gamepad X to randomize the selection. When starting a season, press R / gamepad Y to start after selecting at least one club.
+Use arrow keys, WASD, mouse, or gamepad D-pad. Enter / gamepad A selects; Esc / gamepad B goes back. In the club browser, use left/right for the area, Shift and a letter to jump to club names and Tab / gamepad X to randomize the selection. When starting a season, press R / gamepad Y to start after selecting at least one club.
 
 ## Gameplay
 
@@ -155,7 +158,9 @@ Use arrow keys, WASD, mouse, or gamepad D-pad. Enter / gamepad A selects; Esc / 
 - Tied matches move to one minute of sudden-death overtime and then a shootout if required.
 - Wrist shots, charged shots, passing, one-timers, body checks, dekes, saves and puck steals.
 - Three unanswered goals activate Fever mode, boosting the streaking team's play.
-- Skippable goal replays, period breaks, final results and match statistics for shots, checks and saves.
+- Goal banners with scorer and assists, a goal horn and lamp, and skippable replays that finish in slow motion.
+- Period breaks with an ice resurfacer, and a results page with every goal, the three stars and match statistics.
+- Effects that never touch the match's own random numbers, so a match plays out the same with them on or off.
 - CPU opponents with Rookie, Pro and Legend difficulty settings.
 
 ### Checks, penalties and fights
@@ -163,10 +168,14 @@ Use arrow keys, WASD, mouse, or gamepad D-pad. Enter / gamepad A selects; Esc / 
 - The referee calls interference on hits away from the puck, boarding and some checks from behind. A minor costs 20 seconds of live play. The box shows the shirt number and time left. Pause for the offence. Two skaters per team can be in the box in 5v5, one in 3v3.
 - A team advantage triggers a power play and a penalty kill. A power-play goal ends one opposing minor. A short-handed goal does not. Penalty clocks stop during whistles, fights, breaks and pauses, and carry into the next period.
 - Hold Turbo while landing a check to challenge an opponent. Repeated heavy contact also triggers a challenge. There is a cooldown between offers, and both sides need room in the box.
-- Either fighter can press their own **Shoot** control during the **two-second** countdown to cancel the bout. A separate foul on the hit can still be called. If neither declines, tap Shoot to punch, hold Pass to guard or tap Deke to dodge. An uncontrolled teammate's fight goes to a local player on that side if available.
+- Either fighter can press their own **Shoot** control during the **two-second** countdown to cancel the bout. A separate foul on the hit can still be called. If the bout goes ahead, that foul's 20-second minor is served as well when the box has room. If neither declines, tap Shoot to punch, hold Pass to guard or tap Deke to dodge. An uncontrolled teammate's fight goes to a local player on that side if available.
 - A knockout or the lower health bar after eight seconds decides the loser. Checking and remaining skating stamina break a tie. Both skaters serve **30 seconds** regardless of goals. The loser misses the rest of this match, including any shootout. A reserve fills the vacancy after the penalty. Injuries do not carry into the next fixture.
 - Pulling the goalie adds one skater and leaves the net exposed. Use the same control to bring the goalie back. Goalies return after goals, at period starts and for shootouts. A CPU team trailing by one may pull its goalie late in the third.
 - A heavy hit or powerful shot can snap a stick. The skater drops the puck and cannot take possession until a replacement arrives after four seconds of play or at the next faceoff. Switch to another skater to stay involved.
+
+### Sound effects
+
+The 46 effects in `audio/sfx/` are synthesised by `tools/generate-sfx.py` from noise and oscillators, with no samples. Run the tool again to rebuild them, or with `--check` to confirm the files match. Shots, passes and board hits have several takes each, sounds sit left or right of the picture, and the crowd rises with chances, hits and goals.
 
 ### Background music
 
@@ -181,7 +190,10 @@ The web opening credits wait for the imported menu track to load before fading i
 | Season games | 8–22, in increments of 2 |
 | Finals clubs | 8 or 16 |
 | Reduce shake / flashing | Toggle each independently |
+| Full screen | On / off |
+| Vibration | On / off, for phones and gamepads |
 | Sound | On / off (master mute) |
+| Sound effects | 0–100%, default 80% |
 | Menu music | 0–100%, default 55% |
 | Match music | 0–100%, default 20% |
 | Keyboard bindings | Remappable, including both goalie keys |
@@ -289,9 +301,10 @@ The number of checks varies with simulated match length. The headless runner cov
 - Fight opt-outs for either side, punches, guards, dodges, match injuries and shootout exclusions
 - Minor and fighting penalties, scoring during a power play, penalty clocks and replacement sticks
 - Independent touch contacts, mobile opt-out and goalie toggles
+- Event sounds, goal credits, three stars, replays, device defaults and safe reading of saved options
 - Three completed CPU-versus-CPU matches with bounded puck and save statistics
 
-### Rebuild the arcade pack for this source backup
+### Rebuild the arcade pack
 
 Use Godot 4.4.1 and its matching Web export templates. The following recreates the pack while preserving the customized opening shell and shared WASM/runtime assets:
 
@@ -312,7 +325,7 @@ godot --headless --path . res://src/scenes/net_pause_regression.tscn
 python3 tools/room-relay/test_relay.py
 ```
 
-The tested local export had PCK SHA-256 `27c7df574873af5978235bec1503600b94fd28e069a33dfa170467ba58ff7b59` (34,111,472 bytes), HTML SHA-256 `852f3056a82e9a7b5790614c84c10d4c33e6b6d4a1c918d8e386b0531366af84`. Build output hashes may vary by engine/environment; retest a rebuilt export with the corresponding relay before use. The source revision passed 8,449 game checks, 16 pause checks, 41 relay checks and an actual two-browser mobile-emulated touch-only match setup, movement, pause/resume, disconnect and host focus-loss regression. Physical Android/iPhone networking is not yet verified.
+The hockey checks run in the editor and in the web engine. This revision passes 8,536 game checks, 16 pause checks and 41 relay checks, and a two-device match through the relay. Snapshots now carry optional extras (events, goal log, stars, replay slow motion). The relay needs no change, and an older protocol 2 client ignores them. Physical Android/iPhone networking is not yet verified.
 
 ### Rebuild a standard Web export
 
@@ -337,20 +350,22 @@ Run from the repository root with Node.js and ImageMagick (`magick`) available. 
 
 ```text
 2bay-icehockey/
-├── arcade/                Web shell and common runtime assets; PCK intentionally omitted
+├── arcade/                Complete browser build with its opening shell
 ├── art/                   Pixel-art sprites, arenas, crests and bitmap type
-├── audio/                 Supplied music tracks
+├── audio/                 Supplied music tracks, and synthesised effects in sfx/
 ├── data/
 │   ├── config.json         League, game and audio defaults
 │   ├── music.json          Menu track and randomized match playlist
 │   ├── league.json         Area and club organization
 │   ├── teams.json          55 club definitions, colors, patterns and names
-│   └── players.json        318 player definitions
+│   └── players.json        330 player definitions
 ├── src/
 │   ├── autoload/           Game data, audio, pixel renderer, input, season
 │   └── scenes/             Menus, match, rink, skaters, puck and tests
 ├── tools/
-│   └── generate-ice-art.cjs
+│   ├── generate-ice-art.cjs
+│   ├── generate-sfx.py     Rink sounds, synthesised
+│   └── room-relay/         Two-device room server and its tests
 ├── project.godot           Godot editor project
 ├── export_presets.cfg      Portable Web export preset
 └── CREDITS.md              Attribution

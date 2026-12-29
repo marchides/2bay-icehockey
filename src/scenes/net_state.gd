@@ -2,6 +2,7 @@ extends RefCounted
 # Render-only state. The guest never runs game simulation, commits results, or creates skaters from input.
 const Skater=preload("res://src/scenes/player.gd")
 const Disc=preload("res://src/scenes/puck.gd")
+const Fx=preload("res://src/scenes/fx.gd")
 const PHASES=["drop","live","offer","fight","penalty","verdict","declined","goal","replay","break","attempt","final"]
 func vec(v):return [v.x,v.y]
 func player(p):
@@ -16,7 +17,7 @@ func encode(g):
 		var snap=g.tape[clampi(g.replay,0,g.tape.size()-1)]
 		for p in snap[0]:replay.append([vec(p[0]),p[1],p[2],p[3],p[4],p[5],p[6]])
 		replay=[replay,vec(snap[1]),snap[2]]
-	return {"score":g.score,"stats":g.stats,"period":g.period,"clock":g.clock,"phase":g.phase,
+	var state={"score":g.score,"stats":g.stats,"period":g.period,"clock":g.clock,"phase":g.phase,
 		"timer":g.timer,"paused":g.paused,"finished":g.finished,"elapsed":g.elapsed,"flash":g.flash,
 		"slow":g.slow,"callout":g.callout,"fever":g.fever,"last_goal":g.last_goal,"turn":g.turn,"attempts":g.attempts,
 		"arena":g.arena,"camera":g.camera.left,
@@ -28,6 +29,33 @@ func encode(g):
 		"power_goals":r.power_goals,"reason":r.reason,"offender":r.offender,
 		"sticks":r.sticks.map(func(s):return vec(s.pos)),"fighters":r.fighters.map(func(p):return player(p)),
 		"controls":r.controls,"health":r.health,"guarding":r.guarding,"swing":r.swing,"dodge":r.dodge,"loser":r.loser}}
+	# Optional extras for sound and presentation. Protocol 2 clients that do not
+	# know them ignore them, and a snapshot without them is still complete.
+	state.events=g.events.map(func(e):return [e[0],Fx.KINDS.find(e[1]),snappedf(e[2],.1),snappedf(e[3],.1),snappedf(e[4],.01)])
+	if g.phase in ["goal","break","final"]:
+		state.log=g.goals.slice(-GOAL_LOG).map(func(q):return [q.team,q.period,snappedf(q.time,.1),q.number,str(q.name).left(24),q.helper_number,str(q.helper).left(24),q.kind])
+	if g.phase=="final":state.stars=g.stars()
+	if g.phase=="replay":state.slowmo=g.replay_slow()
+	if r.extra_foul!="" and g.phase=="verdict":state.extra_foul=r.extra_foul
+	return state
+
+const GOAL_LOG=24
+func extras_ok(s):
+	if s.has("events"):
+		if not bounded(s.events,16):return false
+		for e in s.events:
+			if not arr(e,5) or not whole(e[0],0,1e9) or not whole(e[1],0,Fx.KINDS.size()-1) or not num(e[2],-200,900) or not num(e[3],-200,900) or not num(e[4],0,1):return false
+	if s.has("log"):
+		if not bounded(s.log,GOAL_LOG):return false
+		for q in s.log:
+			if not arr(q,8) or not whole(q[0],0,1) or not whole(q[1],1,5) or not num(q[2],0,400) or not whole(q[3],-1,99) or not text(q[4],24) or not whole(q[5],-1,99) or not text(q[6],24) or q[7] not in ["","PP","SH","EN","OT"]:return false
+	if s.has("stars"):
+		if not bounded(s.stars,3):return false
+		for q in s.stars:
+			if not arr(q,4) or not whole(q[0],0,1) or not whole(q[1],0,99) or not text(q[2],40) or not text(q[3],40):return false
+	if s.has("slowmo") and not s.slowmo is bool:return false
+	if s.has("extra_foul") and not text(s.extra_foul,32):return false
+	return true
 
 func num(v,lo,hi):
 	return (v is int or v is float) and is_finite(float(v)) and float(v)>=lo and float(v)<=hi
@@ -81,7 +109,7 @@ func valid(s):
 	if not bounded(r.fighters,2) or not r.fighters.all(player_ok) or not integers(r.controls,2,-1,3) or not pair(r.health,0,100) or not boolean_pair(r.guarding) or not pair(r.swing,0,2) or not pair(r.dodge,0,2) or not whole(r.loser,-1,1):return false
 	if s.phase in ["offer","fight","verdict"] and r.fighters.size()!=2:return false
 	if s.phase=="verdict" and r.loser<0:return false
-	return true
+	return extras_ok(s)
 
 func apply(g,s):
 	if not valid(s):return false
@@ -109,7 +137,18 @@ func apply(g,s):
 	r.penalty_count=as_ints(q.penalty_count);r.power_goals=as_ints(q.power_goals)
 	r.reason=q.reason;r.offender=q.offender;r.sticks=q.sticks.map(func(v):return {"pos":v2(v)})
 	r.fighters=q.fighters.map(read_player);r.controls=as_ints(q.controls);r.health=q.health;r.guarding=q.guarding;r.swing=q.swing;r.dodge=q.dodge;r.loser=int(q.loser)
-	if previous!=g.phase:
-		if g.phase=="goal":AudioManager.play_goal()
-		elif g.phase in ["live","break","final","penalty"]:AudioManager.play_whistle()
+	r.extra_foul=s.get("extra_foul","")
+	g.guest_slowmo=s.get("slowmo",false)
+	if s.has("log"):
+		g.goals=s.log.map(func(q):return {"team":int(q[0]),"period":int(q[1]),"time":float(q[2]),"number":int(q[3]),"name":q[4],"helper_number":int(q[5]),"helper":q[6],"kind":q[7]})
+	if s.has("stars"):g.guest_stars=s.stars.map(func(q):return [int(q[0]),int(q[1]),q[2],q[3]])
+	if s.has("events"):
+		for e in s.events:
+			if int(e[0])<=g.event_serial:continue
+			g.event_serial=int(e[0])
+			g.fx.react(g,Fx.KINDS[int(e[1])],Vector2(e[2],e[3]),float(e[4]))
+	elif previous!=g.phase:
+		# A host from before the event list: fall back to the phase change.
+		var kind={"goal":"goal","live":"faceoff","break":"buzzer","final":"final","penalty":"whistle"}.get(g.phase,"")
+		if kind!="":g.fx.react(g,kind,g.puck.pos,1.0)
 	return true

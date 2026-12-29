@@ -31,6 +31,7 @@ var evade_wait=[0.0,0.0]
 var next_punch=[0.0,0.0]
 var ai_guard=[0.0,0.0]
 var initial_foul=""
+var extra_foul=""
 var loser=-1
 var bout_count=0
 var breaks=0
@@ -180,7 +181,7 @@ func penalty(g,p,call):
 	g.phase="penalty"
 	g.timer=2.1
 	g.flash=0
-	AudioManager.play_whistle()
+	g.emit("whistle",p.pos,1.0)
 
 func describe(p):
 	return "%s #%02d %s"%[("HOME" if p.team==0 else "AWAY"),int(p.data.number),p.data.last_name.left(12)]
@@ -195,7 +196,7 @@ func break_stick(g,p):
 	breaks+=1
 	g.note("STICK BROKE  #%02d"%int(p.data.number))
 	g.spray(p.pos,2,7)
-	AudioManager.play_cached("board")
+	g.emit("stick",p.pos,.9)
 
 func on_hit(g,p,q,had_puck,challenge):
 	if g.period==5:return
@@ -231,7 +232,7 @@ func offer(g,p,q,foul=""):
 	g.flash=0
 	heat=0
 	cooldown=40.0
-	AudioManager.play_whistle()
+	g.emit("gloves",(p.pos+q.pos)*.5,1.0)
 
 func offer_tick(g):
 	# Only a fresh Shoot press after the hit declines. A held charge is harmless.
@@ -286,10 +287,12 @@ func fight_tick(g,dt):
 		if not hits[i]:continue
 		swing[i]=.20
 		var other=1-i
-		if dodge[other]>0:continue
+		if dodge[other]>0:
+			g.emit("miss",fighters[other].pos,.5)
+			continue
 		var strength=12+int(fighters[i].data.stats.checking/15)
 		health[other]=maxi(0,health[other]-(3 if guarding[other] else strength))
-		AudioManager.play_hit()
+		g.emit("block" if guarding[other] else "punch",fighters[other].pos,.8)
 	if g.timer<=0 or health.min()<=0:
 		var defeated=0 if health[0]<health[1] else 1
 		if health[0]==health[1]:
@@ -303,6 +306,11 @@ func resolve(g,defeated):
 	for p in fighters:send_off(p,"FIGHTING",false)
 	var hurt=fighters[loser]
 	injured[hurt.team].append(hurt.data.id)
+	# Dropping the gloves does not wipe out the hit that started it.
+	extra_foul=""
+	if initial_foul!="" and capacity(fighters[0].team):
+		send_off(fighters[0],initial_foul,true)
+		extra_foul=initial_foul
 	g.phase="verdict"
 	g.timer=2.8
-	AudioManager.play_whistle()
+	g.emit("knockout",hurt.pos,1.0)

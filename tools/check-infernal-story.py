@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Verify the exact approved production story, corrections and pixel-art coverage."""
-import json,re,hashlib,subprocess
+import json,re,hashlib
 from pathlib import Path
 from PIL import Image
 root=Path(__file__).resolve().parent.parent
@@ -49,8 +49,9 @@ for k,v in scenes.items():
     check(h not in hashes,k+' unique visual');hashes.add(h)
     check(len(im.getcolors(999999))>25,k+' meaningful textured artwork')
     check(im.resize((240,135),Image.Resampling.NEAREST).resize((480,270),Image.Resampling.NEAREST).tobytes()==im.tobytes(),k+' integer authored pixels')
-# Integrated story retains all previous fantasy art and local catalogues; game routing is covered by the runtime regressions.
-base='de397813bab32daeb26418f20c14ae68df4cc0e3'
-for p in ['data/teams.json','data/players.json','data/league.json','data/infernal_campaign_art.json','src/autoload/season_manager.gd','art/infernal/kits.png','art/infernal/crests.png']:
-    check((root/p).read_bytes()==subprocess.check_output(['git','show',f'{base}:{p}'],cwd=root),'previous asset unchanged '+p)
+# Every story line names a real club and points at art the campaign ships.
+clubs={t['full_name'] for t in json.loads((root/'data/teams.json').read_text())}
+check(all(o['club'] in clubs or o['club']=='The Pines Punishers' for v in scenes.values() for o in v.get('optional',[])),'optional lines belong to local clubs')
+art=json.loads((root/'data/infernal_campaign_art.json').read_text())
+check(len(art['teams'])==17 and all((root/a).exists() for a in art['assets'].values()),'campaign art package present')
 print(f'{counts} story/art checks passed — {len(hashes)} unique scenes, 104 main lines, 2 optional, 9 retry.')

@@ -8,7 +8,10 @@ var devices=[-1,-1,-1,-1]
 # Numbered gamepads are stable until disconnected; removing one cannot shift
 # every other player's assignment or release another player's held controls.
 var ports=[-1,-1,-1,-1]
+# touch_mode: the screen can be touched. touch_first: touch is the main way in,
+# as on a phone. A laptop with a touch screen is only the first of these.
 var touch_mode=false
+var touch_first=false
 var touch_down={}
 var touch_taps={}
 var touch_vector=Vector2.ZERO
@@ -19,8 +22,11 @@ func clear_touch():
 
 func _ready():
 	touch_mode=DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
+	touch_first=touch_mode
 	if OS.has_feature("web"):
 		touch_mode=touch_mode or JavaScriptBridge.eval("navigator.maxTouchPoints > 0",true)
+		# A mouse or trackpad as the primary pointer means there is a keyboard too.
+		touch_first=touch_mode and (OS.has_feature("web_android") or OS.has_feature("web_ios") or JavaScriptBridge.eval("matchMedia('(pointer: coarse)').matches",true))
 	if touch_mode:
 		get_window().content_scale_stretch=Window.CONTENT_SCALE_STRETCH_FRACTIONAL
 	if GameData.bindings.size()!=2 or not GameData.bindings.all(func(row):return row is Array and row.size() in [10,11]):
@@ -44,8 +50,36 @@ func _ready():
 
 func default_slots():
 	var result=DEFAULT_SLOTS.duplicate()
-	if touch_mode:result[0]="touch"
+	if touch_first:result[0]="touch"
 	return result
+
+# Untouched defaults follow whatever P1 is really using: a first tap on a
+# touch-screen laptop, or a keyboard plugged into a tablet. A choice made in
+# Player controls is left alone.
+func follow(value):
+	if value not in ["touch","keys1"] or source(0)==value or not touch_mode:return false
+	var other="keys1" if value=="touch" else "touch"
+	if GameData.control_slots!=[other,"keys2","pad1","pad2"]:return false
+	return set_source(0,value)
+
+# The pad that starts the match should be the one that plays it. If nobody is
+# using it and P1 is still on default controls, it becomes P1's.
+func claim_pad(device):
+	var port=ports.find(device)
+	if port<0:return false
+	var slot=devices.find(device)
+	if slot==0 or (slot>0 and GameData.humans[slot]>=0):return false
+	if source(0) not in ["keys1","touch"]:return false
+	return set_source(0,"pad%d"%(port+1))
+
+# A pad that has since been unplugged should not lock P1 out of the next match.
+func ensure_player_one():
+	if available(0):return
+	var fallback="touch" if touch_first else "keys1"
+	if fallback in GameData.control_slots:
+		for candidate in ["keys1","keys2","touch"]:
+			if candidate in options_for(0) and candidate not in GameData.control_slots:fallback=candidate;break
+	set_source(0,fallback)
 
 func validated_slots(value):
 	if not value is Array or value.size()!=4:return default_slots()

@@ -6,6 +6,8 @@ Original supplied pixel art and synthesised audio are included in the project. T
 
 The current browser export was built and tested with Godot Engine 4.4.1 (stable). Godot is available under the MIT licence at https://godotengine.org/license/. The editor and export templates are installed separately.
 
+Rink sound effects and crowd: synthesised for this game by tools/generate-sfx.py. No recorded samples are used.
+
 Menu soundtrack: supplied by Montaigne Kubasek (hockey menu(1).mp3); audio stream retained without re-encoding.
 
 Title screen: original AI-assisted Frankston Phantoms / Mornington Moneybags rivalry artwork, with Port Phillip Bay and Melbourne skyline, prepared at 480×270. The separately animated title lettering is adapted from the original supplied cover. The entrance is cosmetic, skippable and disabled by the reduced-motion preferences.

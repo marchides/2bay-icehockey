@@ -78,6 +78,7 @@ func run():
 	# P1 touchscreen host loses focus before releasing either finger. A
 	# neutral movement vector alone is insufficient: the skater stores charge.
 	InputManager.touch_mode=true
+	InputManager.touch_first=true
 	InputManager.reset_sources()
 	h.assign()
 	var local=h.players.filter(func(x):return x.human==0)[0]

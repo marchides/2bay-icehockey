@@ -322,7 +322,7 @@ func run():
 	g.replay=294
 	g.remember()
 	g.goal(0)
-	g.tick(1.0)
+	g.tick(g.GOAL_TIME+.05)
 	g.view.render(g)
 	verify(g.phase=="replay" and g.replay==0,"short replay after long goal")
 	g.tick(.01,true)
@@ -380,6 +380,8 @@ func run():
 		for t in 2:verify(g.stats[t][2]<=g.stats[1-t][0],"saves bounded by shots")
 		g.queue_free()
 	check_regional_rinks()
+	check_presentation()
+	check_controls_and_saves()
 	check_god_mode()
 	await check_infernal()
 	await check_network_codec()
@@ -891,7 +893,7 @@ func check_infernal():
 		verify(c.begin_match(),"start Goblin fixture through real checkpoint")
 		var token=c.active_token
 		d.humans=[-1,-1,-1,-1]
-		seed([131,100,162,193,224,255,286,317][trial])
+		seed([100,131,162,193,224,255,286,317][trial])
 		var g=load("res://src/scenes/game.tscn").instantiate()
 		g.testing=true
 		add_child(g)
@@ -1207,3 +1209,231 @@ func check_network_clubs():
 	d.sides=original_sides
 	menu.queue_free()
 	await get_tree().process_frame
+
+# Goal credit, replay pacing, the fight foul, and pictures of every new screen.
+func check_presentation():
+	var d=GameData
+	d.config.period_minutes=2
+	var g=new_match(5)
+	var a=g.players[1]
+	var b=g.players[2]
+	var foe=g.players[7]
+	g.touched(foe);g.touched(b);g.touched(a);g.touched(a)
+	verify(g.touches.size()==3,"repeated touches count once")
+	g.puck.shot_team=0
+	var shots=g.stats[0][0]
+	g.clock=83.0
+	g.goal(0)
+	var entry=g.goals[-1]
+	verify(entry.number==int(a.data.number) and entry.helper_number==int(b.data.number) and entry.kind=="" and is_equal_approx(entry.time,37.0),"goal credits scorer, assist and time")
+	verify(g.stats[0][0]==shots,"a real shot is not counted twice")
+	verify(g.events.any(func(e):return e[1]=="goal"),"goal is announced")
+	g.tick(g.GOAL_TIME*.6)
+	g.view.render(g)
+	snap("show-goal")
+	g.tick(0,true)
+	verify(g.touches.is_empty(),"face-off clears the last touches")
+	g.phase="live"
+	g.touched(b);g.touched(foe);g.touched(a)
+	g.puck.shot_team=-1
+	shots=g.stats[0][0]
+	g.rules.pulled[1]=true
+	g.goal(0)
+	verify(g.goals[-1].helper_number==-1 and g.goals[-1].kind=="EN","an opponent's touch breaks up the assist; empty net noted")
+	verify(g.stats[0][0]==shots+1,"a goal always counts as a shot")
+	g.tick(0,true)
+	var best=g.stars()
+	verify(best.size()==2 and best[0][1]==int(a.data.number) and best[0][3]=="2 G","stars rank the scorer first")
+	# Replays keep the end of the tape and slow down for the finish.
+	for size in [1,30,46,47,140,260]:
+		var length=g.replay_length(size)
+		var last=-1
+		var ordered=true
+		for i in range(int(length*60)+1):
+			var at=g.replay_frame(length-i/60.0,size)
+			ordered=ordered and at>=last and at<size and at>=maxi(0,size-g.REPLAY_FRAMES)
+			last=at
+		verify(ordered and last>=size-2,"replay runs forward to the goal: %d frames"%size)
+	verify(g.replay_frame(g.replay_length(260),260)==40,"long replays skip the early build-up")
+	verify(g.replay_length(260)<6.0,"replay stays short")
+	g.queue_free()
+	# Bots play until a goal, then the replay and intermission are drawn.
+	g=new_match(5)
+	d.humans=[-1,-1,-1,-1]
+	g.assign()
+	seed(77)
+	var frames=0
+	while g.phase!="goal" and frames<40000:
+		if g.phase=="break":g.tick(0,true)
+		g.tick(1.0/60);frames+=1
+		if frames%3==0 and g.phase=="live":g.view.render(g)
+	verify(g.phase=="goal","bots score")
+	var there=g.puck.pos.x
+	for i in 24:g.tick(1.0/60)
+	verify(g.period>3 or absf(g.puck.pos.x-Ice.MID)>=absf(there-Ice.MID),"puck settles into the net")
+	while g.phase=="goal":g.tick(1.0/60)
+	for i in 40:g.tick(1.0/60)
+	g.view.render(g)
+	snap("show-replay")
+	while g.phase=="replay" and not g.replay_slow():g.tick(1.0/60)
+	for i in 50:g.tick(1.0/60)
+	g.view.render(g)
+	snap("show-slowmo")
+	while g.phase=="replay":g.tick(1.0/60)
+	g.phase="live";g.period=1;g.clock=.001
+	g.tick(.02)
+	verify(g.phase=="break" and is_equal_approx(g.timer,g.BREAK_TIME),"period ends in an intermission")
+	var scuffed=0
+	for y in range(80,210,3):
+		for x in range(120,560,3):scuffed+=int(g.fx.base.get_pixel(x,y)!=g.fx.fresh.get_pixel(x,y))
+	verify(scuffed>40,"skates mark the ice: %d"%scuffed)
+	for i in 180:
+		g.tick(1.0/60)
+		if i%6==0:g.view.render(g)
+	snap("show-break")
+	g.tick(0,true)
+	g.view.render(g)
+	verify(g.fx.base.get_data()==g.fx.fresh.get_data(),"a new period starts on clean ice")
+	g.period=3;g.score=[4,2];g.phase="live"
+	g.finish()
+	for i in 150:
+		g.tick(1.0/60)
+		g.view.render(g)
+	snap("show-final")
+	g.queue_free()
+	# The opening shot of a match, and skipping it.
+	g=new_match(5)
+	g.faceoff()
+	g.timer=g.FACEOFF+g.OPENING
+	g.tick(1.4)
+	g.view.render(g)
+	snap("show-opening")
+	verify(g.phase=="drop","opening holds the face-off")
+	g.tick(0,true)
+	verify(g.phase=="drop" and is_equal_approx(g.timer,g.FACEOFF),"opening skips to the normal face-off")
+	g.tick(1.2)
+	verify(g.phase=="live","play starts on time after the opening")
+	g.paused=true
+	g.view.render(g)
+	snap("show-pause")
+	g.paused=false
+	g.queue_free()
+	# A fight started by a foul: both majors stand and so does the minor.
+	for size in [5,3]:
+		g=new_match(size)
+		var r=g.rules
+		r.offer(g,g.players[1],g.players[size+3],"BOARDING")
+		g.tick(2.1)
+		r.health=[50,0]
+		g.tick(.01)
+		verify(g.phase=="verdict","fight decided")
+		verify(r.box[0].size()==(2 if size==5 else 1) and r.box[1].size()==1,"the foul is served as well when the box has room")
+		verify((r.extra_foul=="BOARDING")==(size==5),"verdict names the extra penalty")
+		g.tick(3)
+		roster_check(g)
+		g.phase="live"
+		r.tick_live(g,r.MINOR+.1)
+		roster_check(g)
+		r.tick_live(g,r.MAJOR)
+		roster_check(g)
+		verify(g.players.size()==size*2+2,"full strength once everything is served")
+		g.queue_free()
+	# Sound and picture extras are optional on the wire and checked when present.
+	g=new_match(5)
+	var mirror=new_match(5)
+	g.touched(g.players[1])
+	g.goal(0)
+	var state=JSON.parse_string(JSON.stringify(g.net_codec.encode(g)))
+	var before=mirror.event_serial
+	verify(mirror.net_codec.apply(mirror,state) and mirror.event_serial==g.event_serial and mirror.event_serial>before,"guest hears each event once")
+	verify(mirror.goals.size()==1 and mirror.goals[0].number==g.goals[0].number,"guest sees who scored")
+	mirror.view.render(mirror)
+	var plain=state.duplicate(true)
+	for key in ["events","log","stars","slowmo","extra_foul"]:plain.erase(key)
+	verify(mirror.net_codec.valid(plain),"snapshot from an older host still works")
+	for bad in [{"events":[[1,99,0,0,0]]},{"events":[[1,2,"x",0,0]]},{"log":[[0,1,2]]},{"stars":[[0,1,2,3]]},{"slowmo":1}]:
+		verify(not mirror.net_codec.valid(state.merged(bad,true)),"bad extras rejected")
+	g.queue_free();mirror.queue_free()
+
+func check_controls_and_saves():
+	var d=GameData
+	var slots=d.control_slots.duplicate()
+	var mode=InputManager.touch_mode
+	var first=InputManager.touch_first
+	var ports=InputManager.ports.duplicate()
+	InputManager.ports=[-1,-1,-1,-1]
+	# A laptop with a touch screen starts on the keyboard and follows a tap.
+	InputManager.touch_mode=true;InputManager.touch_first=false
+	InputManager.reset_sources()
+	verify(InputManager.source(0)=="keys1","touch-screen laptop gives P1 the keyboard")
+	verify(InputManager.follow("touch") and InputManager.touch_enabled(),"first tap hands P1 the touch controls")
+	verify(InputManager.follow("keys1") and InputManager.source(0)=="keys1","a key press hands them back")
+	InputManager.set_source(0,"keys2")
+	verify(not InputManager.follow("touch"),"a chosen assignment is left alone")
+	InputManager.touch_first=true
+	InputManager.reset_sources()
+	verify(InputManager.source(0)=="touch","phones still start on touch")
+	InputManager.touch_mode=false;InputManager.touch_first=false
+	InputManager.reset_sources()
+	InputManager.connect_pad(7,true)
+	d.humans=[0,-1,-1,-1]
+	verify(InputManager.claim_pad(7) and InputManager.devices[0]==7,"the pad that starts the match plays P1")
+	InputManager.connect_pad(7,false)
+	InputManager.ensure_player_one()
+	verify(InputManager.available(0),"an unplugged pad does not lock P1 out")
+	InputManager.reset_sources()
+	InputManager.connect_pad(7,true)
+	d.humans=[0,-1,1,-1]
+	verify(not InputManager.claim_pad(7),"a pad already playing P3 keeps its seat")
+	InputManager.ports=ports
+	InputManager.touch_mode=mode;InputManager.touch_first=first
+	d.control_slots=slots
+	InputManager.sync_devices([0,1,2,3])
+	d.humans=[0,-1,-1,-1]
+	# Menus: WASD steers the club list, Shift jumps, options keep their ids.
+	var menu=load("res://src/scenes/main_menu.tscn").instantiate()
+	add_child(menu)
+	d.mode="Exhibition"
+	menu.go("pick",d.club_order[0])
+	var key=InputEventKey.new()
+	key.pressed=true;key.keycode=KEY_S
+	menu._input(key)
+	verify(menu.sel==d.club_order[1],"S moves down the club list")
+	key.shift_pressed=true
+	menu._input(key)
+	verify(d.clubs[menu.sel].name.begins_with("S"),"Shift+S jumps to S")
+	key.shift_pressed=false;key.keycode=KEY_M
+	menu._input(key)
+	verify(d.clubs[menu.sel].name.begins_with("M"),"other letters still jump")
+	var order=menu.OPTION_ORDER.duplicate();order.sort()
+	verify(order==range(menu.settings.size()),"every option is reachable once")
+	menu.go("options",12)
+	menu.handle(KEY_LEFT)
+	verify(d.config.effects_volume==75 and d.read_json(d.SAVE_PATH).config.effects_volume==75,"effects volume saved")
+	menu.handle(KEY_RIGHT)
+	menu.render()
+	verify(menu.buttons.size()==menu.settings.size(),"every option has a target")
+	for i in menu.buttons.size():
+		for j in i:verify(not menu.buttons[i][0].intersects(menu.buttons[j][0]),"option targets do not overlap")
+	# Two team-mates never share a number.
+	var used=int(d.rosters[27][2].number)
+	menu.slot=3
+	menu.editing={"first_name":"Clash","number":used,"position":"C","team_id":27,"is_goalie":false}
+	menu.page="edit";menu.sel=4
+	menu.handle(KEY_ENTER)
+	verify(menu.page=="edit" and d.custom[3].is_empty() and "taken" in menu.hint,"a used shirt number is refused")
+	var free=0
+	while d.number_holder(27,free)!="":free+=1
+	menu.editing.number=free
+	menu.handle(KEY_ENTER)
+	verify(menu.page=="custom" and int(d.custom[3].number)==free,"a free number is accepted")
+	menu.go("edit");menu.editing=d.custom[3].duplicate();menu.sel=4
+	menu.handle(KEY_ENTER)
+	verify(menu.page=="custom","a player keeps their own number")
+	d.custom[3]={}
+	d.save()
+	for club in d.clubs:
+		var f=menu.form(int(club.id))
+		verify(f[0].all(func(v):return v>=40 and v<=99) and f[1]!=null,"club card figures: "+club.name)
+	menu.queue_free()
+	verify(AudioManager.sound_cache.size()==46,"every effect loads: %d"%AudioManager.sound_cache.size())

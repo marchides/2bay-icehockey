@@ -9,6 +9,8 @@ var passer=null
 var pass_time=0.0
 var trail=[]
 var shot_team=-1
+# What the puck struck this step, as [kind, strength]. The match turns it into sound.
+var bumps=[]
 func release(who,velocity,target=null):
 	shot_team=-1
 	owner=null
@@ -46,6 +48,7 @@ func step(dt):
 			var y=lerpf(old.y,pos.y,(x-old.x)/(pos.x-old.x))
 			if absf(y-146)<15:return 1-side
 			if absf(y-146)<20:
+				if absf(vel.x)>70:bumps.append(["post",clampf(vel.length()/380.0,.2,1.0)])
 				pos.x=x+3*d
 				vel.x*=-0.74
 		if (pos.x-x)*d<0 and absf(pos.y-146)<19:
@@ -60,7 +63,7 @@ func step(dt):
 	if r.length()>26:
 		pos=center+r.normalized()*26
 		if vel.dot(r)>0:
-			if vel.length()>145:AudioManager.play_cached("board")
+			if vel.length()>60:bumps.append(["board",clampf(vel.length()/330.0,.15,1.0)])
 			vel=vel.bounce(r.normalized())*0.83
 			receiver=null
 	return -1

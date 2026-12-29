@@ -2,7 +2,7 @@
 """Deterministic art/package regression checks (no campaign simulation)."""
 from pathlib import Path
 from PIL import Image
-import hashlib, json, re, subprocess
+import hashlib, json, re
 root=Path(__file__).resolve().parent.parent
 data=json.loads((root/'data/infernal_campaign_art.json').read_text())
 teams=data['teams']; arenas=data['arenas']; geometry=data['geometry']
@@ -80,17 +80,35 @@ for a in arenas:
         i=a['index']*22+r*11
         strip=strips.crop((0,i,700,i+11))
         check(strip.crop((0,0,100,11)).tobytes()==strip.crop((600,0,700,11)).tobytes(),'seamless board period '+a['id'])
-# Integrated campaign: preserve the original local data/physics and the separately
-# verified visual-polish assets. Routing changes are covered by test_runner.gd.
-original='b58ffeb3c6a9257fe8a194e0d75f254781c0eda4'
-for path in ['data/teams.json','data/players.json','data/league.json','data/music.json','src/autoload/season_manager.gd','src/scenes/player.gd','src/scenes/puck.gd','src/scenes/ice.gd']:
-    b=subprocess.check_output(['git','show',f'{original}:{path}'],cwd=root)
-    check((root/path).read_bytes()==b,'regular asset/data unchanged '+path)
-# All existing match data parsing/persistence and lineup methods are preserved byte-for-byte.
-baseline_game_data=subprocess.check_output(['git','show',f'{original}:src/autoload/game_data.gd'],cwd=root)
-check((root/'src/autoload/game_data.gd').read_bytes().startswith(baseline_game_data),'local catalogue and save implementation unchanged; campaign helpers appended')
-visual='210c93dbcd3590a544a3caf65e3e72bf4b588f14'
-for path in ['art/arena0.png','art/arena1.png','art/arena2.png','art/kits.png','art/crests.png','art/fans.png','art/strips.png','art/cover.png','art/fx.png','art/badge.png','art/type.png']:
-    check((root/path).read_bytes()==subprocess.check_output(['git','show',f'{visual}:{path}'],cwd=root),'regular visual-polish asset unchanged '+path)
-check(len(json.loads((root/'data/teams.json').read_text()))==55,'regular local catalogue 55')
+# The local league beside the campaign. These check what the game relies on,
+# not the bytes of an old commit, so deliberate edits do not break them.
+clubs=json.loads((root/'data/teams.json').read_text())
+players=json.loads((root/'data/players.json').read_text())
+league=json.loads((root/'data/league.json').read_text())
+music=json.loads((root/'data/music.json').read_text())
+check(len(clubs)==55 and [c['id'] for c in clubs]==list(range(55)),'55 local clubs in id order')
+check(len(set(tuple(c['colors']) for c in clubs))==55 and all(len(c['colors'])==3 for c in clubs),'distinct three-colour club palettes')
+for c in clubs:
+    check(c['name'] in league['areas'][c['area']]['teams'],'club listed in its area '+c['name'])
+    squad=[p for p in players if p['team_id']==c['id']]
+    check(len(squad)==6 and sum(p['is_goalie'] for p in squad)==1,'five skaters and a goalie '+c['name'])
+    check(len(set(p['number'] for p in squad))==6,'unique shirt numbers '+c['name'])
+check(len(players)==330 and len(set(p['id'] for p in players))==330,'330 unique players')
+for path in [music['menu']]+music['match_tracks']:
+    check((root/path.replace('res://','')).stat().st_size>100000,'music track present '+path)
+for path,size in {'art/arena0.png':(672,270),'art/arena1.png':(672,270),'art/arena2.png':(672,270),'art/arena3.png':(672,270),'art/kits.png':(640,3520),'art/crests.png':(256,224),'art/fans.png':(672,384),'art/strips.png':(700,22),'art/fx.png':(160,16),'art/type.png':(576,7),'art/cover_rivalry.png':(480,270),'art/cover_logo.png':(221,86)}.items():
+    check(load(path).size==size,f'local art {path} is {load(path).size}, expected {size}')
+ice=(root/'src/scenes/ice.gd').read_text()
+for line in ['const VIEW = 480','const LINE = 42']:check(line in ice,'rink geometry '+line)
+# Every effect the game asks for exists and is a sane length and level.
+import wave,array
+audio=(root/'src/autoload/audio_manager.gd').read_text()
+takes=dict((k,int(v)) for k,v in re.findall(r'"(\w+)":(\d+)',re.search(r'const TAKES := \{(.*?)\}',audio)[1]))
+names=re.findall(r'"(\w+)"',re.search(r'const SINGLES := \[(.*?)\]',audio)[1])+[f'{k}_{i+1}' for k,v in takes.items() for i in range(v)]+['crowd']
+for name in names:
+    with wave.open(str(root/f'audio/sfx/{name}.wav')) as w:
+        pcm=array.array('h',w.readframes(w.getnframes()))
+        check(w.getframerate()==32000 and w.getnchannels()==1 and .04<len(pcm)/32000<10,'effect format '+name)
+        check(1500<max(abs(v) for v in pcm)<32000,'effect level '+name)
+check(set(p.stem for p in (root/'audio/sfx').glob('*.wav'))==set(names),'no unused effects')
 print(f'{counts} art/package checks passed — {len(frame_hashes)} distinct poses, {len(crest_hashes)} crests, {len(arena_hashes)} arenas.')

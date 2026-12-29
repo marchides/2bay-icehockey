@@ -1,6 +1,11 @@
 extends Control
 const MENU=["Exhibition","Season","Quick Cup","Create a player","Options","How to play","Story mode","Multiplayer","Quit"]
-const settings=["Difficulty","Period minutes","Season games","Finals clubs","Reduce shake","Reduce flashing","Sound","Menu music","Match music","Keyboard bindings","Skaters per side","Player controls","Back"]
+const settings=["Difficulty","Period minutes","Season games","Finals clubs","Reduce shake","Reduce flashing","Sound","Menu music","Match music","Keyboard bindings","Skaters per side","Player controls","Sound effects","Vibration","Full screen","Back"]
+# Screen order for Options. The numbers are stable ids, so go("options",9) and
+# friends keep working however the page is laid out.
+const OPTION_ORDER=[0,1,10,2,3,14,4,5,13,6,12,8,7,11,9,15]
+const OPTION_COLUMNS=[[["MATCH",[0,1,10,2,3]],["SCREEN AND FEEL",[14,4,5,13]]],[["SOUND",[6,12,8,7]],["CONTROLS",[11,9]],["",[15]]]]
+const WIPE_TIME=.20
 const NAME_KEYS=["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","0","1","2","3","4","5","6","7","8","9","SPACE","-","'", "DEL","DONE","CANCEL"]
 const POS=["C","LW","RW","LD","RD","G"]
 const difficulty=["Rookie","Pro","Legend"]
@@ -18,6 +23,12 @@ var control_slot=0
 var buttons=[]
 var hint=""
 var dirty=true
+var time=0.0
+var redraw=0.0
+var wipe=WIPE_TIME
+var wipe_from: Image
+var lively=false
+var show=preload("res://src/scenes/show.gd").new()
 var league
 var data
 var confirm=false
@@ -35,6 +46,7 @@ var title_entrance_web_state=""
 var god_jump_point=-1
 var god_jump_entry="pre"
 const GOD_LABELS=["Super skating (+20%)","Power shots (+18%)","Elite passing / puck control","Maximum checking","Super goalie","Infinite stamina"]
+const SAVE_FAILED="Could not save - browser storage may be full or blocked"
 const GOD_STORY_ENTRIES=["pre","ready","post","retry"]
 
 
@@ -43,6 +55,7 @@ func _ready():
 	Input.joy_connection_changed.connect(pad_changed)
 	league=SeasonManager
 	data=GameData
+	lively=DisplayServer.get_name()!="headless"
 	AudioManager.enter_menu()
 	if InfernalManager.return_to_hub:
 		InfernalManager.return_to_hub=false
@@ -67,6 +80,10 @@ func _draw():draw_texture(Pixel.texture,Vector2.ZERO)
 
 func go(where,index=0):
 	if where!="main":finish_title_entrance()
+	if lively and where!=page and not title_motion_reduced():
+		# The old page slides off in ice-shutter bands, like the title does.
+		wipe_from=Pixel.frame.duplicate()
+		wipe=0.0
 	page=where
 	sel=index
 	offset=0
@@ -117,7 +134,27 @@ func _process(_dt):
 		if current_state!=web_state:
 			web_state=current_state
 			JavaScriptBridge.get_interface("window").hockeyState=web_state
+	time+=_dt
+	redraw-=_dt
+	if wipe<WIPE_TIME:
+		wipe=minf(WIPE_TIME,wipe+_dt)
+		dirty=true
+	elif redraw<=0 and lively and page in ["main","pick","table","infernal_hub"] and title_entrance_time>=TITLE_ENTRANCE_DURATION and not title_motion_reduced():
+		redraw=1.0/20.0
+		dirty=true
 	if dirty:render()
+
+# Every real key, tap or click comes through here so it can be heard.
+func press(k):
+	var before=[page,sel,area,help_page,confirm,pending.size(),story_line_index,story_page_index]
+	var old_hint=hint
+	handle(k)
+	var moved=before!=[page,sel,area,help_page,confirm,pending.size(),story_line_index,story_page_index]
+	if hint!="" and hint!=old_hint and not confirm:AudioManager.ui("deny")
+	elif k==KEY_ESCAPE:
+		if moved:AudioManager.ui("back")
+	elif k in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE] and page!="infernal_story":AudioManager.ui("ok")
+	elif moved or page in ["options","line","edit"]:AudioManager.ui("move")
 
 func _input(e):
 	if not data.error.is_empty():return
@@ -129,10 +166,10 @@ func _input(e):
 			render()
 	if page=="infernal_story":
 		if e is InputEventScreenTouch and e.pressed:
-			handle(KEY_ESCAPE if e.position.y>=246 and e.position.x<80 else KEY_ENTER)
-		elif e is InputEventMouseButton and e.pressed and e.button_index==1:handle(KEY_ESCAPE if e.position.y>=246 and e.position.x<80 else KEY_ENTER)
-		elif e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE,KEY_ESCAPE]:handle(e.keycode)
-		elif e is InputEventJoypadButton and e.pressed and e.button_index in [JOY_BUTTON_A,JOY_BUTTON_B]:handle(KEY_ENTER if e.button_index==JOY_BUTTON_A else KEY_ESCAPE)
+			press(KEY_ESCAPE if e.position.y>=246 and e.position.x<80 else KEY_ENTER)
+		elif e is InputEventMouseButton and e.pressed and e.button_index==1:press(KEY_ESCAPE if e.position.y>=246 and e.position.x<80 else KEY_ENTER)
+		elif e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE,KEY_ESCAPE]:press(e.keycode)
+		elif e is InputEventJoypadButton and e.pressed and e.button_index in [JOY_BUTTON_A,JOY_BUTTON_B]:press(KEY_ENTER if e.button_index==JOY_BUTTON_A else KEY_ESCAPE)
 		return
 	if e is InputEventScreenTouch and e.pressed:
 		if remap:remap=false;dirty=true;return
@@ -141,21 +178,22 @@ func _input(e):
 			if page=="pick" and data.mode=="Season" and not pending.is_empty():keys[5]=KEY_R
 			if page=="edit" and sel==0 and e.position.x>=400:
 				open_name_entry();return
-			handle(keys[clampi(int(e.position.x/80),0,5)])
+			press(keys[clampi(int(e.position.x/80),0,5)])
 			return
 		for b in buttons:
 			if b[0].has_point(e.position):
 				if sel!=b[1]:confirm=false
 				sel=b[1]
 				if page=="edit" and sel==0:open_name_entry();return
-				handle(KEY_ENTER)
+				press(KEY_ENTER)
 				return
-		if page=="guide":handle(KEY_ENTER)
+		if page=="guide":press(KEY_ENTER)
 		return
 	if remap and not e is InputEventKey:return
 	if e is InputEventMouseMotion:
 		for b in buttons:
 			if b[0].has_point(e.position) and sel!=b[1] and not remap:
+				AudioManager.ui("move")
 				sel=b[1]
 				confirm=false
 				dirty=true
@@ -181,7 +219,7 @@ func _input(e):
 						if int(m[j])==k:m[j]=old
 				data.bindings[keyset][sel]=k
 				InputManager.rebuild()
-				data.save()
+				if not data.save():hint=SAVE_FAILED
 			remap=false
 			dirty=true
 			return
@@ -190,17 +228,21 @@ func _input(e):
 			elif e.unicode>=32 and e.unicode<=126 and editing.first_name.length()<16:editing.first_name+=char(e.unicode)
 			dirty=true
 			return
-		if page=="pick" and k>=KEY_A and k<=KEY_Z and not (data.mode=="Season" and k==KEY_R and pending.size()>0):
+		# WASD steers here as it does everywhere else; hold Shift to jump to those letters.
+		if page=="pick" and k>=KEY_A and k<=KEY_Z and (e.shift_pressed or k not in [KEY_W,KEY_A,KEY_S,KEY_D]) and not (data.mode=="Season" and k==KEY_R and pending.size()>0):
 			for i in data.club_order.size():
 				var id=data.club_order[(data.club_order.find(sel)+1+i)%data.club_order.size()]
 				if data.clubs[id].name.to_upper().begins_with(char(k)):sel=id;break
+			AudioManager.ui("move")
 			dirty=true
 			return
 		if k in [KEY_W,KEY_S,KEY_A,KEY_D]:k={KEY_W:KEY_UP,KEY_S:KEY_DOWN,KEY_A:KEY_LEFT,KEY_D:KEY_RIGHT}[k]
 	elif e is InputEventJoypadButton and e.pressed:
 		if page=="edit" and sel==0 and e.button_index==JOY_BUTTON_A:open_name_entry();return
+		if e.button_index==JOY_BUTTON_A and ((page=="line" and sel==5) or (page=="infernal_hub" and sel==0)):
+			if InputManager.claim_pad(e.device):data.save()
 		k={JOY_BUTTON_A:KEY_ENTER,JOY_BUTTON_B:KEY_ESCAPE,JOY_BUTTON_X:KEY_TAB,JOY_BUTTON_Y:KEY_R,JOY_BUTTON_DPAD_LEFT:KEY_LEFT,JOY_BUTTON_DPAD_RIGHT:KEY_RIGHT,JOY_BUTTON_DPAD_UP:KEY_UP,JOY_BUTTON_DPAD_DOWN:KEY_DOWN}.get(e.button_index,0)
-	if k:handle(k)
+	if k:press(k)
 
 func open_name_entry():
 	old_name=editing.first_name
@@ -272,10 +314,12 @@ func handle(k):
 	var dy=int(k==KEY_DOWN)-int(k==KEY_UP)
 	var dx=int(k==KEY_RIGHT)-int(k==KEY_LEFT)
 	var ok=k in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]
-	var count={"main":MENU.size(),"guide":1,"season":3,"pick":data.clubs.size(),"line":6,"table":3,"stand":data.clubs.size(),"options":13,"keys":11,"player_controls":6,"control_source":InputManager.options_for(control_slot).size(),"custom":20,"edit":(5 if data.custom[slot].is_empty() else 6),"infernal_start":3,"infernal_hub":infernal_buttons().size(),"infernal_story":1,"god":10,"god_story":19,"god_entry":5}[page]
+	var count={"main":MENU.size(),"guide":1,"season":3,"pick":data.clubs.size(),"line":6,"table":3,"stand":data.clubs.size(),"options":settings.size(),"keys":11,"player_controls":6,"control_source":InputManager.options_for(control_slot).size(),"custom":20,"edit":(5 if data.custom[slot].is_empty() else 6),"infernal_start":3,"infernal_hub":infernal_buttons().size(),"infernal_story":1,"god":10,"god_story":19,"god_entry":5}[page]
 	if page=="stand":count=league.ranked(data.areas[area]).size()
 	if dy!=0:
-		sel=data.club_order[posmod(data.club_order.find(sel)+dy,count)] if page=="pick" else posmod(sel+dy,count)
+		if page=="pick":sel=data.club_order[posmod(data.club_order.find(sel)+dy,count)]
+		elif page=="options":sel=OPTION_ORDER[posmod(OPTION_ORDER.find(sel)+dy,count)]
+		else:sel=posmod(sel+dy,count)
 		confirm=false
 		return
 	match page:
@@ -341,6 +385,7 @@ func handle(k):
 			if sel==0:
 				if stage=="complete":start_story(["37","38","39"],true)
 				elif stage in ["ready","in_match"]:
+					InputManager.ensure_player_one()
 					if not InputManager.available(0):hint="Connect Player 1 device or change Options";return
 					if InfernalManager.begin_match():get_tree().change_scene_to_file("res://src/scenes/game.tscn")
 					else:hint=InfernalManager.save_error
@@ -417,10 +462,13 @@ func handle(k):
 			if not ok and not dx:return
 			if sel==5:
 				if ok:
+					if data.humans[0]>=0:InputManager.ensure_player_one()
 					for i in 4:
 						if data.humans[i]>=0 and not InputManager.available(i):hint="Connect assigned player device or switch it off";return
 					get_tree().change_scene_to_file("res://src/scenes/game.tscn")
-			elif sel==4:data.difficulty=posmod(data.difficulty+(dx if dx else 1),3);data.save()
+			elif sel==4:
+				data.difficulty=posmod(data.difficulty+(dx if dx else 1),3)
+				if not data.save():hint=SAVE_FAILED
 			elif InputManager.available(sel):
 				var next=data.humans[sel]
 				for j in 3:
@@ -446,8 +494,13 @@ func handle(k):
 				9:go("keys")
 				10:c.skaters=3 if c.skaters==5 else 5
 				11:go("player_controls")
-				12:go("main")
-			data.save()
+				12:c.effects_volume=clampi(int(c.effects_volume)+v*5,0,100);AudioManager.refresh_effects_volume()
+				13:
+					c.vibration=not c.vibration
+					if c.vibration:AudioManager.rumble(0,.7,.12)
+				14:full_screen()
+				15:go("main",4)
+			if page in ["options","main"] and not data.save():hint=SAVE_FAILED
 		"player_controls":
 			if not ok:return
 			if sel==5:go("options",11)
@@ -470,7 +523,9 @@ func handle(k):
 			if ok:remap=true
 		"custom":
 			if k==KEY_DELETE:
-				if confirm:data.custom[sel]={};data.save();confirm=false
+				if confirm:
+					data.custom[sel]={};confirm=false
+					if not data.save():hint=SAVE_FAILED
 				else:confirm=true;hint="Delete again to confirm"
 			elif ok:
 				slot=sel
@@ -480,7 +535,10 @@ func handle(k):
 		"edit":
 			if ok and sel==5 and not data.custom[slot].is_empty():
 				if confirm:
-					data.custom[slot]={};data.save();go("custom",slot)
+					data.custom[slot]={}
+					var stored=data.save()
+					go("custom",slot)
+					if not stored:hint=SAVE_FAILED
 				else:confirm=true;hint="Select Remove player again to confirm"
 			elif ok and sel==4:
 				editing.first_name=editing.first_name.strip_edges()
@@ -491,14 +549,52 @@ func handle(k):
 					var q=data.custom[i]
 					if i!=slot and not q.is_empty() and q.team_id==editing.team_id and q.is_goalie==editing.is_goalie:total+=1
 				if total>=(1 if editing.is_goalie else 3):hint="Club custom lineup is full";return
+				var taken=data.number_holder(int(editing.team_id),int(editing.number),slot)
+				if taken!="":hint="#%d is taken by %s"%[int(editing.number),taken];return
 				data.custom[slot]=editing.duplicate()
-				data.save()
+				var stored=data.save()
 				go("custom",slot)
+				if not stored:hint=SAVE_FAILED
 			elif ok or k==KEY_TAB:sel=(sel+1)%count
 			elif dx:
 				if sel==1:editing.number=posmod(int(editing.number)+dx,100)
 				if sel==2:editing.position=POS[posmod(POS.find(editing.position)+dx,6)]
 				if sel==3:editing.team_id=data.club_order[posmod(data.club_order.find(int(editing.team_id))+dx,data.club_order.size())]
+
+func full_screen():
+	var on=DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN,DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if on else DisplayServer.WINDOW_MODE_FULLSCREEN)
+	# A phone in full screen may also hold the wide view. Unsupported browsers ignore it.
+	if OS.has_feature("web") and not on and InputManager.touch_mode:
+		JavaScriptBridge.eval("setTimeout(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}},350)",true)
+
+func is_full_screen():return DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN,DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]
+
+# A label on the left and its value, or a level, on the right.
+func option_row(i,x,y,w,value,level=-1):
+	row(i,settings[i],x,y,w,18)
+	var ink=Pixel.ink if sel==i else Pixel.gold
+	if level<0:
+		Pixel.txt(value,x+w-8-str(value).length()*6,y+5,ink)
+		return
+	for j in 10:Pixel.box(x+w-70+j*6,y+4,4,8,(Pixel.ink if sel==i else Pixel.gold) if j*10<level else (Color("1f9aa2") if sel==i else Color("2b4764")))
+
+func render_options():
+	title("Options")
+	var c=data.config
+	var values=[difficulty[data.difficulty],"%d min"%c.period_minutes,c.season_length,c.finals_size,yes(c.reduce_shake),yes(c.reduce_flashing),yes(not data.muted),c.menu_music_volume,c.match_music_volume,">","%d v %d"%[c.skaters,c.skaters],">",c.effects_volume,yes(c.vibration),yes(is_full_screen()),""]
+	for column in 2:
+		var x=18+column*226
+		var y=39
+		for group in OPTION_COLUMNS[column]:
+			if group[0]!="":
+				Pixel.txt(group[0],x+2,y+1,Pixel.cyan)
+				y+=11
+			for i in group[1]:
+				option_row(i,x,y,218,values[i],int(values[i]) if i in [7,8,12] else -1)
+				y+=18
+			y+=5
+	footer("Up/down choose   Left/right adjust   Esc back")
 
 func row(i,s,x,y,w,step=18):
 	var on=sel==i
@@ -509,6 +605,10 @@ func row(i,s,x,y,w,step=18):
 	Pixel.box(x+1,y+int(h/2),w-2,int(h/2)-1,Color("22b8bd") if on else Color("132945"))
 	Pixel.box(x,y,3,h,Pixel.gold if on else Color("7298b5"))
 	Pixel.box(x+3,y+h-1,w-3,1,Color("1598a3") if on else Color("0a1a30"))
+	if on and lively and not title_motion_reduced() and page in ["main","pick","table","infernal_hub"]:
+		# Light slides along the chosen row.
+		var at=int(time*120.0)%(w+90)
+		if at<w-10:Pixel.box(x+3+at,y+1,5,h-2,Color("a8fbf4"))
 	Pixel.txt(s,x+9,y+int((step-8)/2),Pixel.ink if on else Pixel.snow)
 
 func title(s):
@@ -558,6 +658,7 @@ func render_title_menu():
 	var full=t>=TITLE_ENTRANCE_DURATION
 	if full:
 		Pixel.sprite("cover_rivalry",0,0)
+		if lively and not title_motion_reduced():title_life()
 	else:
 		Pixel.box(0,0,480,270,Color("080f26"))
 		# Six staggered ice shutters reveal the actual artwork without any strobe.
@@ -572,6 +673,7 @@ func render_title_menu():
 	var logo_x=8 if full else roundi(8-230*(1.0-title_ease((t-0.14)/0.48)))
 	var cut=maxi(0,-logo_x)
 	if cut<221:Pixel.sprite("cover_logo",maxi(0,logo_x),4,cut,0,221-cut,86)
+	if full and lively and not title_motion_reduced():logo_gleam(logo_x,4)
 	if full or t>=0.58:Pixel.txt("MONTY'S",16,8,Pixel.gold)
 	if full or t>=0.42:
 		var visible_rows=MENU.size() if full else clampi(1+int((t-0.45)/0.06),0,MENU.size())
@@ -583,6 +685,102 @@ func render_title_menu():
 		# Keep the puck and both sticks clear of the location caption.
 		Pixel.box(8,249,184,12,Pixel.ink)
 		Pixel.txt("Set in Melbourne's south east",100,251,Pixel.muted,1,true)
+
+# Snow over the bay, sun on the water and lights in the skyline.
+func title_life():
+	for i in 26:
+		var x=170+(i*7919)%306
+		var y=96+(i*104729)%72
+		var beat=sin(time*(1.3+(i%5)*.37)+i*1.7)
+		if beat<.35:continue
+		var length=2+int((beat-.35)*8)
+		var tint=Pixel.frame.get_pixel(x,y).lightened(.30)
+		Pixel.box(x-int(length/2),y,length,1,tint)
+	for i in 14:
+		var x=246+(i*6151)%180
+		var y=48+(i*3571)%34
+		if sin(time*(.5+(i%4)*.21)+i*2.3)>.82:
+			var c=Pixel.frame.get_pixel(x,y)
+			if c.get_luminance()<.25:Pixel.box(x,y,1,1,Color("ffe39a"))
+	for i in 44:
+		var depth=1+i%3
+		var x=fposmod((i*53.7)+time*(5.0+depth*4.0)+sin(time*.9+i)*5.0,480.0)
+		var y=fposmod((i*37.3)+time*(9.0+depth*8.0),276.0)-4.0
+		Pixel.box(x,y,1 if depth<3 else 2,1 if depth<3 else 2,[Color("7f8fc4"),Color("b9c8ec"),Color("f4fbff")][depth-1])
+
+# One slow gleam across the title lettering every few seconds.
+func logo_gleam(x0,y0):
+	var at=fposmod(time,6.5)*300.0-60.0
+	if at>300:return
+	var logo=Pixel.images.cover_logo
+	for y in 86:
+		for j in 9:
+			var x=int(at)-int(y/2)+j
+			if x<0 or x>=221 or logo.get_pixel(x,y).a<.5:continue
+			var c=Pixel.frame.get_pixel(x0+x,y0+y)
+			if c.get_luminance()>.12:Pixel.frame.set_pixel(x0+x,y0+y,c.lightened(.55))
+
+# Club averages on the same scale for every club: speed, shot, passing, hitting, hands, goal.
+var form_cache={}
+func form(id):
+	if form_cache.has(id):return form_cache[id]
+	var sums=[0.0,0.0,0.0,0.0,0.0,0.0]
+	var best=null
+	var peak=-1.0
+	for p in data.rosters[id]:
+		if p.is_goalie:sums[5]=(p.stats.reflexes+p.stats.positioning)/2.0;continue
+		var total=0.0
+		for j in 5:
+			var v=float(p.stats[["speed","shot","passing","checking","puck_control"][j]])
+			sums[j]+=v/5.0
+			total+=v
+		if total>peak:peak=total;best=p
+	form_cache[id]=[sums,best]
+	return form_cache[id]
+
+func club_card(id):
+	var club=data.clubs[id]
+	var c=[Pixel.backing(club.colors[0]),Color(club.colors[1]),Color(club.colors[2])]
+	Pixel.box(189,43,282,190,Color("060f1f"))
+	Pixel.box(186,40,282,190,Color("375875"))
+	Pixel.box(187,41,280,188,Color("10263f"))
+	show.ribbon(187,41,280,28,c,0)
+	Pixel.box(187,69,280,1,c[1])
+	Pixel.txt(club.name,197,45,Pixel.ink,2)
+	Pixel.txt(club.name,196,44,Pixel.snow,2)
+	Pixel.txt(club.nickname,196,60,Pixel.gold)
+	Pixel.crest(id,192,73,2)
+	var info=form(id)
+	Pixel.txt("AREA",264,78,Color("5f83a0"));Pixel.txt(club.area,300,78,Pixel.snow)
+	Pixel.txt("HOME",264,91,Color("5f83a0"));Pixel.txt(data.RINK_NAMES[data.home_rink(id)],300,91,Pixel.snow)
+	if info[1]!=null:
+		Pixel.txt("STAR",264,104,Color("5f83a0"))
+		Pixel.txt("#%d %s"%[int(info[1].number),info[1].last_name.left(18)],300,104,Pixel.snow)
+		Pixel.txt(str(info[1].get("position","")),300,115,Pixel.muted)
+	Pixel.box(196,140,262,1,Color("2c4d69"))
+	for j in 6:
+		var y=146+j*13
+		var v=info[0][j]
+		Pixel.txt(["SPEED","SHOT","PASS","HIT","HANDS","GOAL"][j],196,y,Pixel.muted)
+		Pixel.box(234,y+1,82,5,Color("1b3550"))
+		Pixel.box(234,y+1,clampi(roundi((v-50.0)/45.0*82.0),4,82),5,Pixel.cyan if j<5 else Pixel.gold)
+		Pixel.box(234,y+1,clampi(roundi((v-50.0)/45.0*82.0),4,82),1,Color("b9fbf6") if j<5 else Color("fff0bd"))
+	var stride=[0,16,1,17,0,18,2,19][int(time*9.0)%8] if lively and not title_motion_reduced() else 1
+	for t in 2:
+		var x=327+70*t
+		Pixel.box(x,146,64,78,Color("d5e8f3"))
+		Pixel.box(x,146,64,30,Color("bcd8e8"))
+		Pixel.box(x,146,64,1,Color(club.colors[t]))
+		Pixel.box(x+8,204,48,2,Color("9fc3da"))
+		if lively and not title_motion_reduced():
+			for j in 5:
+				var dash=int(fposmod(j*29.0-(time*88.0 if t==0 else -time*88.0),64.0))
+				Pixel.box(x+dash,196+(j*5)%14,mini(5,64-dash),1,Color("f7fdff"))
+		Pixel.sprite("kits",x,150,stride*32,(id*2+t)*32,32,32,t==1,2)
+		Pixel.box(x,214,64,10,Color("0a1c34"))
+		Pixel.txt(["HOME","AWAY"][t],x+32,216,Pixel.snow,1,true)
+
+func ordinal(n):return "%d%s"%[n,"TH" if n%100 in [11,12,13] else {1:"ST",2:"ND",3:"RD"}.get(n%10,"TH")]
 
 func open_god_club_picker():
 	pending.clear()
@@ -649,7 +847,19 @@ func render():
 				]
 				for i in tips.size():Pixel.txt(tips[i],32,49+19*i,Pixel.cyan if i in [1,5,7] else Pixel.snow)
 				footer("Left: controls     Enter or Esc: back")
-				Pixel.show_on(self)
+				finish_page()
+				return
+			if InputManager.touch_enabled():
+				title("How to play")
+				var lines=[["STICK","Skate, and aim up or down for a shot or pass."],["SHOOT","Hold to charge, let go to fire."],["","Hold it as a pass arrives for a one-timer."],["PASS","Finds the ringed teammate."],["HIT","Knock an opponent off the puck."],["DEKE","Slip past a hit."],["TURBO","Hold to sprint. Let go to get your legs back."],["SWAP","Take over the ringed teammate."],["PULL","Swap the goalie for an extra skater."]]
+				for i in lines.size():
+					if lines[i][0]!="":
+						Pixel.box(30,46+i*20,64,14,Pixel.navy)
+						Pixel.box(30,46+i*20,64,1,Pixel.cyan)
+						Pixel.txt(lines[i][0],62,50+i*20,Pixel.gold,1,true)
+					Pixel.txt(lines[i][1],104,50+i*20,Pixel.snow)
+				footer("")
+				finish_page()
 				return
 			title("How to play")
 			Pixel.txt("Action             P1          P2          Gamepad",39,48,Pixel.gold)
@@ -675,22 +885,9 @@ func render():
 			for i in range(offset,mini(data.club_order.size(),offset+11)):
 				var id=data.club_order[i]
 				row(id,data.clubs[id].name,12,42+18*(i-offset),162)
-			var club=data.clubs[sel]
-			Pixel.box(204,42,224,190,Color("375875"))
-			Pixel.box(205,43,222,188,Color("142e48"))
-			Pixel.box(205,43,222,1,Color(club.colors[0]))
-			Pixel.box(205,164,222,67,Color("0a1c34"))
-			Pixel.box(205,164,222,1,Color("466c87"))
-			Pixel.crest(sel,285,46,2)
-			Pixel.txt(club.name,317,119,Pixel.snow,2,true)
-			Pixel.txt(club.nickname,317,141,Pixel.gold,1,true)
-			Pixel.txt(club.area+" Area",317,156,Pixel.muted,1,true)
-			for t in 2:
-				Pixel.box(246+74*t,165,71,63,Color("1b3650"))
-				Pixel.box(246+74*t,165,71,1,Color(club.colors[t]))
-				Pixel.sprite("kits",250+74*t,169,32,(sel*2+t)*32,32,32,t==1,2)
-			if pending.size()>0:Pixel.txt("Picked "+str(pending.size())+"   "+data.clubs[pending[-1]].name,317,236,Pixel.cyan,1,true)
-			footer("Enter pick   R start season   Tab random   Esc back" if data.mode=="Season" else "Left/right Area   A-Z jump   Tab random   Enter pick   Esc back")
+			club_card(sel)
+			if pending.size()>0:Pixel.txt("Picked "+str(pending.size())+"   "+data.clubs[pending[-1]].name,327,236,Pixel.cyan,1,true)
+			footer("Enter pick   R start season   Tab random   Esc back" if data.mode=="Season" else "Left/right Area   Letter jumps   Tab random   Enter pick   Esc back")
 		"infernal_start":
 			title("The Infernal Cup")
 			Pixel.txt("ONE MORTAL CLUB   /   SIXTEEN CHALLENGERS",240,56,Pixel.gold,1,true)
@@ -709,9 +906,13 @@ func render():
 			versus(data.sides)
 			for i in 4:
 				var device=InputManager.source_label(i)
-				row(i,"P%d   %-10s   %s"%[i+1,device,["Off","Home","Away"][data.humans[i]+1]],99,99+21*i,282,20)
-			row(4,"Difficulty      "+difficulty[data.difficulty],99,183,282,20)
+				row(i,"P%d   %s"%[i+1,device],99,99+21*i,282,20)
+				var side=["Off","Home","Away"][data.humans[i]+1]
+				Pixel.txt(side,372-side.length()*6,105+21*i,Pixel.ink if sel==i else (Pixel.gold if data.humans[i]>=0 else Pixel.muted))
+			row(4,"Difficulty",99,183,282,20)
+			Pixel.txt(difficulty[data.difficulty],372-difficulty[data.difficulty].length()*6,189,Pixel.ink if sel==4 else Pixel.gold)
 			row(5,"Drop the puck",99,209,282,22)
+			Pixel.txt("AT %s   /   %d x %d MIN"%[data.RINK_NAMES[data.home_rink(int(data.sides[0]))],3,data.config.period_minutes],240,236,Pixel.muted,1,true)
 			footer("Left/right change   Enter select   F1-F4 join in play   Esc back")
 		"table":
 			title(league.stage)
@@ -722,6 +923,13 @@ func render():
 				versus(league.schedule[league.index].slice(0,2))
 				Pixel.txt("Fixture %d of %d"%[league.index-league.round_start+1,league.schedule.size()-league.round_start],240,99,Pixel.muted,1,true)
 			for i in 3:row(i,["Play fixture" if league.champion<0 else "Finish","Bracket" if league.cup or league.stage!="Season" else "Area standings","Main menu"][i],125,126+i*27,230,24)
+			if not league.cup:
+				# How your clubs are travelling.
+				for i in mini(3,league.managed.size()):
+					var id=league.managed[i]
+					var line=league.table[id]
+					var place=league.ranked(data.clubs[id].area).find(id)+1
+					Pixel.txt("%s   %dW %dL   %d-%d   %s IN %s"%[data.clubs[id].name,line[0],line[1]-line[0],line[2],line[3],ordinal(place),data.clubs[id].area],240,210+i*11,Pixel.snow if i==0 else Pixel.muted,1,true)
 			footer("Quick Cup is temporary" if league.cup else "Season autosaved after each match")
 		"stand":
 			if league.cup or league.stage!="Season":
@@ -742,12 +950,7 @@ func render():
 					row(i,"%02d  %-21s %2d  %2d  %3d  %3d   %3d"%[i+1,data.clubs[id].name,s[1],s[0],s[2],s[3],s[0]*2],34,62+(i-offset)*16,410,16)
 				footer("Left/right Area   Up/down scroll   Esc back")
 		"options","keys":
-			var c=data.config
-			var values=[difficulty[data.difficulty],c.period_minutes,c.season_length,c.finals_size,yes(c.reduce_shake),yes(c.reduce_flashing),yes(not data.muted),str(c.menu_music_volume)+"%",str(c.match_music_volume)+"%","Enter",str(c.skaters)+" v "+str(c.skaters),"Enter",""]
-			if page=="options":
-				title("Options")
-				for i in settings.size():row(i,"%-24s %s"%[settings[i],values[i]],86,40+i*15,309,15)
-				footer("Left/right adjust   Enter select   Esc back")
+			if page=="options":render_options()
 			else:
 				title("Keyboard "+str(keyset+1))
 				for i in InputManager.ACTIONS.size():row(i,"%-20s %s"%[InputManager.ACTIONS[i],OS.get_keycode_string(int(data.bindings[keyset][i]))],90,43+i*18,300,18)
@@ -792,6 +995,16 @@ func render():
 			for i in 5:row(i,["Name     "+editing.first_name+("_" if sel==0 else ""),"Number   "+str(int(editing.number)),"Position "+editing.position,"Club     "+data.clubs[int(editing.team_id)].name,"Save player"][i],94,(105 if existing else 115)+i*(23 if existing else 24),292,22)
 			if existing:row(5,"Remove player",94,220,292,22)
 			footer("Tap name to type   Left/right change   Back cancel" if InputManager.touch_mode else "Type name   Left/right change   Enter next   Esc cancel")
+	finish_page()
+
+func finish_page():
+	if wipe<WIPE_TIME and wipe_from!=null:
+		for band in 6:
+			var width=clampi(roundi(480.0*title_ease((wipe/WIPE_TIME-band*.06)/.70)),0,480)
+			if width<480:
+				Pixel.frame.blit_rect(wipe_from,Rect2i(width,band*45,480-width,45),Vector2i(width,band*45))
+				Pixel.box(width,band*45,2,45,Pixel.cyan)
+	elif wipe_from!=null:wipe_from=null
 	Pixel.show_on(self)
 
 func yes(v):return "On" if v else "Off"

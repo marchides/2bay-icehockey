@@ -42,7 +42,7 @@ func read_json(path):
 func _ready():
 	var settings = read_json("res://data/config.json")
 	if settings is Dictionary: config=settings
-	for pair in [["skaters",5],["season_length",14],["finals_size",16],["period_minutes",2],["shootout_rounds",3],["reduce_shake",false],["reduce_flashing",false],["menu_music_volume",55],["match_music_volume",20]]:
+	for pair in [["skaters",5],["season_length",14],["finals_size",16],["period_minutes",2],["shootout_rounds",3],["reduce_shake",false],["reduce_flashing",false],["menu_music_volume",55],["match_music_volume",20],["effects_volume",80],["vibration",true]]:
 		if not config.has(pair[0]): config[pair[0]]=pair[1]
 	var teams = read_json("res://data/teams.json")
 	var players = read_json("res://data/players.json")
@@ -75,10 +75,10 @@ func _ready():
 	if saved is Dictionary:
 		if saved.get("season") is Dictionary: season=saved.season
 		if saved.get("config") is Dictionary:
-			for key in ["skaters","season_length","period_minutes","finals_size","shootout_rounds","menu_music_volume","match_music_volume"]:
+			for key in ["skaters","season_length","period_minutes","finals_size","shootout_rounds","menu_music_volume","match_music_volume","effects_volume"]:
 				var value=saved.config.get(key)
 				if (value is int or value is float) and is_finite(float(value)):config[key]=int(value)
-			for key in ["reduce_flashing","reduce_shake"]:
+			for key in ["reduce_flashing","reduce_shake","vibration"]:
 				if saved.config.get(key) is bool:config[key]=saved.config[key]
 		if saved.get("bindings") is Array:bindings=saved.bindings
 		if saved.get("control_slots") is Array:control_slots=saved.control_slots
@@ -91,7 +91,8 @@ func _ready():
 				if not (p.number is float or p.number is int):continue
 				custom[i]={"first_name":p.first_name.left(16),"position":p.position,"number":clampi(int(p.number),0,99),"team_id":int(p.team_id),"is_goalie":p.position=="G"}
 		if saved.get("difficulty") is float or saved.get("difficulty") is int:difficulty=clampi(int(saved.difficulty),0,2)
-		muted=bool(saved.get("muted",false))
+		# A damaged save can hold anything here; only a real true mutes the game.
+		muted=saved.get("muted") is bool and saved.muted
 	config.season_length=clampi(int(config.season_length),8,22)&~1
 	config.finals_size=8 if config.finals_size==8 else 16
 	config.skaters=3 if config.skaters==3 else 5
@@ -99,6 +100,7 @@ func _ready():
 	config.shootout_rounds=clampi(int(config.shootout_rounds),1,10)
 	config.menu_music_volume=clampi(int(config.menu_music_volume),0,100)
 	config.match_music_volume=clampi(int(config.match_music_volume),0,100)
+	config.effects_volume=clampi(int(config.effects_volume),0,100)
 	AudioServer.set_bus_mute(0,muted)
 
 func save():
@@ -130,6 +132,15 @@ func home_rink(club_id:int)->int:
 		"Mornington Peninsula":return 3 if club.name in SOUTHERN_PENINSULA else 1
 	return 0
 
+
+# Who already wears this number at a club, or "" if it is free.
+func number_holder(id:int,number:int,ignore_slot:=-1)->String:
+	for p in rosters[id]:
+		if int(p.number)==number:return str(p.last_name)
+	for i in custom.size():
+		var p=custom[i]
+		if i!=ignore_slot and not p.is_empty() and int(p.team_id)==id and int(p.number)==number:return str(p.first_name)
+	return ""
 
 func lineup(id,period):
 	var team=rosters[id]

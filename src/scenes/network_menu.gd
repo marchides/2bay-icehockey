@@ -32,9 +32,11 @@ func _process(_dt):
 func _draw():draw_texture(Pixel.texture,Vector2.ZERO)
 
 func go(next,index=0):
+	if next!=page:AudioManager.ui("ok")
 	page=next;selected=index;notice="";render()
 
 func back():
+	AudioManager.ui("back")
 	match page:
 		"main":NetMatch.close_room();get_tree().change_scene_to_file("res://src/scenes/main_menu.tscn")
 		"clubs":go("host",club_slot)
@@ -90,6 +92,7 @@ func render():
 		"host":
 			row(0,"Home club  "+GameData.clubs[home].full_name,30,55,420,32)
 			row(1,"Away club  "+GameData.clubs[away].full_name,30,91,420,32)
+			Pixel.crest(home,410,54);Pixel.crest(away,410,90)
 			row(2,"Play mode  "+("CO-OP / BOTH HOME" if coop else "VERSUS / OPPOSITE SIDES"),30,127,420,30)
 			row(3,"Create private room",95,171,290,28)
 			row(4,"Back",95,203,290,28)
@@ -101,6 +104,7 @@ func render():
 			for i in range(offset,end):
 				var c=GameData.clubs[GameData.club_order[i]]
 				row(i,c.full_name,20,42+(i-offset)*24,440,24)
+				for j in 3:Pixel.box(424+j*9,46+(i-offset)*24,8,13,Color(c.colors[j]))
 			club_nav(CLUB_PREV,"PREV" if offset>0 else "FIRST PAGE",20,218,140,offset>0)
 			club_nav(CLUB_NEXT,"NEXT" if end<total else "LAST PAGE",170,218,140,end<total)
 			club_nav(CLUB_BACK,"BACK",320,218,140,true)
@@ -119,6 +123,7 @@ func render():
 			Pixel.txt(detail,240,106,Pixel.snow,1,true)
 			if NetMatch.role=="host":
 				Pixel.txt(GameData.clubs[home].name+" VS "+GameData.clubs[away].name,240,126,Pixel.cyan,1,true)
+				Pixel.crest(home,24,52,2);Pixel.crest(away,392,52,2)
 				row(0,"Start match" if NetMatch.connected else "Waiting for Player 2",92,155,296,28)
 				row(1,"Cancel / leave room",92,191,296,28)
 			else:row(0,"Cancel / leave room",92,191,296,28)
@@ -142,7 +147,7 @@ func handle(k):
 	if k in [KEY_UP,KEY_DOWN,KEY_LEFT,KEY_RIGHT]:
 		var step=1 if k in [KEY_DOWN,KEY_RIGHT] else -1
 		if page=="join" and k in [KEY_UP,KEY_DOWN]:step*=9
-		selected=posmod(selected+step,count());render();return
+		selected=posmod(selected+step,count());AudioManager.ui("move");render();return
 	if k not in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]:return
 	match page:
 		"main":
@@ -186,8 +191,14 @@ func _input(e):
 	if e is InputEventScreenTouch and e.pressed:
 		for b in buttons:
 			if b[0].has_point(e.position):tap_row(b[1]);return
+	elif e is InputEventMouseMotion:
+		for b in buttons:
+			if b[1]>=0 and b[1]!=selected and b[0].has_point(e.position):
+				selected=b[1];AudioManager.ui("move");render();return
 	elif e is InputEventMouseButton and e.pressed:
 		if e.button_index==2:back();return
+		if e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+			handle(KEY_UP if e.button_index==MOUSE_BUTTON_WHEEL_UP else KEY_DOWN);return
 		if e.button_index==1:
 			for b in buttons:
 				if b[0].has_point(e.position):tap_row(b[1]);return

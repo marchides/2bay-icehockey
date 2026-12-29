@@ -33,19 +33,19 @@ func layout(size):
 	radius=39*k
 	stick=Vector2(57*k,baseline-22*k)
 	keys.clear()
-	for j in 6:
-		var x=size.x-(32+47*(j%3))*k
-		var y=baseline-47*int(j/3)*k
-		keys[[4,5,9,6,7,8][j]]=[Vector2(x,y),22*k]
+	# Shoot is the biggest target and sits where the thumb rests.
+	for spot in [[4,31,-1,27],[5,83,3,22],[9,130,3,21],[6,36,-51,22],[7,84,-45,22],[8,131,-44,22]]:
+		keys[spot[0]]=[Vector2(size.x-spot[1]*k,baseline+spot[2]*k),spot[3]*k]
 	var top=origin.y+310 if tall else 36
 	keys[PAUSE]=[Vector2(size.x-27*k,top),18*k]
 	keys[GOALIE]=[Vector2(29*k,top),20*k]
-	keys[GO]=[origin+Vector2(183,164),27]
-	keys[QUIT]=[origin+Vector2(297,164),27]
+	keys[GO]=[origin+Vector2(187,103),27]
+	keys[QUIT]=[origin+Vector2(293,103),27]
 
 func visible(g):
-	if NetMatch.playing and NetMatch.status=="error":return [QUIT]
+	if NetMatch.playing and NetMatch.status=="error":return [] # Any tap leaves; the panel says so.
 	if g.paused:return [GO,QUIT]
+	if g.phase=="drop" and g.timer>g.FACEOFF and g.period!=5:return [PAUSE,4]
 	if g.finished or g.phase in ["goal","replay","break","attempt"]:return [4]
 	if g.phase=="offer":return [PAUSE,4]
 	if g.phase=="fight":return [PAUSE,4,5,7]
@@ -119,7 +119,8 @@ func background(g):
 			g.draw_rect(Rect2(screen.x/2-75,y+50,150*p.stamina,5),Pixel.gold if p.broken>0 else Pixel.cyan)
 
 func paint(g):
-	if not g.paused and g.phase in ["drop","live"]:
+	var attacking=g.puck.owner!=null and g.puck.owner.human==g.local_player_slot()
+	if not g.paused and g.phase in ["drop","live"] and visible(g).size()>2:
 		g.draw_circle(stick,radius,Color("0c24419e"))
 		g.draw_arc(stick,radius-4,PI,TAU,32,Color("365974cc"),1.2,true)
 		g.draw_arc(stick,radius,0,TAU,48,Color("bcfcffdb"),1.7,true)
@@ -146,10 +147,15 @@ func paint(g):
 			if g.rules.pulled[t]:text="BACK"
 		if g.phase=="fight":text=FIGHT.get(a,text)
 		if a==4 and g.phase=="offer":text="OPT OUT"
-		if a==4 and g.phase in ["goal","replay","break","attempt","final"]:text="NEXT"
+		if a==4 and (g.phase in ["goal","replay","break","attempt","final"] or (g.phase=="drop" and g.timer>g.FACEOFF and g.period!=5)):text="NEXT"
 		var down=InputManager.touch_down.has(a)
 		var tint=TINT.get(a,Pixel.snow)
+		# Bring forward what is useful with, or without, the puck.
+		if g.phase=="live" and not down and a in ([6,9] if attacking else [4]):tint=tint.lerp(Color("35506c"),.62)
 		g.draw_circle(pos,r,Color("102742c9") if not down else tint)
 		if not down:g.draw_arc(pos,r-4,PI,TAU,28,tint.darkened(.5),1,true)
 		g.draw_arc(pos,r-1,0,TAU,40,tint,2.0,true)
+		if a==4 and attacking and g.puck.owner.charge>0:
+			# The charge fills around the button under the thumb.
+			g.draw_arc(pos,r+2.5,-PI/2,-PI/2+TAU*g.puck.owner.charge,40,Pixel.gold if g.puck.owner.charge>=1 else Pixel.coral,4.0,true)
 		label(g,pos,text,Pixel.ink if down else tint,roundi(minf(r*.48,r*2.65/text.length())))
