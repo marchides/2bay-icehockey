@@ -11,7 +11,7 @@ An original retro-style ice hockey game set in a fictional league between Port P
 | League | Game |
 | --- | --- |
 | 55 fictional clubs across three areas | 5-on-5 plus goalies, optional classic 3-on-3 |
-| 330 local rostered players plus match reserves | 1–4 local human players; CPU-controlled opponents |
+| 330 local rostered players plus match reserves, with common Australian last names | 1–4 local human players; CPU-controlled opponents |
 | 20 custom player slots | Exhibition, Season, Quick Cup and Infernal Cup |
 | 672 × 270 arenas, 480 × 270 view | Godot 4.4.1 / GDScript / WebGL 2 |
 
@@ -325,7 +325,7 @@ godot --headless --path . res://src/scenes/net_pause_regression.tscn
 python3 tools/room-relay/test_relay.py
 ```
 
-The hockey checks run in the editor and in the web engine. This revision passes 8,536 game checks, 16 pause checks and 41 relay checks, and a two-device match through the relay. Snapshots now carry optional extras (events, goal log, stars, replay slow motion). The relay needs no change, and an older protocol 2 client ignores them. Physical Android/iPhone networking is not yet verified.
+The hockey checks run in the editor and in the web engine. This revision passes 8,866 game checks, 16 pause checks and 41 relay checks, and a two-device match through the relay. Snapshots now carry optional extras (events, goal log, stars, replay slow motion). The relay needs no change, and an older protocol 2 client ignores them. Physical Android/iPhone networking is not yet verified.
 
 ### Rebuild a standard Web export
 
@@ -365,6 +365,7 @@ Run from the repository root with Node.js and ImageMagick (`magick`) available. 
 ├── tools/
 │   ├── generate-ice-art.cjs
 │   ├── generate-sfx.py     Rink sounds, synthesised
+│   ├── player-names/       Where the players' last names come from, and the tool that assigns them
 │   └── room-relay/         Two-device room server and its tests
 ├── project.godot           Godot editor project
 ├── export_presets.cfg      Portable Web export preset

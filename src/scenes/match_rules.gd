@@ -7,7 +7,9 @@ const MAJOR=30.0
 const OFFER=2.0
 const BOUT=8.0
 const STICK_DELAY=4.0
-const RESERVES=["Reid","Jensen","Novak","Lane","Morgan","Hayes","Patel","Nguyen","Wells","Adams","Ito","Stone"]
+# Last names no rostered player has, so a call-up never doubles a teammate.
+# Each one is used in at least three Australian shows or films (tools/player-names).
+const RESERVES=["Bishop","Brennan","Brooks","Hamilton","Logan","Gallagher","Duncan","Barrett","Curtis","Novak","Riley","Bryant"]
 var size=5
 var squads=[[],[]]
 var pulled=[false,false]

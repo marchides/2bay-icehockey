@@ -1432,6 +1432,13 @@ func check_controls_and_saves():
 	verify(menu.page=="custom","a player keeps their own number")
 	d.custom[3]={}
 	d.save()
+	# Names: ten letters fit every strip, and no club has the same last name twice.
+	var rules=load("res://src/scenes/match_rules.gd")
+	for roster in d.rosters:
+		var worn={}
+		for q in roster:
+			verify(q.last_name.length()>1 and q.last_name.length()<=10 and not q.last_name in worn and not q.last_name in rules.RESERVES,"last name fits and is one of a kind at the club: "+q.last_name)
+			worn[q.last_name]=true
 	for club in d.clubs:
 		var f=menu.form(int(club.id))
 		verify(f[0].all(func(v):return v>=40 and v<=99) and f[1]!=null,"club card figures: "+club.name)
